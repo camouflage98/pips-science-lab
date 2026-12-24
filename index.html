@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pip's science lab</title>
-<meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu on the right groups 36 chapters into six subjects: Physics, Earth and life, Space, Your body, Animals and Machines. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
+<meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu slides in from the right and groups 36 chapters into six subjects: Physics, Earth and life, Space, Your body, Animals and Machines. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
 <meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through 36 guided chapters with Pip the octopus.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -25,10 +25,11 @@ h1{font-size:clamp(26px,4vw,40px)}
 .tools button{background:var(--panel);border:0;border-radius:22px;padding:0 16px;white-space:nowrap}
 .tools [aria-pressed=true]{background:var(--hot);color:var(--onhot)}
 .tools #help{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
-#open{display:none;background:var(--ink);color:var(--bg)}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin-bottom:28px}
-.wrap{max-width:1320px;width:100%}body{min-height:100vh;display:flex;flex-direction:column}footer{flex:1}
-@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}#open{display:block}}
+#open{background:var(--ink)!important;color:var(--bg)}
+#open.pin{position:fixed;top:10px;right:10px;z-index:3;padding:0 18px;font-size:17px;box-shadow:0 0 0 3px var(--bg)}
+@media(max-width:1240px){#open.pin{width:48px;height:48px;padding:0;border-radius:50%;font-size:0;display:grid;place-content:center}#open.pin::before{content:"";width:22px;height:18px;background:linear-gradient(currentColor 0 0) 0 0/100% 4px no-repeat,linear-gradient(currentColor 0 0) 0 50%/100% 4px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 4px no-repeat}}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:28px}
+.wrap{max-width:1020px;width:100%}body{min-height:100vh;display:flex;flex-direction:column}footer{flex:1}
 @media(max-width:560px){.tools{margin:0;width:100%}.tools button{flex:1;padding:0 6px;font-size:15px}header canvas{width:46px;height:46px}}
 @media(max-width:440px){.tools{display:grid;grid-template-columns:1fr 1fr}}
 </style>
@@ -36,6 +37,7 @@ h1{font-size:clamp(26px,4vw,40px)}
 <header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas><h1>Pip's science lab</h1>
 <div class="tools"><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="help">Support Pip</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
 <div class="app">
+<div id="look" hidden><p>Preview: every chapter is open and nothing is saved.</p><button id="pass">Finish this step</button></div>
 
 <style>
 main{background:var(--case);border-radius:30px;padding:12px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;color:#fff3d1}
@@ -77,11 +79,14 @@ input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#ffc
 </main>
 
 <style>
-aside{background:var(--panel);border-radius:26px;padding:18px 16px}
-#look{background:var(--soft);border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:700;display:grid;gap:10px}#pass{border:0;border-radius:14px;background:var(--ink);color:var(--panel)}
-aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:center}
-#shut{display:none;border:0;border-radius:14px;background:var(--soft);padding:0 14px}
-aside h3{font-size:19px;margin:20px 0 8px;display:flex;justify-content:space-between;gap:8px}aside h3 span{font:700 15px Nunito,sans-serif}
+aside{background:var(--panel);position:fixed;inset:0 0 0 auto;width:min(360px,90vw);z-index:5;border-radius:26px 0 0 26px;padding:0 16px 24px;overflow:auto;overscroll-behavior:contain;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}
+aside.on{transform:none;visibility:visible}
+#look{background:var(--soft);border-radius:18px;padding:8px 8px 8px 16px;font-weight:700;display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}#pass{border:0;border-radius:14px;background:var(--ink);color:var(--panel);padding:0 18px}
+aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;background:var(--panel);padding:16px 0 12px}
+#shut{border:0;border-radius:14px;background:var(--soft);padding:0 14px}
+.sub{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border:0;border-radius:16px;padding:8px 14px;font-size:19px;margin-top:10px}.sub span{margin-left:auto;font:700 15px Nunito,sans-serif;white-space:nowrap}
+.sub svg{width:20px;height:20px;flex:none;transition:transform .2s}.sub[aria-expanded=true] svg{transform:rotate(180deg)}
+.path{padding-top:8px!important}
 .path{list-style:none;margin:0;padding:0}
 .path li{position:relative}.path li+li::before{content:"";position:absolute;left:29px;top:-12px;height:24px;width:6px;background:var(--soft)}.path li.open+li::before,.path li.open::before{background:var(--soft)}.path li.link::before{background:var(--ok)!important}
 .path button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:none;border:0;border-radius:18px;padding:10px;position:relative}
@@ -91,11 +96,10 @@ aside h3{font-size:19px;margin:20px 0 8px;display:flex;justify-content:space-bet
 .path .fin i{background:var(--ok);color:light-dark(#fff,#26113b)}.path .lock{color:light-dark(#6d5a7b,#c3b0d3);cursor:not-allowed}
 .path [aria-current]{background:var(--hot);color:var(--onhot)}.path [aria-current] i{background:#fff3d1;color:#2b1240}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#scrim{display:none}
-@media(max-width:1000px){aside{position:fixed;inset:0 0 0 auto;width:min(340px,88vw);z-index:5;border-radius:26px 0 0 26px;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}aside.on{transform:none;visibility:visible}#shut{display:block}#scrim.on{display:block;position:fixed;inset:0;background:#14072099;z-index:4}}
+#scrim{display:none;position:fixed;inset:0;background:#14072099;z-index:4}#scrim.on{display:block}
 </style>
 <div id="scrim"></div>
-<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><div id="look" hidden><p>Preview: every chapter is open and nothing is saved.</p><button id="pass">Finish this step</button></div><div id="list"></div></aside>
+<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><div id="list"></div></aside>
 </div></div>
 
 <style>
@@ -1061,7 +1065,10 @@ const ix=id=>M.findIndex(m=>m.id===id),by=id=>M[ix(id)],subj=id=>COURSE.find(s=>
 const isOpen=id=>{const a=subj(id).ids,n=a.indexOf(id);return preview||n===0||fin(by(a[n-1]))||fin(by(id))};
 const nextUp=()=>{const a=subj(M[cur].id),n=a.ids.indexOf(M[cur].id);if(a.ids[n+1])return a.ids[n+1];for(const s of COURSE)for(const id of s.ids)if(!fin(by(id)))return id;return null};
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function menu(){$('list').innerHTML=COURSE.map(s=>`<h3>${s.name}<span>${s.ids.filter(i=>fin(by(i))).length} of ${s.ids.length} done</span></h3><ol class="path">${s.ids.map((id,n)=>{const m=by(id),o=isOpen(id),f=fin(m),me=id===M[cur].id;return`<li class="${n&&fin(by(s.ids[n-1]))?'link':''}"><button data-id="${id}" class="${f?'fin':o?'':'lock'}" ${me?'aria-current="step"':''} ${o?'':'aria-disabled="true"'}><i>${f?TICK:o?n+1:LOCK}</i><span><b>${m.title}</b><small>Chapter ${n+1}${s.soon.includes(id)?', new':''}${f?', done':o?sum(m)?', started':'':', locked'}</small></span></button></li>`}).join('')}</ol>`).join('')}
+/* the menu shows one open subject at a time; shown is the index of that subject, or -1 */
+let shown=0;
+const fold=n=>{shown=n;document.querySelectorAll('.sub').forEach((b,i)=>{b.setAttribute('aria-expanded',i===n);$('sub'+i).hidden=i!==n})};
+function menu(){$('list').innerHTML=COURSE.map((s,k)=>`<h3><button class="sub" data-sub="${k}" aria-expanded="${k===shown}" aria-controls="sub${k}">${s.name}<span>${s.ids.filter(i=>fin(by(i))).length} of ${s.ids.length} done</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><ol class="path" id="sub${k}" ${k===shown?'':'hidden'}>${s.ids.map((id,n)=>{const m=by(id),o=isOpen(id),f=fin(m),me=id===M[cur].id;return`<li class="${n&&fin(by(s.ids[n-1]))?'link':''}"><button data-id="${id}" class="${f?'fin':o?'':'lock'}" ${me?'aria-current="step"':''} ${o?'':'aria-disabled="true"'}><i>${f?TICK:o?n+1:LOCK}</i><span><b>${m.title}</b><small>Chapter ${n+1}${s.soon.includes(id)?', new':''}${f?', done':o?sum(m)?', started':'':', locked'}</small></span></button></li>`}).join('')}</ol>`).join('')}
 function card(){const m=M[cur],s=subj(m.id);$('where').textContent=`${s.name}, chapter ${s.ids.indexOf(m.id)+1}: ${m.title}`;
  const at=phase==='done'?3:phase==='ready'?-1:step;$('steps').innerHTML=['Challenge 1','Challenge 2','Quiz'].map((t,i)=>{const ok=i<at||(between&&i===at);return`<li class="${ok?'ok':i===at?'now':''}" ${i===at?'aria-current="step"':''}>${t}</li>`}).join('');
  let h='',more='',a='';
@@ -1084,9 +1091,11 @@ function win(i){if(between||i!==step||(phase!=='task'&&phase!=='quiz'))return;co
 function load(id,go){stop();cur=ix(id);const m=M[cur];S.last=id;save();between=told=acted=false;conf=[];held=[0,0,0];lastR=null;idle=0;phase=fin(m)?'done':'ready';step=0;preload(m.id);
  $('ctl').innerHTML=m.ctl();cv.setAttribute('aria-label','Experiment: '+m.title);m.init();$('say').textContent=phase==='done'?'Play as much as you like, or do the lesson again.':"Hi! I'm Pip. Press start when you are ready.";ui();
  if(go){if(phase==='done')speak('Welcome back! You finished this chapter. Play as much as you like, or do the lesson again.');else start()}}
-const drawer=o=>{$('menu').classList.toggle('on',o);$('scrim').classList.toggle('on',o);$('open').setAttribute('aria-expanded',o);if(o)$('shut').focus();else if($('menu').contains(document.activeElement))$('open').focus()};
+const drawer=o=>{if(o)fold(COURSE.indexOf(subj(M[cur].id)));$('menu').classList.toggle('on',o);$('scrim').classList.toggle('on',o);$('open').setAttribute('aria-expanded',o);if(o){$('menu').scrollTop=0;$('shut').focus()}else if($('menu').contains(document.activeElement))$('open').focus()};
 $('open').onclick=()=>drawer(true);$('shut').onclick=$('scrim').onclick=()=>drawer(false);addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sub){const n=+b.dataset.sub;fold(n===shown?-1:n);tone(440,.08,.05);b.scrollIntoView({block:'nearest'});return}
+ const id=b.dataset.id;
  if(!isOpen(id)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(180,.15,.05);if(!between)speak('This chapter is locked. Finish the one before it first.','react');return}
  tone(440,.08,.05);drawer(false);load(id,true)};
 $('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[cur],a=b.dataset.a;
@@ -1095,6 +1104,8 @@ $('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[
  else if(a==='hint')speak(m.hint[step]);else if(a==='home')speak(['Try it for real.',m.home]);
  else if(a==='next'){load(nextUp(),true);$('card').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
  else if(a==='skip'&&between){stop();told=true;advance()}};
+/* the Chapters button stays in the corner once the header has scrolled away */
+new IntersectionObserver(e=>$('open').classList.toggle('pin',!e[0].isIntersecting)).observe(document.querySelector('header'));
 $('again').onclick=()=>speak(ask());
 const did=()=>{idle=0;if(!acted){acted=true;for(const e of document.querySelectorAll('.glow'))e.classList.remove('glow')}};
 for(const x of['input','click'])$('ctl').addEventListener(x,did,true);

@@ -25,8 +25,9 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - All 36 chapters are public. Physics: gravity, circuit, sound, magnet, friction, float, lever, color. Earth and life: matter, shadow, plant, rain, moon, food, heart, dig. Space: spin, year, season, launch, star. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute. No chapter is waiting.
 - To release a waiting chapter, move its id from `soon` to `ids`, and update the number of chapters in the page description and `README.md`. The test finds it by itself. A subject with no `ids` stays hidden from children.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
+- The Chapters button opens a menu that slides in from the right. One subject is open at a time, starting with the current one.
 - Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`. Keep this format and the chapter ids, or returning children lose progress.
-- Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button in the chapter menu. It does not read or save progress.
+- Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button above the lesson. It does not read or save progress.
 - `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pip explains a success.
 
 ## Adding a chapter

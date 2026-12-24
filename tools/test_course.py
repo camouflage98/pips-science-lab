@@ -152,14 +152,23 @@ with sync_playwright() as p:
         assert not errors, (name, errors)
         print('finished', name, flush=True)
 
+    def choose(name):
+        """Open the slide menu, open the chapter's subject and press the chapter."""
+        if not g.locator('#menu.on').count(): click('#open')
+        g.wait_for_selector('#shut')
+        if not g.is_visible(f'[data-id={name}]'): click(f'.sub[aria-controls={g.locator(f"ol:has([data-id={name}])").get_attribute("id")}]')
+        assert g.locator('.sub[aria-expanded=true]').count() == 1, 'more than one subject is open'
+        g.click(f'[data-id={name}]', force=True)
+
     part = sys.argv[1]
     if part.startswith('subject'):
         # a child plays one subject in order, with every earlier subject finished
         n = int(part[7:]); title, ids = SUBJECTS[n]
         before = [c for _, i in SUBJECTS[:n] for c in i]
         g.evaluate("s=>localStorage.setItem('pip-lab',s)", done(before)); g.reload(wait_until='domcontentloaded')
-        g.click(f'[data-id={ids[1]}]', force=True); assert ids[1] not in str(g.locator('.path [aria-current=step]').get_attribute('data-id')), 'a locked chapter opened'
-        click(f'[data-id={ids[0]}]')
+        choose(ids[1]); g.wait_for_timeout(200)
+        assert g.locator('#menu.on').count() and ids[1] not in str(g.locator('.path [aria-current=step]').get_attribute('data-id')), 'a locked chapter opened'
+        choose(ids[0]); assert not g.locator('#menu.on').count(), 'the menu stayed open'
         if g.locator('[data-a=start]').count(): click('[data-a=start]')
         for i, name in enumerate(ids):
             assert g.locator('.path [aria-current=step]').get_attribute('data-id') == name, f'{name} did not open next'
@@ -183,6 +192,12 @@ with sync_playwright() as p:
     locks = len(PUBLIC) - len(SUBJECTS)
     shown = lambda: [e.get_attribute('data-id') for e in g.locator('.path [data-id]').all()]
     assert not g.is_visible('#look') and shown() == PUBLIC and g.locator('.lock').count() == locks, 'the menu is wrong for a new child'
+    assert not g.is_visible('#menu'), 'the menu covers the lesson at the start'
+    click('#open'); click('[data-sub="0"]'); assert not g.locator('.sub[aria-expanded=true]').count(), 'a subject does not fold'
+    click('[data-sub="3"]'); assert g.is_visible('#sub3') and not g.is_visible('#sub0')
+    g.keyboard.press('Escape'); g.wait_for_timeout(400); assert not g.is_visible('#menu'), 'the menu does not close'
+    g.set_viewport_size({'width': 360, 'height': 700}); g.evaluate('scrollTo(0,400)'); g.wait_for_selector('#open.pin'); click('#open'); click('#shut')
+    g.set_viewport_size({'width': 1280, 'height': 900}); g.evaluate('scrollTo(0,0)')
     # a child who finished the first six chapters before the others were added
     kept = done(['gravity', 'circuit', 'sound', 'matter', 'shadow', 'plant'])
     g.evaluate("s=>localStorage.setItem('pip-lab',s)", kept); g.reload(wait_until='domcontentloaded')
@@ -192,7 +207,7 @@ with sync_playwright() as p:
     g.goto(URL + '?preview', wait_until='domcontentloaded')
     assert g.locator('.lock').count() == 0 and set(shown()) == set(PUBLIC + SOON), 'preview does not open every chapter'
     for name in PUBLIC + SOON:
-        g.click(f'[data-id={name}]')
+        choose(name)
         for _ in range(12):
             if g.locator('[data-a=redo]').count(): break
             g.click('#pass'); g.wait_for_timeout(100)
