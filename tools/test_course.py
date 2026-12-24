@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
+    parts = [['page'], ['players'], ['iphone']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -218,6 +218,24 @@ with sync_playwright() as p:
         assert not outside, outside
         assert not errors, errors
         print('Players, the progress page and the counter pass.'); sys.exit()
+    if part == 'iphone':
+        v = g.context.browser.new_page()  # an iPhone's silent switch
+        v.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});localStorage.setItem('pip-players',JSON.stringify({asked:true}))")
+        v.goto(URL, wait_until='domcontentloaded'); v.click('[data-a=start]'); v.wait_for_function("navigator.audioSession.type==='playback'")
+        v.click('#vo'); assert v.evaluate('navigator.audioSession.type') == 'ambient', 'voice off should respect the silent switch'; v.close()
+        # sound that freezes on an iPhone: a pause and resume wakes it, and a new start follows if that does not help
+        for cure in (1, 0):
+            v = g.context.browser.new_page(); v.on('pageerror', lambda e: errors.append(str(e)))
+            v.add_init_script('''localStorage.setItem('pip-players',JSON.stringify({asked:true}));window.MADE=0;window.ICE=null;window.WOKE=0;const cure=%d,A=AudioContext,
+              t=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'currentTime').get,s=A.prototype.suspend;
+              Object.defineProperty(BaseAudioContext.prototype,'currentTime',{get(){return ICE===this?1:t.call(this)}});
+              A.prototype.suspend=function(){WOKE++;if(cure)ICE=null;return s.call(this)};window.AudioContext=class extends A{constructor(){super();MADE++;window.LAST=this}}''' % cure)
+            v.goto(URL, wait_until='domcontentloaded'); v.click('[data-a=start]'); v.wait_for_timeout(1500)
+            v.evaluate('()=>{ICE=LAST}'); v.wait_for_timeout(3500)
+            assert v.evaluate('WOKE') >= (1 if cure else 3), 'frozen sound was not noticed'
+            v.click('#again'); assert v.evaluate('MADE') == (1 if cure else 2), 'frozen sound was not restarted'; v.wait_for_timeout(600); assert v.evaluate('LAST.state') == 'running'; v.close()
+        assert not errors, errors
+        print('iPhone sound checks pass.'); sys.exit()
     if part.startswith('subject'):
         # a child plays one subject in order, with every earlier subject finished
         n = int(part[7:]); title, ids = SUBJECTS[n]
@@ -255,10 +273,6 @@ with sync_playwright() as p:
     g.keyboard.press('Escape'); g.wait_for_timeout(400); assert not g.is_visible('#menu'), 'the menu does not close'
     g.set_viewport_size({'width': 360, 'height': 700}); g.evaluate('scrollTo(0,400)'); g.wait_for_selector('#open.pin'); click('#open'); click('#shut')
     g.set_viewport_size({'width': 1280, 'height': 900}); g.evaluate('scrollTo(0,0)')
-    v = g.context.browser.new_page()  # an iPhone's silent switch
-    v.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});localStorage.setItem('pip-players',JSON.stringify({asked:true}))")
-    v.goto(URL, wait_until='domcontentloaded'); v.click('[data-a=start]'); v.wait_for_function("navigator.audioSession.type==='playback'")
-    v.click('#vo'); assert v.evaluate('navigator.audioSession.type') == 'ambient', 'voice off should respect the silent switch'; v.close()
     # a child who finished the first six chapters before the others were added
     kept = done(['gravity', 'circuit', 'sound', 'matter', 'shadow', 'plant'])
     g.evaluate("s=>localStorage.setItem('pip-lab',s)", kept); g.reload(wait_until='domcontentloaded')

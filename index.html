@@ -40,7 +40,7 @@ h1{font-size:clamp(26px,4vw,40px)}
 <header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas><h1>Pip's science lab</h1>
 <div class="tools"><button id="who"></button><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="help">Support Pip</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
 <div class="app">
-<div id="look" hidden><p>Preview: every chapter is open and nothing is saved.</p><button id="pass">Finish this step</button></div>
+<div id="look" hidden><p>Preview: every chapter is open and nothing is saved.<br><small id="diag"></small></p><button id="pass">Finish this step</button></div>
 
 <style>
 main{background:var(--case);border-radius:30px;padding:12px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;color:#fff3d1}
@@ -57,6 +57,7 @@ main{background:var(--case);border-radius:30px;padding:12px;display:grid;grid-te
 .row .no{opacity:.5;text-decoration:line-through}.row .plain{background:#ead9a8;color:#2b1240}
 #stage{width:100%;aspect-ratio:8/5;display:block;border-radius:20px;background:#123}
 .say{background:#54347a;color:#fff3d1;border-radius:16px;padding:10px 12px 10px 16px;margin-top:12px;font-weight:700;min-height:84px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.ping{animation:pg .5s}@keyframes pg{40%{color:#ffcb2e;transform:scale(1.02)}}
 #again{flex:none;background:#fff3d1;color:#2b1240;border:0;border-radius:14px;padding:0 14px;font-size:16px}
 .ctl{padding:4px 8px}#read{font-size:22px;color:#ffcb2e;min-height:50px}
 #ctl,.set{display:grid;gap:12px}#ctl[inert]{opacity:.45}
@@ -190,6 +191,12 @@ const bufs={};let voice=true,talking=false,Q=[],now=null,tok=0,tm=0,src=null,las
 try{if(localStorage.getItem('pip-voice')==='off')voice=false}catch(e){}
 /* iPhones mute web audio while the silent switch is on. With voice on, ask to play like a video does; with voice off, respect the switch */
 const route=()=>{try{if(navigator.audioSession)navigator.audioSession.type=voice?'playback':'ambient'}catch(e){}};
+/* iPhones have a bug: sound can freeze while the browser still says it is running. The sign is a sound clock that stands still. Pausing and resuming wakes it; if that fails three times, the next tap starts over with a new one */
+let seen=-1,stuck=0,busy=0;
+const wake=()=>{const a=ac;a.suspend().then(()=>a.resume()).catch(()=>{})};
+const beat=()=>{if(!ac||document.hidden){seen=-1;return}if(ac.currentTime!==seen){seen=ac.currentTime;stuck=0;return}if(talking||performance.now()<busy){stuck++;wake()}};
+setInterval(()=>{beat();if(preview)$('diag').textContent=`Sound check: ${ac?ac.state:'not started'}, clock ${ac?ac.currentTime.toFixed(1):0}, frozen ${stuck}, mode ${navigator.audioSession?navigator.audioSession.type:'standard'}`},700);
+const tapped=()=>{if(!ac)return;if(stuck>2){try{ac.close()}catch(e){}ac=null;seen=-1;stuck=0;audio();return}if(ac.state!=='running')ac.resume();else if(stuck||ac.currentTime===seen&&seen>0)wake()};
 const audio=()=>{if(!ac)route();ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume();return ac};
 const vb=t=>{$('vo').textContent=t||(voice?'Voice on':'Voice off');$('vo').setAttribute('aria-pressed',voice)};
 const loadVoice=f=>bufs[f]=bufs[f]||fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(d=>new Promise((y,n)=>audio().decodeAudioData(d,y,n))).catch(e=>{delete bufs[f];throw e});
@@ -209,7 +216,7 @@ async function next(){const my=++tok;talking=false;now=Q.shift()||null;idle=0;if
 /* say(): a comment on the current state, called every frame, spoken once after the child changes something. tell(): a comment on one action */
 const tell=t=>{if(phase==='ready')return;if(between){if(!told)prefix=t;return}if(now&&now.kind==='keep')return;clearTimeout(rT);rP=null;speak(t,'react')};
 const say=t=>{if(!drawing)return tell(t);if(phase==='ready'||between||!acted||(now&&now.kind!=='react')||t===rP)return;clearTimeout(rT);rP=null;if(t===lastR)return;rP=t;rT=setTimeout(()=>{rP=null;if(between||(now&&now.kind!=='react'))return;lastR=t;speak(t,'react')},400)};
-function tone(f,d,g,type='triangle',at=0){if(!snd)return;try{audio();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.03);v.gain.setValueAtTime(g,t+d-.08);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function tone(f,d,g,type='triangle',at=0){if(!snd)return;try{audio();g*=2.5;busy=performance.now()+1500;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.03);v.gain.setValueAtTime(g,t+d-.08);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 /* drawing helpers */
 const rect=(x,y,w,h,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
 const dot=(x,y,r,f,g=c)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,T);g.fill()};
@@ -1154,7 +1161,7 @@ $('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[
  else if(a==='skip'&&between){stop();told=true;advance()}};
 /* the Chapters button stays in the corner once the header has scrolled away */
 new IntersectionObserver(e=>$('open').classList.toggle('pin',!e[0].isIntersecting)).observe(document.querySelector('header'));
-$('again').onclick=()=>speak(ask());
+$('again').onclick=()=>{speak(ask());$('say').classList.remove('ping');void $('say').offsetWidth;$('say').classList.add('ping')};
 const did=()=>{idle=0;if(!acted){acted=true;for(const e of document.querySelectorAll('.glow'))e.classList.remove('glow')}};
 for(const x of['input','click'])$('ctl').addEventListener(x,did,true);
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Effects on':'Effects off';$('snd').setAttribute('aria-pressed',snd)};
@@ -1167,7 +1174,7 @@ $('help').onclick=()=>{$('adults').open=true;$('support').scrollIntoView({block:
 let ga=0,gb=0;const newSum=()=>{ga=13+Math.floor(R()*6);gb=6+Math.floor(R()*4);$('ask').textContent=`Grown-ups only: what is ${ga} times ${gb}?`;$('sum').value=''};newSum();
 $('gate').onsubmit=e=>{e.preventDefault();if(+$('sum').value===ga*gb){$('gate').hidden=true;$('gmsg').textContent='';$('open2').hidden=false;$('pay').focus()}else{$('gmsg').textContent='Not quite. Please ask a grown-up to help.';newSum();$('sum').focus()}};
 $('gu').innerHTML=COURSE.flatMap(s=>s.ids).map(i=>`<li>${by(i).gu}</li>`).join('');
-for(const x of['click','touchend'])addEventListener(x,()=>{if(ac&&ac.state!=='running')ac.resume()},true);
+for(const x of['click','touchend'])addEventListener(x,tapped,true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const fit=()=>{const w=cv.clientWidth,d=Math.min(devicePixelRatio||1,2);if(!w)return;k=w/W;cv.width=w*d;cv.height=w*d*H/W;c.setTransform(cv.width/W,0,0,cv.width/W,0,0)};
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();vb();preload('shared');

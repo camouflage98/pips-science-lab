@@ -60,6 +60,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - A line plays only if its text in `index.html` matches a key in `CLIPS` exactly. If the wording changes, record it again. Text with no recording, such as exact numbers, shows on screen only.
 - The quiz question key is `quiz:<chapterId>`. Its recording reads the question and all three answers.
 - Then run: `python3 tools/add_voice.py <chapterId> recording.mp3 lines.txt`. A later file replaces the same line in an earlier one. Never overwrite an existing mp3, because browsers may keep the old copy.
+- iPhones: `route()` lets voice play in silent mode. `beat()` and `tapped()` wake sound that has frozen, a known iPhone bug. `?preview` shows a "Sound check" line, which the owner can send as a screenshot.
 - The site only plays recordings. It never calls ElevenLabs, so playing costs nothing.
 
 ## Rules to keep
