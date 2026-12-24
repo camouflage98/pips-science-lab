@@ -16,6 +16,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 |---|---|
 | `index.html` | The whole site: styles, page, chapters, lesson engine. Plain HTML, CSS and JavaScript, no framework |
 | `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
+| `fonts/` | Fredoka and Nunito with their licenses. The page loads nothing from other sites |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
 
@@ -26,7 +27,11 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - To release a waiting chapter, move its id from `soon` to `ids`, and update the number of chapters in the page description and `README.md`. The test finds it by itself. A subject with no `ids` stays hidden from children.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
 - The Chapters button opens a menu that slides in from the right. One subject is open at a time, starting with the current one.
-- Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`. Keep this format and the chapter ids, or returning children lose progress.
+- Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`, plus `last` (chapter), `day` (last played) and `tries` (quiz tries per chapter). Keep this format and the chapter ids, or returning children lose progress.
+- Players: `pip-players` holds `{list: [{id, name, hue}], on, asked}`, up to 6. Player 0 uses `pip-lab`, so progress from before there were players goes to the first player. Others use `pip-lab-<id>`. Nothing leaves the device.
+- "Who is playing?" shows on a first visit, and on every visit when there are two or more players. The player button at the top opens it any time. "Play without a name" is always possible.
+- The progress page for parents opens from "For grown-ups" or from "Who is playing?". It asks the multiplication question every time. Rename, clear and remove are only there.
+- Visitor counter: `COUNTER` in `index.html` is the owner's GoatCounter code. Empty means off. When on, the page sends only a visit and chapter events such as `gravity/1-started`, `gravity/4-finished` and `gravity/quiz-missed`. Never send nicknames or anything about a player. The note for parents appears by itself when it is on. It does not count in preview, on a local copy, or when the browser asks not to be tracked.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button above the lesson. It does not read or save progress.
 - `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pip explains a success.
 
@@ -59,7 +64,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 
 ## Rules to keep
 
-- **Children first:** no ads, accounts, tracking or data collection. The page tells parents this.
+- **Children first:** no ads, accounts or cookies, and nothing about a child leaves the device. Only the owner-approved counter, with totals. The page tells parents this. Accounts need a lawyer's check first.
 - **Adult question first:** the PayPal link and contact email stay behind the multiplication question in "For grown-ups". Never ask for money inside a lesson.
 - **Donation wording:** a personal project, not a charity. Gifts are not tax-deductible.
 - **GitHub Pages is not for selling.** Donation links are fine. Paid chapters or a store need another host.
@@ -70,6 +75,6 @@ The owner is a designer, not a developer. Write short, plain replies with number
 
 ## Ideas discussed, not started
 
-1. A small "Support Pip" button at the top that jumps to the grown-ups box, still behind the adult question.
+1. Parent accounts, so progress follows a child to other devices. Needs a database, parental permission and a lawyer's check of children's privacy law.
 2. A printable pack: worksheets, home experiments and certificates. Sell it on another site and keep the files out of this repository.
-3. Separate player profiles, or a Korean version.
+3. A Korean version.

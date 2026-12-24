@@ -16,4 +16,4 @@ Pip the octopus teaches each chapter aloud. Finishing two challenges and a quiz 
 - `tools/` holds the voice and test scripts.
 - `voice/` holds the recorded lines. `CLIPS` in `index.html` lists where each line starts and how long it lasts.
 
-Progress is saved only in the player's own browser.
+Nicknames and progress are saved only in the player's own browser. Fonts are included under the SIL Open Font License, in `fonts/`.

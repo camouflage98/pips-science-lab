@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
+    parts = [['page'], ['players']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -41,6 +41,10 @@ with sync_playwright() as p:
     g.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'fonts.g' not in m.text and 'ERR_' not in m.text else None)
     g.add_init_script("""window.PLAYED=0;const o=AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start=function(a,s,d){PLAYED++;return o.call(this,a,s,Math.min(d,.1))}""")
+    asked = "if(!localStorage.getItem('pip-players'))localStorage.setItem('pip-players','{\"asked\":true}')"
+    if sys.argv[1] != 'players': g.add_init_script(asked)  # the welcome page has its own part, players
+    outside = []  # nothing may be fetched from another site
+    g.on('request', lambda q: outside.append(q.url) if not q.url.startswith((URL, 'data:', 'blob:')) else None)
     g.goto(URL, wait_until='domcontentloaded')
 
     def slide(**k):
@@ -161,6 +165,59 @@ with sync_playwright() as p:
         g.click(f'[data-id={name}]', force=True)
 
     part = sys.argv[1]
+    if part == 'players':
+        get = lambda k: json.loads(g.evaluate("k=>localStorage.getItem(k)", k) or 'null')
+        def adult(ok=True):
+            a, b = re.findall(r'\d+', g.inner_text('#pask')); g.fill('#psum', str(int(a) * int(b) + (not ok))); g.click('#pgate button')
+        def add(name, hue): click('[data-w=add]'); g.fill('#nick', name); click(f'[data-h="{hue}"]'); click('#nform .go2')
+        # a new visitor may play without a name, and is not asked again
+        assert g.is_visible('#hello'), 'a new visitor does not see the welcome page'
+        click('[data-w=play]'); g.reload(wait_until='domcontentloaded'); assert not g.is_visible('#hello'), 'the welcome page came back'
+        # a child from before there were players keeps the finished chapters as the first player
+        old = {'gravity': [1, 1, 1], 'circuit': [1, 1, 1], 'sound': [1, 0, 0], 'last': 'sound'}
+        g.evaluate("s=>{localStorage.clear();localStorage.setItem('pip-lab',s)}", json.dumps(old)); g.reload(wait_until='domcontentloaded')
+        assert '2 finished chapters' in g.inner_text('#hibox'), 'old progress is not mentioned'
+        add('Mina', 3); assert get('pip-lab')['gravity'] == [1, 1, 1] and 'Mina' in g.inner_text('#who') and 'Shape a sound' in g.inner_text('#where')
+        g.reload(wait_until='domcontentloaded'); assert not g.is_visible('#hello'), 'one player should not be asked every time'
+        # a second player starts fresh, with separate progress
+        click('#who'); click('[data-w=add]'); click('#nform .go2'); assert 'Type a nickname' in g.inner_text('#nmsg')
+        g.fill('#nick', 'mina'); click('#nform .go2'); assert 'already' in g.inner_text('#nmsg')
+        g.fill('#nick', '<b>Leo</b>'); click('[data-h="2"]'); click('#nform .go2')
+        assert g.locator('#who b').count() == 0 and g.inner_text('#who') == '<b>Leo</b>', 'a nickname was read as code'
+        assert g.locator('.path .fin').count() == 0, 'the second player sees the first one\'s progress'
+        click('[data-a=start]'); step('Challenge 1'); gravity(); step('Quiz')
+        click('#acts [data-o="1"]'); click('#acts [data-o="1"]'); click('#acts [data-o="0"]'); g.wait_for_selector('[data-a=redo]', timeout=25000)
+        assert get('pip-lab-1')['gravity'] == [1, 1, 1] and get('pip-lab-1')['tries'] == {'gravity': 2} and get('pip-lab')['sound'] == [1, 0, 0], 'progress was mixed up'
+        g.reload(wait_until='domcontentloaded'); assert g.is_visible('#hello') and g.locator('.kid[data-p]').count() == 2, 'two players are not asked who is playing'
+        g.keyboard.press('Escape'); assert g.is_visible('#hello')
+        # the progress page waits for the adult question every time
+        click('[data-w=parent]'); assert not g.locator('.rep').count(); adult(False); assert not g.locator('.rep').count(), 'a wrong sum opened the progress page'
+        adult(); reps = g.locator('.rep'); assert reps.count() == 2
+        assert '2 of 36' in reps.nth(0).inner_text() and 'Working on: Shape a sound' in reps.nth(0).inner_text()
+        assert '1 of 36' in reps.nth(1).inner_text() and 'more than one try: Jump on other worlds' in reps.nth(1).inner_text() and 'today' in reps.nth(1).inner_text()
+        for w in (360, 1280):
+            g.set_viewport_size({'width': w, 'height': 800}); assert g.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('parent'))"), f'the progress page is too wide at {w}'
+        reps.nth(1).locator('[data-d=name]').click(); g.fill('.rep input', 'Leo'); g.keyboard.press('Enter'); assert get('pip-players')['list'][1]['name'] == 'Leo'
+        reps.nth(0).locator('[data-d=reset]').click(); assert get('pip-lab')['gravity'], 'one press cleared the progress'
+        reps.nth(0).locator('[data-d=reset]').click(); assert not (get('pip-lab') or {}).get('gravity') and get('pip-lab-1')['gravity'] == [1, 1, 1]
+        reps.nth(0).locator('[data-d=remove]').click(); reps.nth(0).locator('[data-d=remove]').click(); assert [x['name'] for x in get('pip-players')['list']] == ['Leo']
+        click('#pclose'); g.wait_for_function("document.querySelectorAll('.kid[data-p]').length===1"); click('.kid[data-p]'); assert 'Leo' in g.inner_text('#who') and g.locator('.path .fin').count() == 1
+        g.click('summary'); click('#seep'); assert g.is_visible('#pgate') and not g.locator('.rep').count(), 'the adult question was skipped the second time'
+        click('#pclose')
+        # preview keeps players in memory only
+        before = g.evaluate('JSON.stringify(localStorage)'); g.goto(URL + '?preview', wait_until='domcontentloaded'); assert not g.is_visible('#hello')
+        click('#who'); add('Test', 1); assert 'Test' in g.inner_text('#who') and g.evaluate('JSON.stringify(localStorage)') == before, 'preview saved a player'
+        # the counter, when switched on, sends chapter names only
+        html = SRC.replace("const COUNTER=''", "const COUNTER='demo'"); assert html != SRC or "const COUNTER='" in SRC
+        v = g.context.browser.new_page(); sent = []
+        v.route('https://pip.test/**', lambda r: r.fulfill(body=html, content_type='text/html') if r.request.url.endswith('test/') else r.abort())
+        v.add_init_script("navigator.sendBeacon=u=>{(window.SENT=window.SENT||[]).push(u);return true}")
+        v.goto('https://pip.test/', wait_until='domcontentloaded'); v.click('[data-w=add]'); v.fill('#nick', 'Secret'); v.click('#nform .go2'); v.click('[data-a=start]')
+        sent = v.evaluate('SENT'); assert len(sent) == 2 and 'gravity%2F1-started' in sent[1] and not any('Secret' in u for u in sent), sent
+        assert v.locator('#cnote').get_attribute('hidden') is None and not v.evaluate('document.cookie'); v.close()
+        assert not outside, outside
+        assert not errors, errors
+        print('Players, the progress page and the counter pass.'); sys.exit()
     if part.startswith('subject'):
         # a child plays one subject in order, with every earlier subject finished
         n = int(part[7:]); title, ids = SUBJECTS[n]
@@ -227,5 +284,6 @@ with sync_playwright() as p:
     assert g.is_visible('#pay'), 'the right sum did not open the donation link'
     missing = [f for f in clips if not (ROOT / 'voice' / f'{f}.mp3').exists()]
     assert not missing, missing
+    assert not outside, outside
     assert not errors, errors
     print('Menu, saved progress, preview and Support Pip pass.')

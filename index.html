@@ -4,8 +4,10 @@
 <title>Pip's science lab</title>
 <meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu slides in from the right and groups 36 chapters into six subjects: Physics, Earth and life, Space, Your body, Animals and Machines. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
 <meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through 36 guided chapters with Pip the octopus.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Fredoka;font-weight:500 600;font-display:swap;src:url(fonts/fredoka.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:500 800;font-display:swap;src:url(fonts/nunito.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#ffcb2e,#26113b);--ink:light-dark(#2b1240,#fff3d1);--panel:light-dark(#fff,#3a1f55);--soft:light-dark(#fff0bd,#4a2b69);--hot:light-dark(#d9301a,#ff7d66);--onhot:light-dark(#fff,#26113b);--star:#ffb300;--ok:light-dark(#0a7a55,#5fe0b0);--case:light-dark(#2b1240,#140720)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -24,6 +26,7 @@ h1{font-size:clamp(26px,4vw,40px)}
 .tools{margin-left:auto;display:flex;gap:8px}
 .tools button{background:var(--panel);border:0;border-radius:22px;padding:0 16px;white-space:nowrap}
 .tools [aria-pressed=true]{background:var(--hot);color:var(--onhot)}
+.tools #who{display:flex;align-items:center;gap:8px;padding:0 14px 0 8px}.tools #who canvas{width:32px;height:32px}#who span{overflow:hidden;text-overflow:ellipsis;max-width:112px}
 .tools #help{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
 #open{background:var(--ink)!important;color:var(--bg)}
 #open.pin{position:fixed;top:10px;right:10px;z-index:3;padding:0 18px;font-size:17px;box-shadow:0 0 0 3px var(--bg)}
@@ -31,11 +34,11 @@ h1{font-size:clamp(26px,4vw,40px)}
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:28px}
 .wrap{max-width:1020px;width:100%}body{min-height:100vh;display:flex;flex-direction:column}footer{flex:1}
 @media(max-width:560px){.tools{margin:0;width:100%}.tools button{flex:1;padding:0 6px;font-size:15px}header canvas{width:46px;height:46px}}
-@media(max-width:440px){.tools{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.tools{display:grid;grid-template-columns:1fr 1fr}.tools #who{grid-column:1/-1;justify-content:center}#who span{max-width:none}}
 </style>
 <div class="wrap">
 <header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas><h1>Pip's science lab</h1>
-<div class="tools"><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="help">Support Pip</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
+<div class="tools"><button id="who"></button><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="help">Support Pip</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
 <div class="app">
 <div id="look" hidden><p>Preview: every chapter is open and nothing is saved.</p><button id="pass">Finish this step</button></div>
 
@@ -103,6 +106,35 @@ aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:c
 </div></div>
 
 <style>
+/* full-screen pages: who is playing, and the progress page for parents */
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow:auto}
+.sheet{max-width:760px;min-height:100%;margin:auto;padding:28px 16px;display:grid;gap:20px;align-content:center;justify-items:center;text-align:center}
+.sheet h2{font-size:clamp(28px,6vw,42px);outline:none}.sheet p{font-weight:700;max-width:48ch}.sheet>p,#nmsg{text-wrap:balance}
+.kids{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.kid{background:var(--panel);border:0;border-radius:26px;padding:16px 12px 14px;width:154px;display:grid;justify-items:center;align-content:start;gap:4px;font-size:21px;overflow-wrap:anywhere}
+.kid canvas{width:96px;height:96px}.kid small{font:700 14px/1.3 Nunito,sans-serif}.kid.add{border:3px dashed var(--ink);background:none}
+.kid.add i{width:96px;height:96px;display:grid;place-items:center}.kid.add svg{width:52px}
+.go2{background:var(--hot);color:var(--onhot);border:0;border-radius:18px;min-height:54px;padding:0 26px;font-size:20px}
+.quiet{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:0 14px}
+.sheet form{display:grid;gap:18px;justify-items:center;width:100%}.sheet label,.sheet legend{font:600 20px Fredoka,Nunito,sans-serif}
+.sheet input{height:54px;border:3px solid var(--ink);border-radius:16px;padding:0 16px;font:700 20px Nunito,sans-serif;background:var(--panel);color:var(--ink);width:min(300px,100%);text-align:center}
+.sheet fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}.sheet legend{margin:auto;padding-bottom:10px}
+.hues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.hues button{background:var(--panel);border:4px solid transparent;border-radius:20px;padding:4px}.hues button[aria-pressed=true]{border-color:var(--ink)}.hues canvas{width:58px;height:58px;display:block}
+#parent .sheet{justify-items:stretch;text-align:left;align-content:start}#parent .bar{display:flex;justify-content:space-between;align-items:center;gap:12px}#parent .bar button{background:var(--ink);color:var(--bg);border:0;border-radius:16px;padding:0 20px}
+#pgate{justify-items:start!important}#pgate input{width:130px}
+.rep{background:var(--panel);border-radius:26px;padding:18px;display:grid;gap:14px}
+.rep header{padding:0;flex-wrap:nowrap}.rep h3{font-size:24px;overflow-wrap:anywhere}.rep p{max-width:none}
+.rep ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px 20px;font-weight:700}
+.rep li div{display:flex;justify-content:space-between}.rep li i{display:block;height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:4px}.rep li i b{display:block;height:100%;background:var(--ok);border-radius:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{background:var(--soft);border:0;border-radius:14px;padding:0 16px}.acts button.sure{background:var(--hot);color:var(--onhot)}
+.rep form{grid-template-columns:minmax(0,1fr) auto;gap:8px}.rep form input{width:100%;height:48px;text-align:left}.rep form button{border:0;border-radius:14px;background:var(--ink);color:var(--panel);padding:0 18px;min-height:48px}
+</style>
+<dialog id="hello" aria-labelledby="hi"><div class="sheet" id="hibox"></div></dialog>
+<dialog id="parent" aria-labelledby="ptitle"><div class="sheet"><div class="bar"><h2 id="ptitle" tabindex="-1">Progress</h2><button id="pclose">Close</button></div>
+<form id="pgate"><label for="psum" id="pask"></label><input id="psum" inputmode="numeric" autocomplete="off"><p id="pmsg" role="status"></p><button class="go2">Check</button></form>
+<div id="reps" style="display:grid;gap:16px"></div></div></dialog>
+
+<style>
 footer{background:light-dark(#2b1240,#140720);color:#fff3d1;padding-block:20px 36px}
 summary{font:600 19px Fredoka,Nunito,sans-serif;cursor:pointer;min-height:44px;padding-block:10px}
 footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bottom:6px}
@@ -114,7 +146,8 @@ footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bott
 .support .pay{background:#ffcb2e}.support a:not(.pay){color:#ffcb2e;overflow-wrap:anywhere}.support a:focus-visible{outline:4px solid #ff7d66;outline-offset:3px}
 </style>
 <footer><div class="wrap"><details id="adults"><summary>For grown-ups</summary><ul id="gu"></ul>
-<ul><li>Each chapter has an introduction, two hands-on challenges, one quiz question and a recap. The next chapter in a subject opens when the current one is finished.</li><li>There is no timer. Wrong answers cost nothing, and Pip gives a hint when a child is stuck.</li><li>The models are simplified. Distances, sizes and speeds of particles are not to scale.</li><li>Progress is saved in this browser only. Nothing about your child is collected.</li></ul>
+<ul><li>Each chapter has an introduction, two hands-on challenges, one quiz question and a recap. The next chapter in a subject opens when the current one is finished.</li><li>There is no timer. Wrong answers cost nothing, and Pip gives a hint when a child is stuck.</li><li>The models are simplified. Distances, sizes and speeds of particles are not to scale.</li><li>Nicknames and progress are saved in this browser only, on this device. They are never sent to us. Clearing the browser's data removes them.</li><li id="cnote" hidden>We count visits, and how many times each chapter is started and finished. We see totals only, never who played. The counting service is GoatCounter. It uses no cookies, and nicknames are never sent to it.</li></ul>
+<div class="support"><h2>Your child's progress</h2><p>See which chapters each player finished on this device, and rename or remove players.</p><button id="seep">See progress</button></div>
 <div class="support" id="support"><h2 id="suph" tabindex="-1">Support or contact us</h2>
 <form id="gate"><label for="sum" id="ask">Grown-ups only:</label><input id="sum" inputmode="numeric" autocomplete="off"><button>Check</button></form><p id="gmsg" role="status"></p>
 <div id="open2" hidden style="display:grid;gap:12px"><p>Pip's science lab is free, with no ads. If your family enjoys it, you can help pay for new chapters. This is a personal project, not a charity, so gifts are not tax-deductible.</p>
@@ -132,8 +165,19 @@ let S={},cur=0,snd=true,ac,conf=[],held=[0,0,0],time=0,k=1,drawing=false;
 let phase='ready',step=0,between=false,prefix='',told=false,acted=false,idle=0,nudged=0,cheer=0;
 /* owner's check: adding ?preview to the address opens every chapter. It neither reads nor saves progress */
 const preview=new URLSearchParams(location.search).has('preview');
-if(!preview)try{S=JSON.parse(localStorage.getItem('pip-lab'))||{}}catch(e){}
-const save=()=>{if(preview)return;try{localStorage.setItem('pip-lab',JSON.stringify(S))}catch(e){}};
+/* everything is kept in this browser. In preview, and where storage is blocked, it is kept in memory and forgotten on leaving */
+const mem={},store={get(k){if(!preview)try{return JSON.parse(localStorage.getItem(k))}catch(e){}return mem[k]?JSON.parse(mem[k]):null},
+ set(k,v){v=JSON.stringify(v);if(!preview)try{localStorage.setItem(k,v);return}catch(e){}mem[k]=v},
+ del(k){delete mem[k];if(!preview)try{localStorage.removeItem(k)}catch(e){}}};
+/* players: {list:[{id,name,hue}], on:id, asked}. Player 0 uses pip-lab, the key from before there were players, so older progress goes to the first player. Others use pip-lab-<id> */
+const P={list:[],on:0,asked:false,...store.get('pip-players')},slot=id=>id?'pip-lab-'+id:'pip-lab',player=()=>P.list.find(p=>p.id===P.on);
+const keep=()=>store.set('pip-players',P),save=()=>store.set(slot(P.on),S),today=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+S=store.get(slot(P.on))||{};
+/* visitor counter: the owner's GoatCounter code. Empty means off. It sends only the names below, so the owner sees totals: no nicknames, no cookies. Off in preview, on a local copy, and when the browser asks not to be tracked */
+const COUNTER='';
+const count=(p,title,visit)=>{if(!COUNTER||preview||/^(localhost|127\.)/.test(location.hostname)||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ const q=new URLSearchParams({p,t:title,rnd:R().toString(36).slice(2,7)});if(visit){try{q.set('r',new URL(document.referrer).origin)}catch(e){}}else q.set('e','true');if(navigator.webdriver)q.set('b','153');
+ try{navigator.sendBeacon(`https://${COUNTER}.goatcounter.com/count?${q}`)}catch(e){}};
 const got=m=>S[m.id]||[0,0,0],sum=m=>got(m).reduce((a,b)=>a+b,0),fin=m=>sum(m)===3;
 const read=t=>{if($('read').textContent!==t)$('read').textContent=t},V=i=>+$(i).value;
 
@@ -171,10 +215,11 @@ const line=(p,s,w)=>{c.strokeStyle=s;c.lineWidth=w;c.lineCap=c.lineJoin='round';
 const text=(t,x,y,f='#fff',s=22,a='center')=>{c.fillStyle=f;c.textAlign=a;c.font=`600 ${Math.max(s,13/k)}px Fredoka,Nunito,sans-serif`;c.fillText(t,x,y)};
 const sky=(a,b)=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,H)};
 const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*clamp(t,0,1)))+')';
-function pip(g,x,y,s,happy){g.save();g.translate(x,y);g.scale(s,s);
- g.fillStyle='#d9432b';for(let i=0;i<5;i++){g.beginPath();g.ellipse(-32+i*16,-9,10,11,0,0,T);g.fill()}
- g.fillStyle='#ff6b4e';g.beginPath();g.moveTo(-38,-14);g.bezierCurveTo(-52,-100,52,-100,38,-14);g.closePath();g.fill();
- g.fillStyle='#ff9a80';g.beginPath();g.ellipse(-17,-62,11,6,-.6,0,T);g.fill();
+const HUES=[['Red','#d9432b','#ff6b4e','#ff9a80'],['Blue','#2466b8','#4b96f0','#94c3ff'],['Green','#1f8a5c','#35b883','#8be0bd'],['Purple','#6a3fb0','#9a6be0','#c9aaf5'],['Pink','#c23a78','#f06ba6','#ffaed0'],['Orange','#c46a00','#ff9a2e','#ffc988']];
+function pip(g,x,y,s,happy,hue=0){const[,dk,md,lt]=HUES[hue];g.save();g.translate(x,y);g.scale(s,s);
+ g.fillStyle=dk;for(let i=0;i<5;i++){g.beginPath();g.ellipse(-32+i*16,-9,10,11,0,0,T);g.fill()}
+ g.fillStyle=md;g.beginPath();g.moveTo(-38,-14);g.bezierCurveTo(-52,-100,52,-100,38,-14);g.closePath();g.fill();
+ g.fillStyle=lt;g.beginPath();g.ellipse(-17,-62,11,6,-.6,0,T);g.fill();
  g.fillStyle='#2b1240';g.fillRect(-40,-50,80,8);
  for(const e of[-16,16]){dot(e,-45,16,'#2b1240',g);dot(e,-45,12,'#dff7ff',g);dot(e+2,-44,6,'#2b1240',g);dot(e+4,-47,2,'#fff',g)}
  g.strokeStyle='#2b1240';g.lineWidth=4;g.lineCap='round';g.beginPath();if(talking){g.fillStyle='#2b1240';g.ellipse(0,-23,8,calm?5:3+Math.abs(Math.sin(time*13))*6,0,0,T);g.fill()}else{g.arc(0,-27,happy?9:6,.2,Math.PI-.2);g.stroke()}g.restore()}
@@ -1083,9 +1128,10 @@ const ui=()=>{menu();card()};
 const ask=()=>{const m=M[cur];return phase==='task'?[m.say[step]]:phase==='quiz'?[{t:m.q,c:'quiz:'+m.id}]:phase==='done'?[endLine()]:[]};
 const endLine=()=>{const s=subj(M[cur].id);return COURSE.every(s=>s.ids.every(i=>fin(by(i))))?'You finished the whole course. You are a real scientist!':s.ids.every(i=>fin(by(i)))?`You finished every ${s.name} chapter! Pick another subject next.`:'Chapter complete! When you are ready, press next chapter.'};
 function begin(first=[]){between=told=acted=false;prefix='';held=[0,0,0];lastR=null;nudged=0;idle=0;phase=step<2?'task':'quiz';if(step<2)M[cur].step?.(step);ui();speak([...first,...(step===2?["Now let's see what you remember."]:[]),...ask()])}
-function start(again){const m=M[cur],fresh=COURSE.every(s=>s.ids.every(i=>!sum(by(i))));step=again?0:Math.max(0,got(m).indexOf(0));begin([fresh?"Hi! I'm Pip, and I'm your science teacher.":!again&&step?"Welcome back! Let's carry on from where we stopped.":'',step===0?m.intro:''])}
+let miss=0;
+function start(again){const m=M[cur];count(m.id+'/1-started',m.title+': started');S.day=today();miss=0;const fresh=COURSE.every(s=>s.ids.every(i=>!sum(by(i))));step=again?0:Math.max(0,got(m).indexOf(0));begin([fresh?"Hi! I'm Pip, and I'm your science teacher.":!again&&step?"Welcome back! Let's carry on from where we stopped.":'',step===0?m.intro:''])}
 function advance(){between=told=false;prefix='';step++;if(step<3)return begin();phase='done';ui();speak(endLine())}
-function win(i){if(between||i!==step||(phase!=='task'&&phase!=='quiz'))return;const m=M[cur],g=[...got(m)],id=cur;between=true;told=false;prefix='';clearTimeout(rT);rP=null;g[i]=1;S[m.id]=g;save();ui();
+function win(i){if(between||i!==step||(phase!=='task'&&phase!=='quiz'))return;const m=M[cur],g=[...got(m)],id=cur;between=true;told=false;prefix='';clearTimeout(rT);rP=null;g[i]=1;S[m.id]=g;S.day=today();if(i===2){S.tries={...S.tries,[m.id]:miss+1};miss=0}save();count(m.id+['/2-challenge-1','/3-challenge-2','/4-finished'][i],m.title+[': challenge 1 done',': challenge 2 done',': finished'][i]);ui();
  [523,659,784].forEach((q,j)=>tone(q,.18,.06,'triangle',j*.11));if(!calm)for(let j=0;j<60;j++)conf.push({x:400,y:230,vx:(R()-.5)*700,vy:-R()*520-80,c:['#ffe14d','#ff5a3d','#57d6ff','#fff'][j%4],l:1.8});
  setTimeout(()=>{if(!between||cur!==id||told)return;told=true;speak([prefix,...(i<2?[['You did it!','Brilliant!','Great work!'][cheer++%3],m.done[i]]:['Correct!',m.why,m.recap]),advance],'keep',now&&now.kind==='react')},450)}
 function load(id,go){stop();cur=ix(id);const m=M[cur];S.last=id;save();between=told=acted=false;conf=[];held=[0,0,0];lastR=null;idle=0;phase=fin(m)?'done':'ready';step=0;preload(m.id);
@@ -1099,7 +1145,7 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(!isOpen(id)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(180,.15,.05);if(!between)speak('This chapter is locked. Finish the one before it first.','react');return}
  tone(440,.08,.05);drawer(false);load(id,true)};
 $('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[cur],a=b.dataset.a;
- if(b.dataset.o){if(phase!=='quiz'||between)return;if(+b.dataset.o===m.a)win(2);else{b.className='opt no';tone(200,.15,.05);speak(m.wrong,'react')}}
+ if(b.dataset.o){if(phase!=='quiz'||between)return;if(+b.dataset.o===m.a)win(2);else{if(!b.classList.contains('no'))miss++;count(m.id+'/quiz-missed',m.title+': wrong quiz answer');b.className='opt no';tone(200,.15,.05);speak(m.wrong,'react')}}
  else if(a==='start')start();else if(a==='redo'){$('ctl').innerHTML=m.ctl();m.init();start(true)}
  else if(a==='hint')speak(m.hint[step]);else if(a==='home')speak(['Try it for real.',m.home]);
  else if(a==='next'){load(nextUp(),true);$('card').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
@@ -1124,9 +1170,48 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 const fit=()=>{const w=cv.clientWidth,d=Math.min(devicePixelRatio||1,2);if(!w)return;k=w/W;cv.width=w*d;cv.height=w*d*H/W;c.setTransform(cv.width/W,0,0,cv.width/W,0,0)};
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();vb();preload('shared');
 pip($('face').getContext('2d'),68,128,1.45,true);
-load(S.last&&subj(S.last)&&isOpen(S.last)?S.last:COURSE[0].ids[0]);let last=performance.now();
+/* players */
+const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt()+';'),doneIn=s=>COURSE.reduce((n,c)=>n+c.ids.filter(i=>(s[i]||[]).filter(Boolean).length===3).length,0),many=(n,w)=>n+' '+w+(n===1?'':'s');
+const faces=box=>{const t=talking;talking=false;for(const e of box.querySelectorAll('canvas[data-hue]')){e.width=e.height=192;const g=e.getContext('2d');pip(g,96,170,1.85,true,+e.dataset.hue)}talking=t};
+const face=h=>`<canvas data-hue="${h}" aria-hidden="true"></canvas>`;
+const chip=()=>{const p=player();$('who').innerHTML=p?face(p.hue)+`<span>${esc(p.name)}</span>`:face(0)+'<span>Who is playing?</span>';$('who').setAttribute('aria-label',p?p.name+' is playing. Change player':'Who is playing?');faces($('who'))};
+const resume=()=>{chip();load(S.last&&subj(S.last)&&isOpen(S.last)?S.last:COURSE[0].ids[0])};
+const enter=id=>{chosen=true;P.on=id;P.asked=true;keep();S=store.get(slot(id))||{};$('hello').close();resume();scrollTo(0,0)};
+let hue=0,chosen=false;
+function hello(add){stop();const b=$('hibox'),n=P.list.length,old=doneIn(store.get('pip-lab')||{});
+ if(add){const used=P.list.map(p=>p.hue);hue=Math.max(0,HUES.findIndex((h,i)=>!used.includes(i)));
+  b.innerHTML=`<h2 id="hi">New player</h2><form id="nform"><label for="nick">What should Pip call you?</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Nickname"><p id="nmsg" role="status">Use a nickname, not your full name. It stays on this device.</p><fieldset><legend>Pick your Pip</legend><div class="hues">${HUES.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hue}" aria-label="${h[0]}">${face(i)}</button>`).join('')}</div></fieldset><button class="go2">Start playing</button></form><button class="quiet" data-w="back">Go back</button>`}
+ else b.innerHTML=`<h2 id="hi">Who is playing?</h2>${n?'':`<p>${old?`Your ${many(old,'finished chapter')} will stay with you.`:'Pick a nickname and a Pip, so your progress is saved just for you.'}</p>`}<div class="kids">${P.list.map(p=>`<button class="kid" data-p="${p.id}">${face(p.hue)}${esc(p.name)}<small>${many(doneIn(store.get(slot(p.id))||{}),'chapter')} done</small></button>`).join('')}${n<6?'<button class="kid add" data-w="add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></i>New player</button>':''}</div>${n?'':`<button class="go2" data-w="play">${old?'Keep playing':'Play without a name'}</button>`}<button class="quiet" data-w="parent">For grown-ups: see progress</button>`;
+ faces(b);if(!$('hello').open)$('hello').showModal();$('hello').scrollTop=0;(b.querySelector('input')||b.querySelector('button')).focus()}
+$('who').onclick=()=>hello();
+$('hello').addEventListener('cancel',e=>{if(P.list.length>1&&!chosen)e.preventDefault()});
+$('hello').addEventListener('close',()=>{P.asked=true;keep()});
+$('hibox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;
+ if(b.dataset.p)enter(+b.dataset.p);else if(b.dataset.h){hue=+b.dataset.h;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b)}
+ else if(w==='add')hello(true);else if(w==='back')hello();else if(w==='play')enter(0);else if(w==='parent')parent()};
+$('hibox').onsubmit=e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';$('nick').focus();return}
+ if(P.list.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('nmsg').textContent='Someone already has that name. Try another one.';$('nick').focus();return}
+ let id=0;while(P.list.some(p=>p.id===id))id++;P.list.push({id,name,hue});enter(id)};
+/* progress page for parents: the adult question comes first, every time it opens */
+let pa=0,pb=0;const pNew=()=>{pa=13+Math.floor(R()*6);pb=6+Math.floor(R()*4);$('pask').textContent=`Grown-ups only: what is ${pa} times ${pb}?`;$('psum').value=''};
+const parent=()=>{stop();pNew();$('pmsg').textContent='';$('pgate').hidden=false;$('reps').innerHTML='';$('parent').showModal();$('psum').focus()};
+const day=d=>!d?'Not played yet':d===today()?'Last played today':d===today(1)?'Last played yesterday':'Last played '+new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+function report(){const all=COURSE.reduce((n,s)=>n+s.ids.length,0),list=P.list.length?P.list:[{id:0,name:'Player without a name',hue:0}];
+ $('reps').innerHTML=list.map(p=>{const s=store.get(slot(p.id))||{},f=i=>(s[i]||[]).filter(Boolean).length===3,m=s.last&&!f(s.last)&&(s[s.last]||[]).some(Boolean)&&by(s.last),hard=COURSE.flatMap(c=>c.ids).filter(i=>s.tries&&s.tries[i]>1);
+  return`<section class="rep" data-id="${p.id}"><header>${face(p.hue)}<div><h3>${esc(p.name)}</h3><p>${doneIn(s)} of ${all} chapters done. ${day(s.day)}.</p></div></header><ul>${COURSE.map(c=>{const n=c.ids.filter(f).length;return`<li><div><span>${c.name}</span><span>${n} of ${c.ids.length}</span></div><i><b style="width:${n/c.ids.length*100}%"></b></i></li>`}).join('')}</ul>${m?`<p>Working on: ${m.title}</p>`:''}${hard.length?`<p>Quizzes that took more than one try: ${hard.map(i=>by(i).title).join(', ')}. That is a normal part of learning.</p>`:''}<div class="acts"><button data-d="name">${P.list.length?'Rename':'Add a nickname'}</button><button data-d="reset">Clear progress</button>${P.list.length?'<button data-d="remove">Remove player</button>':''}</div></section>`}).join('');faces($('reps'))}
+$('pgate').onsubmit=e=>{e.preventDefault();if(+$('psum').value===pa*pb){$('pgate').hidden=true;report();$('ptitle').focus()}else{$('pmsg').textContent='Not quite. Please ask a grown-up to help.';pNew();$('psum').focus()}};
+$('reps').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const card=b.closest('.rep'),id=+card.dataset.id,p=P.list.find(x=>x.id===id),d=b.dataset.d;
+ if(d==='name'){b.parentNode.outerHTML=`<form><input maxlength="12" autocomplete="off" aria-label="Nickname" value="${p?esc(p.name):''}"><button>Save</button></form>`;card.querySelector('input').focus();return}
+ if(!b.classList.contains('sure')){const t=b.textContent;b.classList.add('sure');b.textContent=d==='reset'?'Press again to clear all progress':'Press again to remove player and progress';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=t}},4000);return}
+ store.del(slot(id));if(d==='remove')P.list=P.list.filter(x=>x!==p);if(!P.list.some(x=>x.id===P.on))P.on=P.list[0]?P.list[0].id:0;keep();S=store.get(slot(P.on))||{};resume();report();$('ptitle').focus()};
+$('reps').onsubmit=e=>{e.preventDefault();const f=e.target,i=f.querySelector('input'),name=i.value.trim(),id=+f.closest('.rep').dataset.id;if(!name||P.list.some(p=>p.id!==id&&p.name.toLowerCase()===name.toLowerCase())){i.focus();i.select();return}
+ const p=P.list.find(x=>x.id===id);if(p)p.name=name;else P.list.push({id:0,name,hue:0});keep();chip();report();$('ptitle').focus()};
+$('pclose').onclick=()=>$('parent').close();$('parent').addEventListener('close',()=>{$('reps').innerHTML='';if($('hello').open)hello()});$('seep').onclick=()=>parent();
+if(COUNTER)$('cnote').hidden=false;count('/','Pip\'s science lab',true);
+resume();if(!preview&&(P.list.length>1||(!P.list.length&&!P.asked)))hello();
+let last=performance.now();
 function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;time+=dt;drawing=true;M[cur].draw(dt);drawing=false;
- if((phase==='task'||phase==='quiz')&&!between&&!now&&!rP){idle+=dt;if(idle>22&&nudged<2){nudged++;speak(phase==='task'?['Here is a hint.',M[cur].hint[step]]:ask())}}
+ if((phase==='task'||phase==='quiz')&&!between&&!now&&!rP&&!document.querySelector('dialog[open]')){idle+=dt;if(idle>22&&nudged<2){nudged++;speak(phase==='task'?['Here is a hint.',M[cur].hint[step]]:ask())}}
  conf=conf.filter(p=>(p.l-=dt)>0);for(const p of conf){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;rect(p.x,p.y,12,8,p.c)}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
