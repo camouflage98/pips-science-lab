@@ -255,6 +255,10 @@ with sync_playwright() as p:
     g.keyboard.press('Escape'); g.wait_for_timeout(400); assert not g.is_visible('#menu'), 'the menu does not close'
     g.set_viewport_size({'width': 360, 'height': 700}); g.evaluate('scrollTo(0,400)'); g.wait_for_selector('#open.pin'); click('#open'); click('#shut')
     g.set_viewport_size({'width': 1280, 'height': 900}); g.evaluate('scrollTo(0,0)')
+    v = g.context.browser.new_page()  # an iPhone's silent switch
+    v.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});localStorage.setItem('pip-players',JSON.stringify({asked:true}))")
+    v.goto(URL, wait_until='domcontentloaded'); v.click('[data-a=start]'); v.wait_for_function("navigator.audioSession.type==='playback'")
+    v.click('#vo'); assert v.evaluate('navigator.audioSession.type') == 'ambient', 'voice off should respect the silent switch'; v.close()
     # a child who finished the first six chapters before the others were added
     kept = done(['gravity', 'circuit', 'sound', 'matter', 'shadow', 'plant'])
     g.evaluate("s=>localStorage.setItem('pip-lab',s)", kept); g.reload(wait_until='domcontentloaded')

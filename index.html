@@ -188,7 +188,9 @@ const CLIPS={"gravity-2":{"quiz:gravity":[0.0,8.135],"The Moon has weaker gravit
 const WHERE={};for(const f in CLIPS)for(const t in CLIPS[f])WHERE[t]=[f,...CLIPS[f][t]];
 const bufs={};let voice=true,talking=false,Q=[],now=null,tok=0,tm=0,src=null,lastR=null,rP=null,rT=0;
 try{if(localStorage.getItem('pip-voice')==='off')voice=false}catch(e){}
-const audio=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume();return ac};
+/* iPhones mute web audio while the silent switch is on. With voice on, ask to play like a video does; with voice off, respect the switch */
+const route=()=>{try{if(navigator.audioSession)navigator.audioSession.type=voice?'playback':'ambient'}catch(e){}};
+const audio=()=>{if(!ac)route();ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume();return ac};
 const vb=t=>{$('vo').textContent=t||(voice?'Voice on':'Voice off');$('vo').setAttribute('aria-pressed',voice)};
 const loadVoice=f=>bufs[f]=bufs[f]||fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(d=>new Promise((y,n)=>audio().decodeAudioData(d,y,n))).catch(e=>{delete bufs[f];throw e});
 /* files are named <chapter>-<number>.mp3; a line in a later file replaces the same line in an earlier one */
@@ -1156,7 +1158,7 @@ $('again').onclick=()=>speak(ask());
 const did=()=>{idle=0;if(!acted){acted=true;for(const e of document.querySelectorAll('.glow'))e.classList.remove('glow')}};
 for(const x of['input','click'])$('ctl').addEventListener(x,did,true);
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Effects on':'Effects off';$('snd').setAttribute('aria-pressed',snd)};
-$('vo').onclick=()=>{voice=!voice;try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(!voice){if(now){hushNow();tm=setTimeout(next,1200)}}else if(!between&&phase!=='ready')speak(ask())};
+$('vo').onclick=()=>{voice=!voice;route();try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(!voice){if(now){hushNow();tm=setTimeout(next,1200)}}else if(!between&&phase!=='ready')speak(ask())};
 if(preview){$('look').hidden=false;$('pass').onclick=()=>{if(phase==='ready')start();else if(between){stop();told=true;advance()}else win(step)}}
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Press again to clear all progress';setTimeout(()=>{sure=0;$('reset').textContent='Start the whole course again'},4000);return}S={};save();load(COURSE[0].ids[0]);scrollTo(0,0)};
 /* the button at the top only opens the box; the adult question still comes first. The answer box is focused, so its red ring and cursor show at once */
@@ -1165,7 +1167,7 @@ $('help').onclick=()=>{$('adults').open=true;$('support').scrollIntoView({block:
 let ga=0,gb=0;const newSum=()=>{ga=13+Math.floor(R()*6);gb=6+Math.floor(R()*4);$('ask').textContent=`Grown-ups only: what is ${ga} times ${gb}?`;$('sum').value=''};newSum();
 $('gate').onsubmit=e=>{e.preventDefault();if(+$('sum').value===ga*gb){$('gate').hidden=true;$('gmsg').textContent='';$('open2').hidden=false;$('pay').focus()}else{$('gmsg').textContent='Not quite. Please ask a grown-up to help.';newSum();$('sum').focus()}};
 $('gu').innerHTML=COURSE.flatMap(s=>s.ids).map(i=>`<li>${by(i).gu}</li>`).join('');
-addEventListener('click',()=>{if(ac&&ac.state!=='running')ac.resume()},true);
+for(const x of['click','touchend'])addEventListener(x,()=>{if(ac&&ac.state!=='running')ac.resume()},true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const fit=()=>{const w=cv.clientWidth,d=Math.min(devicePixelRatio||1,2);if(!w)return;k=w/W;cv.width=w*d;cv.height=w*d*H/W;c.setTransform(cv.width/W,0,0,cv.width/W,0,0)};
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();vb();preload('shared');
