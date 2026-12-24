@@ -81,6 +81,12 @@ with sync_playwright() as p:
     g.set_viewport_size({'width': 360, 'height': 780})
     assert g.evaluate('document.documentElement.scrollWidth') <= 360, 'the page is too wide for a phone'
     g.click('summary'); assert not g.is_visible('#pay'), 'the donation link shows before the adult question'
+    g.click('summary'); g.evaluate('scrollTo(0,0)')
+    g.click('#help'); g.wait_for_function("()=>{const r=document.getElementById('support').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}")
+    assert g.is_visible('#gate') and not g.is_visible('#pay'), 'Support Pip skipped the adult question'
+    g.fill('#sum', '1'); g.click('#gate button'); assert not g.is_visible('#pay'), 'a wrong sum opened the donation link'
+    a, b = re.findall(r'\d+', g.inner_text('#ask')); g.fill('#sum', str(int(a) * int(b))); g.click('#gate button')
+    assert g.is_visible('#pay'), 'the right sum did not open the donation link'
     missing = [f for f in clips if not (ROOT / 'voice' / f'{f}.mp3').exists()]
     assert not missing, missing
     assert not errors, errors

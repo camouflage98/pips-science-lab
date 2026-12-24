@@ -24,15 +24,17 @@ h1{font-size:clamp(26px,4vw,40px)}
 .tools{margin-left:auto;display:flex;gap:8px}
 .tools button{background:var(--panel);border:0;border-radius:22px;padding:0 16px;white-space:nowrap}
 .tools [aria-pressed=true]{background:var(--hot);color:var(--onhot)}
+.tools #help{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
 #open{display:none;background:var(--ink);color:var(--bg)}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin-bottom:28px}
 .wrap{max-width:1320px;width:100%}body{min-height:100vh;display:flex;flex-direction:column}footer{flex:1}
 @media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}#open{display:block}}
 @media(max-width:560px){.tools{margin:0;width:100%}.tools button{flex:1;padding:0 6px;font-size:15px}header canvas{width:46px;height:46px}}
+@media(max-width:440px){.tools{display:grid;grid-template-columns:1fr 1fr}}
 </style>
 <div class="wrap">
 <header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas><h1>Pip's science lab</h1>
-<div class="tools"><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
+<div class="tools"><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="help">Support Pip</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
 <div class="app">
 
 <style>
@@ -101,14 +103,14 @@ summary{font:600 19px Fredoka,Nunito,sans-serif;cursor:pointer;min-height:44px;p
 footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bottom:6px}
 #reset{background:none;border:2px solid #a88ac6;border-radius:14px;padding:0 16px}
 .support{background:#3f2459;border-radius:20px;padding:18px 20px;margin-bottom:22px;max-width:640px;display:grid;gap:12px}
-.support h2{font-size:22px}.support [hidden]{display:none!important}.support form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.support label{font-weight:700}
+.support{scroll-margin:16px}.support h2{font-size:22px;outline:none}.support [hidden]{display:none!important}.support form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.support label{font-weight:700}
 #sum{width:96px;height:48px;border:0;border-radius:14px;padding:0 14px;font:700 18px Nunito,sans-serif;background:#fff3d1;color:#2b1240}
 .support button,.support .pay{border:0;border-radius:16px;min-height:48px;padding:0 20px;background:#fff3d1;color:#2b1240;font:600 17px Fredoka,Nunito,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-self:start}
 .support .pay{background:#ffcb2e}.support a:not(.pay){color:#ffcb2e;overflow-wrap:anywhere}.support a:focus-visible{outline:4px solid #ff7d66;outline-offset:3px}
 </style>
-<footer><div class="wrap"><details><summary>For grown-ups</summary><ul id="gu"></ul>
+<footer><div class="wrap"><details id="adults"><summary>For grown-ups</summary><ul id="gu"></ul>
 <ul><li>Each chapter has an introduction, two hands-on challenges, one quiz question and a recap. The next chapter in a subject opens when the current one is finished.</li><li>There is no timer. Wrong answers cost nothing, and Pip gives a hint when a child is stuck.</li><li>The models are simplified. Distances, sizes and speeds of particles are not to scale.</li><li>Progress is saved in this browser only. Nothing about your child is collected.</li></ul>
-<div class="support"><h2>Support or contact us</h2>
+<div class="support" id="support"><h2 id="suph" tabindex="-1">Support or contact us</h2>
 <form id="gate"><label for="sum" id="ask">Grown-ups only:</label><input id="sum" inputmode="numeric" autocomplete="off"><button>Check</button></form><p id="gmsg" role="status"></p>
 <div id="open2" hidden style="display:grid;gap:12px"><p>Pip's science lab is free, with no ads. If your family enjoys it, you can help pay for new chapters. This is a personal project, not a charity, so gifts are not tax-deductible.</p>
 <a class="pay" id="pay" target="_blank" rel="noopener" href="https://www.paypal.com/donate/?hosted_button_id=G5UAZRKV9H6RA">Support Pip with PayPal</a>
@@ -389,6 +391,8 @@ for(const x of['input','click'])$('ctl').addEventListener(x,did,true);
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Effects on':'Effects off';$('snd').setAttribute('aria-pressed',snd)};
 $('vo').onclick=()=>{voice=!voice;try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(!voice){if(now){hushNow();tm=setTimeout(next,1200)}}else if(!between&&phase!=='ready')speak(ask())};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Press again to clear all progress';setTimeout(()=>{sure=0;$('reset').textContent='Start the whole course again'},4000);return}S={};save();load(COURSE[0].ids[0]);scrollTo(0,0)};
+/* the button at the top only opens the box; the adult question still comes first. Focus goes to the heading so phones do not open the keyboard */
+$('help').onclick=()=>{$('adults').open=true;$('support').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});$('suph').focus({preventScroll:true})};
 /* adult question in front of the donation link and contact address */
 let ga=0,gb=0;const newSum=()=>{ga=13+Math.floor(R()*6);gb=6+Math.floor(R()*4);$('ask').textContent=`Grown-ups only: what is ${ga} times ${gb}?`;$('sum').value=''};newSum();
 $('gate').onsubmit=e=>{e.preventDefault();if(+$('sum').value===ga*gb){$('gate').hidden=true;$('gmsg').textContent='';$('open2').hidden=false;$('pay').focus()}else{$('gmsg').textContent='Not quite. Please ask a grown-up to help.';newSum();$('sum').focus()}};
