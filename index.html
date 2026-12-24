@@ -138,6 +138,8 @@ try{if(localStorage.getItem('pip-voice')==='off')voice=false}catch(e){}
 const audio=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume();return ac};
 const vb=t=>{$('vo').textContent=t||(voice?'Voice on':'Voice off');$('vo').setAttribute('aria-pressed',voice)};
 const loadVoice=f=>bufs[f]=bufs[f]||fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(d=>new Promise((y,n)=>audio().decodeAudioData(d,y,n))).catch(e=>{delete bufs[f];throw e});
+/* files are named <chapter>-<number>.mp3; a line in a later file replaces the same line in an earlier one */
+const preload=id=>{for(const f in CLIPS)if(f.replace(/-\d+$/,'')===id)loadVoice(f).catch(()=>{})};
 const lines=t=>{if(WHERE[t])return[t];const p=(t.match(/.+?[.!?](?=\s|$)|.+$/g)||[]).map(x=>x.trim()),o=[];for(let i=0;i<p.length;){let j=p.length;while(j>i&&!WHERE[p.slice(i,j).join(' ')])j--;if(j>i){o.push(p.slice(i,j).join(' '));i=j}else i++}return o};
 function hushNow(){tok++;clearTimeout(tm);if(src){try{src.stop()}catch(e){}src=null}talking=false}
 function stop(){hushNow();clearTimeout(rT);rP=null;Q=[];now=null}
@@ -367,7 +369,7 @@ function advance(){between=told=false;prefix='';step++;if(step<3)return begin();
 function win(i){if(between||i!==step||(phase!=='task'&&phase!=='quiz'))return;const m=M[cur],g=[...got(m)],id=cur;between=true;told=false;prefix='';clearTimeout(rT);rP=null;g[i]=1;S[m.id]=g;save();ui();
  [523,659,784].forEach((q,j)=>tone(q,.18,.06,'triangle',j*.11));if(!calm)for(let j=0;j<60;j++)conf.push({x:400,y:230,vx:(R()-.5)*700,vy:-R()*520-80,c:['#ffe14d','#ff5a3d','#57d6ff','#fff'][j%4],l:1.8});
  setTimeout(()=>{if(!between||cur!==id||told)return;told=true;speak([prefix,...(i<2?[['You did it!','Brilliant!','Great work!'][cheer++%3],m.done[i]]:['Correct!',m.why,m.recap]),advance],'keep',now&&now.kind==='react')},450)}
-function load(id,go){stop();cur=ix(id);const m=M[cur];S.last=id;save();between=told=acted=false;conf=[];held=[0,0,0];lastR=null;idle=0;phase=fin(m)?'done':'ready';step=0;loadVoice(m.id+'-2').catch(()=>{});
+function load(id,go){stop();cur=ix(id);const m=M[cur];S.last=id;save();between=told=acted=false;conf=[];held=[0,0,0];lastR=null;idle=0;phase=fin(m)?'done':'ready';step=0;preload(m.id);
  $('ctl').innerHTML=m.ctl();cv.setAttribute('aria-label','Experiment: '+m.title);m.init();$('say').textContent=phase==='done'?'Play as much as you like, or do the lesson again.':"Hi! I'm Pip. Press start when you are ready.";ui();
  if(go){if(phase==='done')speak('Welcome back! You finished this chapter. Play as much as you like, or do the lesson again.');else start()}}
 const drawer=o=>{$('menu').classList.toggle('on',o);$('scrim').classList.toggle('on',o);$('open').setAttribute('aria-expanded',o);if(o)$('shut').focus();else if($('menu').contains(document.activeElement))$('open').focus()};
@@ -394,7 +396,7 @@ $('gu').innerHTML=COURSE.flatMap(s=>s.ids).map(i=>`<li>${by(i).gu}</li>`).join('
 addEventListener('click',()=>{if(ac&&ac.state!=='running')ac.resume()},true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const fit=()=>{const w=cv.clientWidth,d=Math.min(devicePixelRatio||1,2);if(!w)return;k=w/W;cv.width=w*d;cv.height=w*d*H/W;c.setTransform(cv.width/W,0,0,cv.width/W,0,0)};
-const ro=new ResizeObserver(fit);ro.observe(cv);fit();vb();loadVoice('shared-2').catch(()=>{});
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();vb();preload('shared');
 pip($('face').getContext('2d'),68,128,1.45,true);
 load(S.last&&ix(S.last)>=0&&isOpen(S.last)?S.last:COURSE[0].ids[0]);let last=performance.now();
 function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;time+=dt;drawing=true;M[cur].draw(dt);drawing=false;

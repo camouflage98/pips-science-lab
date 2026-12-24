@@ -1,0 +1,69 @@
+# Pip's science lab: handoff
+
+A free, guided science course for children aged 8 to 10. Pip, a small octopus, teaches each chapter aloud like a one-on-one teacher.
+
+- Live site: https://camouflage98.github.io/pips-science-lab/
+- Hosting: GitHub Pages, from the root of `main`. A push to `main` goes live in a minute or two. There is no build step.
+- This repository is public. Never commit passwords, keys, account details or paid content.
+
+## Working with the owner
+
+The owner is a designer, not a developer. Write short, plain replies with numbered steps. Describe what changed on screen, not the code. Show a visual change before pushing it when it alters the look of the whole page.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `index.html` | The whole site: styles, page, chapters, lesson engine. Plain HTML, CSS and JavaScript, no framework |
+| `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
+| `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
+| `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
+
+## How the course works
+
+- `COURSE` lists the subjects and the chapter order. Physics: gravity, circuit, sound. Earth and life: matter, shadow, plant.
+- Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
+- Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`. Keep this format and the chapter ids, or returning children lose progress.
+- `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pip explains a success.
+
+## Adding a chapter
+
+1. Add an object to `M`:
+   - `id`, `name`, `title`, `ic` (icon as SVG shapes on a 40 by 40 grid)
+   - `goals` (2), `point` (2 control ids that glow), `intro`, `say` (2), `hint` (2), `done` (2), `wrong`, `recap`
+   - `q`, `o` (3 answers), `a` (index of the right one), `why`, `home` (safe experiment), `gu` (note for grown-ups)
+   - `ctl()` returns the controls' HTML, `init()` resets the experiment, `step(n)` is optional and runs when a step begins
+   - `draw(dt)` draws each frame on an 800 by 500 canvas
+2. Inside a chapter use:
+   - `win(0)` or `win(1)` when a challenge is met, or `hold(i, condition, dt)` for a state that must last a moment
+   - `say(text)` inside `draw` for a comment on the current state, and `tell(text)` for a comment on one action
+   - `read(text)` for the live value beside the experiment
+3. Add the id to `COURSE`. A new subject also needs an `end` line. "Try the other subject next" is recorded for two subjects, so change it if a third is added.
+4. Record the voice lines, then add the chapter's steps to `tools/test_course.py`.
+
+## Voice
+
+- ElevenLabs, model `eleven_v4`, library voice "Teddy Twinkle - Cute Cartoon Boy", id `XjGYkUkzth8BPs29fmcV`. One take per recording.
+- Start the script with `[warmly]`. Put each line in its own paragraph, ending with `[pause]`. Aim for about 9 to 25 lines per recording.
+- A line plays only if its text in `index.html` matches a key in `CLIPS` exactly. If the wording changes, record it again. Text with no recording, such as exact numbers, shows on screen only.
+- The quiz question key is `quiz:<chapterId>`. Its recording reads the question and all three answers.
+- Then run: `python3 tools/add_voice.py <chapterId> recording.mp3 lines.txt`. A later file replaces the same line in an earlier one. Never overwrite an existing mp3, because browsers may keep the old copy.
+- The site only plays recordings. It never calls ElevenLabs, so playing costs nothing.
+
+## Rules to keep
+
+- **Children first:** no ads, accounts, tracking or data collection. The page tells parents this.
+- **Adult question first:** the PayPal link and contact email stay behind the multiplication question in "For grown-ups". Never ask for money inside a lesson.
+- **Donation wording:** a personal project, not a charity. Gifts are not tax-deductible.
+- **GitHub Pages is not for selling.** Donation links are fine. Paid chapters or a store need another host.
+- **Accurate science:** real values where possible, and say when a model is simplified. Home experiments must be safe: no wall sockets, no looking at the Sun.
+- **Kind feedback:** no timers, and wrong answers cost nothing.
+- **Original art only:** Pip is an original character. Use no known characters or brands.
+- **Look:** yellow and plum, Fredoka and Nunito, big touch targets, readable at 360 px wide, light and dark themes, reduced motion respected. Avoid emoji icons and decorative punctuation in text. US spelling and meters.
+
+## Ideas discussed, not started
+
+1. A small "Support Pip" button at the top that jumps to the grown-ups box, still behind the adult question.
+2. A printable pack: worksheets, home experiments and certificates. Sell it on another site and keep the files out of this repository.
+3. More chapters, such as magnets (Physics) and the water cycle (Earth and life).
+4. Separate player profiles, or a Korean version.
