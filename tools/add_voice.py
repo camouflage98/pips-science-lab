@@ -21,7 +21,9 @@ SR = 44100
 NUM = {'0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight',
        '9': 'nine', '10': 'ten', '1.5': 'one point five', '100': 'one hundred'}
 # Words missing from the speech dictionary, as CMU phonemes. Add more here when the script asks.
-EXTRA = {'sliders': 'S L AY D ER Z', 'wobbles': 'W AA B AH L Z', 'loudness': 'L AW D N AH S', 'brr': 'B ER', 'pip': 'P IH P'}
+EXTRA = {'sliders': 'S L AY D ER Z', 'wobbles': 'W AA B AH L Z', 'loudness': 'L AW D N AH S', 'brr': 'B ER', 'pip': 'P IH P',
+         'trilobite': 'T R AY L AH B AY T', 'gibbous': 'G IH B AH S', 'wheee': 'W IY', 'brrr': 'B ER', 'hnnng': 'HH AH NG',
+         'pinwheel': 'P IH N W IY L', "moth's": 'M AO TH S', 'clothespin': 'K L OW Z P IH N'}
 
 
 def audio(path, rate, fmt):

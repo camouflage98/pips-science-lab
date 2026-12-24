@@ -1,16 +1,27 @@
 #!/usr/bin/env python3
-"""Play all six chapters from start to finish in a headless browser and check locks, steps and voice lines.
+"""Play every chapter from start to finish in a headless browser and check locks, steps and voice lines.
 
   pip install playwright && playwright install chromium
-  python3 tools/test_course.py        (about two minutes)
+  python3 tools/test_course.py              everything, in parallel (about a minute)
+  python3 tools/test_course.py magnet dig   only these waiting chapters
 
-Voice lines are shortened so the run is quick. When you add a chapter, add its steps to PLAY.
+Voice lines are shortened so the run is quick. When you add a chapter, add its steps to PLAY (public
+chapters, in course order) or NEW (chapters that show only with ?preview).
 """
-import functools, http.server, json, re, threading
+import functools, http.server, json, re, subprocess, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+NEW = 'magnet friction float lever color rain moon food heart dig spin year season launch star breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute'.split()
+if len(sys.argv) == 1:
+    parts = [['public']] + [NEW[i::4] for i in range(4)]
+    runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
+    for r in runs: print(r.communicate()[0], end='')
+    sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
+only = sys.argv[1:] if sys.argv[1] != 'public' else []
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -60,6 +71,87 @@ with sync_playwright() as p:
         for _ in range(4): click('#gr')
         step('Challenge 2'); click('#re'); slide(li=0); click('#gr'); click('#gr')
 
+    def pick(group, n): click(f'#{group} button:nth-child({n})')
+    def two(first, second):
+        """Set the sliders for challenge 1, then for challenge 2."""
+        def play(): slide(**first); step('Challenge 2'); slide(**second)
+        return play
+
+    def magnet():
+        for n in (1, 3, 6): pick('ob', n); slide(nr=100); g.wait_for_timeout(600)
+        step('Challenge 2'); click('#fl'); slide(ps=100)
+
+    def friction():
+        pick('su', 1); slide(pu=30); click('#go'); step('Challenge 2'); pick('su', 4); slide(pu=30); click('#go')
+
+    def food():
+        slide(rb=20, fx=3); click('#yr'); step('Challenge 2'); slide(rb=40, fx=0)
+        for _ in range(8):
+            if g.locator('#steps .now').inner_text() != 'Challenge 2' or g.locator('[data-a=skip]').count(): break
+            g.wait_for_timeout(1500); click('#yr')
+
+    def heart(): pick('ac', 4); step('Challenge 2'); pick('ac', 1)
+    def dig(): slide(dp=20); click('#dg'); step('Challenge 2'); slide(dp=36); g.wait_for_timeout(800); click('#dg')
+    def launch(): slide(ks=8); click('#fi'); step('Challenge 2'); slide(ks=11.5); click('#fi')
+
+    def breath():
+        slide(di=100); step('Challenge 2')
+        for _ in range(3): slide(di=100); g.wait_for_timeout(1300); slide(di=0); g.wait_for_timeout(1300)
+
+    def tummy(): slide(ch=28); click('#sw'); step('Challenge 2'); slide(fo=100)
+    def germs(): pick('wh', 2); slide(se=25); click('#wa'); step('Challenge 2'); pick('cv', 3); click('#ac')
+
+    def hide():
+        slide(sh=80); pick('pt', 2); click('#bd'); step('Challenge 2'); slide(sh=5); pick('pt', 3); click('#bd')
+
+    def beak():
+        pick('bk', 3); g.wait_for_timeout(1500); assert g.locator('#steps .now').inner_text() == 'Challenge 1'
+        pick('bk', 1); step('Challenge 2'); pick('bk', 2)
+
+    def grow():
+        pick('g0', 1)
+        for n in (3, 2, 4, 1): pick('g0', n)
+        step('Challenge 2')
+        for n in (3, 4, 1, 2): pick('g1', n)
+
+    def fly():
+        click('#fl'); g.wait_for_timeout(2500); assert g.locator('#steps .now').inner_text() == 'Challenge 1', 'the geese flew too far'
+        slide(st=3); click('#fl'); step('Challenge 2'); slide(st=2); pick('fm', 2); click('#fl')
+
+    def bridge(): pick('br', 2); slide(tk=3); step('Challenge 2'); pick('br', 3); slide(tk=5)
+    def chute(): slide(cs=80); click('#dr'); step('Challenge 2'); slide(cs=100); click('#dr')
+
+    MORE = dict(magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
+                color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
+                moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),
+                spin=(two(dict(sp=12), dict(sp=6)), 1), year=(two(dict(ob=35), dict(ob=152)), 2), season=(two(dict(mo=6), dict(ti=0)), 0),
+                launch=(launch, 1), star=(two(dict(he=5500), dict(he=15000)), 2), breath=(breath, 0), arm=(two(dict(bi=100, tr=0), dict(bi=0, tr=60)), 1),
+                eye=(two(dict(pu=95), dict(pu=30)), 2), tummy=(tummy, 0), germs=(germs, 2), hide=(hide, 0), beak=(beak, 1),
+                warm=(two(dict(fa=90, ea=10), dict(fa=10, ea=90)), 1), grow=(grow, 0), fly=(fly, 1), bridge=(bridge, 1),
+                gears=(two(dict(ga=40, gb=20), dict(ga=20, gb=40)), 1), pulley=(two(dict(rp=4, pl=2), dict(rp=4, pl=8)), 0),
+                wind=(two(dict(wn=12, bl=40), dict(wn=5, bl=70)), 2), chute=(chute, 1))
+    assert list(MORE) == NEW
+
+    for name in only:
+        play, right = MORE[name]
+        g.goto(URL + '?preview', wait_until='domcontentloaded')
+        g.evaluate("n=>document.querySelector(`[data-id=${n}]`).click()", name)
+        if g.locator('[data-a=start]').count(): click('[data-a=start]')
+        step('Challenge 1')
+        assert not g.locator('[data-a=skip]').count(), name + ' starts already solved'
+        g.wait_for_timeout(1200); assert g.locator('#steps .now').inner_text() == 'Challenge 1' and not g.locator('[data-a=skip]').count(), name + ' solves itself'
+        try: play(); step('Quiz')
+        except Exception as e: sys.exit(f'{name}: {e}')
+        click(f'#acts [data-o="{(right + 1) % 3}"]'); assert g.locator('#steps .now').inner_text() == 'Quiz', 'a wrong answer passed'
+        click(f'#acts [data-o="{right}"]'); g.wait_for_selector('[data-a=redo]', timeout=25000)
+        for w, h in ((360, 780), (1280, 900)):
+            g.set_viewport_size({'width': w, 'height': h})
+            assert g.evaluate('document.documentElement.scrollWidth') <= w, f'{name} is too wide at {w}'
+        assert name + '-1' in clips, f'{name} has no voice yet'
+        assert not errors, (name, errors)
+        print('finished', name, flush=True)
+    if only: sys.exit()
+
     PLAY = [('gravity', gravity), ('circuit', circuit), ('sound', sound), ('matter', matter), ('shadow', shadow), ('plant', plant)]
     answers = {'gravity': 0, 'circuit': 2, 'sound': 2, 'matter': 1, 'shadow': 1, 'plant': 1}
 
@@ -76,14 +168,16 @@ with sync_playwright() as p:
         print('finished', name)
         if i < len(PLAY) - 1: click('[data-a=next]')
     assert 'whole course' in g.inner_text('#task')
+    assert not [n for n in NEW if g.locator(f'[data-id={n}]').count()], 'a waiting chapter shows on the normal address'
     g.reload(wait_until='domcontentloaded')
     assert g.locator('.path .fin').count() == len(PLAY), 'progress was not saved'
     kept = g.evaluate("localStorage.getItem('pip-lab')")
     v = g.context.browser.new_page(viewport={'width': 1280, 'height': 900}); v.on('pageerror', lambda e: errors.append(str(e)))
     v.goto(URL, wait_until='domcontentloaded')
-    assert not v.is_visible('#look') and v.locator('.lock').count() == 4, 'chapters are open without the preview address'
+    assert not v.is_visible('#look') and v.locator('[data-id]').count() == len(PLAY) and v.locator('.lock').count() == 4, 'chapters are open without the preview address'
     v.goto(URL + '?preview', wait_until='domcontentloaded')
     assert v.locator('.lock').count() == 0, 'preview left a chapter locked'
+    assert all(v.locator(f'[data-id={n}]').count() == 1 for n in NEW), 'preview does not show every waiting chapter'
     for name, _ in PLAY:
         v.click(f'[data-id={name}]')
         for _ in range(12):
@@ -107,4 +201,4 @@ with sync_playwright() as p:
     missing = [f for f in clips if not (ROOT / 'voice' / f'{f}.mp3').exists()]
     assert not missing, missing
     assert not errors, errors
-    print('All chapters pass.')
+    print('Public site, preview and Support Pip pass.')

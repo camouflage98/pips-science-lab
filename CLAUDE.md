@@ -21,7 +21,10 @@ The owner is a designer, not a developer. Write short, plain replies with number
 
 ## How the course works
 
-- `COURSE` lists the subjects and the chapter order. Physics: gravity, circuit, sound. Earth and life: matter, shadow, plant.
+- `COURSE` lists the subjects and the chapter order. In each subject, `ids` are the chapters children see and `soon` are chapters waiting for the owner's approval. Waiting chapters show only with `?preview`, marked "new".
+- Public now. Physics: gravity, circuit, sound. Earth and life: matter, shadow, plant.
+- Waiting (30, all recorded). Physics: magnet, friction, float, lever, color. Earth and life: rain, moon, food, heart, dig. Space: spin, year, season, launch, star. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute.
+- To release a chapter, move its id from `soon` to `ids`. In `tools/test_course.py`, move it from `NEW` to `PLAY` and `answers`, and update the number of locks. Update the number of chapters in the page description and `README.md` too. A subject with no `ids` stays hidden from children.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
 - Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`. Keep this format and the chapter ids, or returning children lose progress.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button in the chapter menu. It does not read or save progress.
@@ -33,14 +36,17 @@ The owner is a designer, not a developer. Write short, plain replies with number
    - `id`, `name`, `title`, `ic` (icon as SVG shapes on a 40 by 40 grid)
    - `goals` (2), `point` (2 control ids that glow), `intro`, `say` (2), `hint` (2), `done` (2), `wrong`, `recap`
    - `q`, `o` (3 answers), `a` (index of the right one), `why`, `home` (safe experiment), `gu` (note for grown-ups)
-   - `ctl()` returns the controls' HTML, `init()` resets the experiment, `step(n)` is optional and runs when a step begins
+   - `ctl()` returns the controls' HTML, `init()` resets the experiment, `step(n)` is optional and runs when challenge 1 or 2 begins (n is 0 or 1)
    - `draw(dt)` draws each frame on an 800 by 500 canvas
 2. Inside a chapter use:
    - `win(0)` or `win(1)` when a challenge is met, or `hold(i, condition, dt)` for a state that must last a moment
    - `say(text)` inside `draw` for a comment on the current state, and `tell(text)` for a comment on one action
    - `read(text)` for the live value beside the experiment
-3. Add the id to `COURSE`. A new subject also needs an `end` line. "Try the other subject next" is recorded for two subjects, so change it if a third is added.
-4. Record the voice lines, then add the chapter's steps to `tools/test_course.py`.
+   - Keep running state in the shared object `z`, reset in `init()`. Put the comments in `cm` so all recorded wording is in one place
+   - Drawing helpers: `rect dot oval line shape text sky cloud stars arrow pip thing fossil`, and `ease(key, target, rate, dt)` to move a value in `z` smoothly
+   - Canvas text never gets smaller than 13 px on screen, so on a phone it takes more room. Check labels at 360 px
+3. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice.
+4. Record the voice lines, then add the chapter's steps to `NEW` and `MORE` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
 
 ## Voice
 
@@ -66,5 +72,4 @@ The owner is a designer, not a developer. Write short, plain replies with number
 
 1. A small "Support Pip" button at the top that jumps to the grown-ups box, still behind the adult question.
 2. A printable pack: worksheets, home experiments and certificates. Sell it on another site and keep the files out of this repository.
-3. More chapters, such as magnets (Physics) and the water cycle (Earth and life).
-4. Separate player profiles, or a Korean version.
+3. Separate player profiles, or a Korean version.
