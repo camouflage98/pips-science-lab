@@ -159,7 +159,7 @@ with sync_playwright() as p:
     def choose(name):
         """Open the slide menu, open the chapter's subject and press the chapter."""
         if not g.locator('#menu.on').count(): click('#open')
-        g.wait_for_selector('#shut')
+        g.wait_for_function("document.getElementById('menu').getBoundingClientRect().right<=innerWidth+.5")  # the menu has stopped sliding
         if not g.is_visible(f'[data-id={name}]'): click(f'.sub[aria-controls={g.locator(f"ol:has([data-id={name}])").get_attribute("id")}]')
         assert g.locator('.sub[aria-expanded=true]').count() == 1, 'more than one subject is open'
         g.click(f'[data-id={name}]', force=True)
