@@ -391,8 +391,8 @@ for(const x of['input','click'])$('ctl').addEventListener(x,did,true);
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Effects on':'Effects off';$('snd').setAttribute('aria-pressed',snd)};
 $('vo').onclick=()=>{voice=!voice;try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(!voice){if(now){hushNow();tm=setTimeout(next,1200)}}else if(!between&&phase!=='ready')speak(ask())};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Press again to clear all progress';setTimeout(()=>{sure=0;$('reset').textContent='Start the whole course again'},4000);return}S={};save();load(COURSE[0].ids[0]);scrollTo(0,0)};
-/* the button at the top only opens the box; the adult question still comes first. Focus goes to the heading so phones do not open the keyboard */
-$('help').onclick=()=>{$('adults').open=true;$('support').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});$('suph').focus({preventScroll:true})};
+/* the button at the top only opens the box; the adult question still comes first. The answer box is focused, so its red ring and cursor show at once */
+$('help').onclick=()=>{$('adults').open=true;$('support').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});($('gate').hidden?$('suph'):$('sum')).focus({preventScroll:true})};
 /* adult question in front of the donation link and contact address */
 let ga=0,gb=0;const newSum=()=>{ga=13+Math.floor(R()*6);gb=6+Math.floor(R()*4);$('ask').textContent=`Grown-ups only: what is ${ga} times ${gb}?`;$('sum').value=''};newSum();
 $('gate').onsubmit=e=>{e.preventDefault();if(+$('sum').value===ga*gb){$('gate').hidden=true;$('gmsg').textContent='';$('open2').hidden=false;$('pay').focus()}else{$('gmsg').textContent='Not quite. Please ask a grown-up to help.';newSum();$('sum').focus()}};

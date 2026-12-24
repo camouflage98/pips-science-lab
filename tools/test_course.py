@@ -83,6 +83,7 @@ with sync_playwright() as p:
     g.click('summary'); assert not g.is_visible('#pay'), 'the donation link shows before the adult question'
     g.click('summary'); g.evaluate('scrollTo(0,0)')
     g.click('#help'); g.wait_for_function("()=>{const r=document.getElementById('support').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}")
+    assert g.evaluate("document.activeElement.id==='sum'&&document.activeElement.matches(':focus-visible')"), 'the answer box is not ready to type in'
     assert g.is_visible('#gate') and not g.is_visible('#pay'), 'Support Pip skipped the adult question'
     g.fill('#sum', '1'); g.click('#gate button'); assert not g.is_visible('#pay'), 'a wrong sum opened the donation link'
     a, b = re.findall(r'\d+', g.inner_text('#ask')); g.fill('#sum', str(int(a) * int(b))); g.click('#gate button')
