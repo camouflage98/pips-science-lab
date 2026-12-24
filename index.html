@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pip's science lab</title>
-<meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu on the right groups six chapters into Physics and Earth and life. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
-<meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through six guided chapters with Pip the octopus.">
+<meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu on the right groups 36 chapters into six subjects: Physics, Earth and life, Space, Your body, Animals and Machines. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
+<meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through 36 guided chapters with Pip the octopus.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffcb2e,#26113b);--ink:light-dark(#2b1240,#fff3d1);--panel:light-dark(#fff,#3a1f55);--soft:light-dark(#fff0bd,#4a2b69);--hot:light-dark(#d9301a,#ff7d66);--onhot:light-dark(#fff,#26113b);--star:#ffb300;--ok:light-dark(#0a7a55,#5fe0b0);--case:light-dark(#2b1240,#140720)}
@@ -1049,12 +1049,12 @@ const M=[
 
 /* the course: subjects, each with chapters in order */
 const COURSE=[
- {name:'Physics',ids:['gravity','circuit','sound'],soon:['magnet','friction','float','lever','color']},
- {name:'Earth and life',ids:['matter','shadow','plant'],soon:['rain','moon','food','heart','dig']},
- {name:'Space',ids:[],soon:['spin','year','season','launch','star']},
- {name:'Your body',ids:[],soon:['breath','arm','eye','tummy','germs']},
- {name:'Animals',ids:[],soon:['hide','beak','warm','grow','fly']},
- {name:'Machines',ids:[],soon:['bridge','gears','pulley','wind','chute']}
+ {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color'],soon:[]},
+ {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig'],soon:[]},
+ {name:'Space',ids:['spin','year','season','launch','star'],soon:[]},
+ {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:[]},
+ {name:'Animals',ids:['hide','beak','warm','grow','fly'],soon:[]},
+ {name:'Machines',ids:['bridge','gears','pulley','wind','chute'],soon:[]}
 ].map(s=>({...s,ids:preview?[...s.ids,...s.soon]:s.ids})).filter(s=>s.ids.length);
 /* soon: chapters waiting for the owner's approval. They show only with ?preview. To release one, move its id from soon to ids */
 const ix=id=>M.findIndex(m=>m.id===id),by=id=>M[ix(id)],subj=id=>COURSE.find(s=>s.ids.includes(id));

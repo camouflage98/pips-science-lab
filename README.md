@@ -1,9 +1,13 @@
 # Pip's science lab
 
-A free interactive science game for ages 8 to 10. Six guided chapters in two subjects:
+A free interactive science game for ages 8 to 10. 36 guided chapters in six subjects:
 
-- Physics: gravity, circuits, sound
-- Earth and life: states of matter, shadows, plants
+- Physics: gravity, circuits, sound, magnets, friction, floating, levers, light
+- Earth and life: states of matter, shadows, plants, rain, the Moon, food chains, the heart, fossils
+- Space: day and night, orbits, seasons, rockets, stars
+- Your body: breathing, muscles, eyes, digestion, germs
+- Animals: camouflage, beaks, keeping warm, life cycles, migration
+- Machines: bridges, gears, pulleys, wind power, parachutes
 
 Pip the octopus teaches each chapter aloud. Finishing two challenges and a quiz opens the next chapter.
 

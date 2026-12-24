@@ -22,9 +22,8 @@ The owner is a designer, not a developer. Write short, plain replies with number
 ## How the course works
 
 - `COURSE` lists the subjects and the chapter order. In each subject, `ids` are the chapters children see and `soon` are chapters waiting for the owner's approval. Waiting chapters show only with `?preview`, marked "new".
-- Public now. Physics: gravity, circuit, sound. Earth and life: matter, shadow, plant.
-- Waiting (30, all recorded). Physics: magnet, friction, float, lever, color. Earth and life: rain, moon, food, heart, dig. Space: spin, year, season, launch, star. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute.
-- To release a chapter, move its id from `soon` to `ids`. In `tools/test_course.py`, move it from `NEW` to `PLAY` and `answers`, and update the number of locks. Update the number of chapters in the page description and `README.md` too. A subject with no `ids` stays hidden from children.
+- All 36 chapters are public. Physics: gravity, circuit, sound, magnet, friction, float, lever, color. Earth and life: matter, shadow, plant, rain, moon, food, heart, dig. Space: spin, year, season, launch, star. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute. No chapter is waiting.
+- To release a waiting chapter, move its id from `soon` to `ids`, and update the number of chapters in the page description and `README.md`. The test finds it by itself. A subject with no `ids` stays hidden from children.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
 - Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`. Keep this format and the chapter ids, or returning children lose progress.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button in the chapter menu. It does not read or save progress.
@@ -46,7 +45,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
    - Drawing helpers: `rect dot oval line shape text sky cloud stars arrow pip thing fossil`, and `ease(key, target, rate, dt)` to move a value in `z` smoothly
    - Canvas text never gets smaller than 13 px on screen, so on a phone it takes more room. Check labels at 360 px
 3. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice.
-4. Record the voice lines, then add the chapter's steps to `NEW` and `MORE` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
+4. Record the voice lines, then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
 
 ## Voice
 

@@ -3,25 +3,26 @@
 
   pip install playwright && playwright install chromium
   python3 tools/test_course.py              everything, in parallel (about a minute)
-  python3 tools/test_course.py magnet dig   only these waiting chapters
+  python3 tools/test_course.py magnet dig   only these chapters, through the preview address
 
-Voice lines are shortened so the run is quick. When you add a chapter, add its steps to PLAY (public
-chapters, in course order) or NEW (chapters that show only with ?preview).
+Voice lines are shortened so the run is quick. When you add a chapter, add its steps
+and the index of its right answer to PLAY.
 """
 import functools, http.server, json, re, subprocess, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-NEW = 'magnet friction float lever color rain moon food heart dig spin year season launch star breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute'.split()
+SRC = (ROOT / 'index.html').read_text(encoding='utf-8')
+COURSE = [(n, re.findall(r'\w+', i), re.findall(r'\w+', s)) for n, i, s in re.findall(r"\{name:'([^']+)',ids:\[([^\]]*)\],soon:\[([^\]]*)\]\}", SRC)]
+PUBLIC = [c for _, ids, _ in COURSE for c in ids]
+SOON = [c for _, _, soon in COURSE for c in soon]
+SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['public']] + [NEW[i::4] for i in range(4)]
+    parts = [['page']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
-only = sys.argv[1:] if sys.argv[1] != 'public' else []
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -31,7 +32,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_port}/'
-clips = json.loads(re.search(r'const CLIPS=(\{.*\});', (ROOT / 'index.html').read_text(encoding='utf-8')).group(1))
+clips = json.loads(re.search(r'const CLIPS=(\{.*\});', SRC).group(1))
 
 with sync_playwright() as p:
     g = p.chromium.launch().new_page(viewport={'width': 1280, 'height': 900})
@@ -121,7 +122,8 @@ with sync_playwright() as p:
     def bridge(): pick('br', 2); slide(tk=3); step('Challenge 2'); pick('br', 3); slide(tk=5)
     def chute(): slide(cs=80); click('#dr'); step('Challenge 2'); slide(cs=100); click('#dr')
 
-    MORE = dict(magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
+    PLAY = dict(gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
+                magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
                 moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),
                 spin=(two(dict(sp=12), dict(sp=6)), 1), year=(two(dict(ob=35), dict(ob=152)), 2), season=(two(dict(mo=6), dict(ti=0)), 0),
@@ -130,62 +132,72 @@ with sync_playwright() as p:
                 warm=(two(dict(fa=90, ea=10), dict(fa=10, ea=90)), 1), grow=(grow, 0), fly=(fly, 1), bridge=(bridge, 1),
                 gears=(two(dict(ga=40, gb=20), dict(ga=20, gb=40)), 1), pulley=(two(dict(rp=4, pl=2), dict(rp=4, pl=8)), 0),
                 wind=(two(dict(wn=12, bl=40), dict(wn=5, bl=70)), 2), chute=(chute, 1))
-    assert list(MORE) == NEW
+    assert set(PLAY) == set(PUBLIC + SOON) and len(COURSE) == SRC.count(",soon:["), 'the test and the course list differ'
+    now = lambda: g.locator('#steps .now').inner_text()
+    done = lambda ids: json.dumps({c: [1, 1, 1] for c in ids})
 
-    for name in only:
-        play, right = MORE[name]
-        g.goto(URL + '?preview', wait_until='domcontentloaded')
-        g.evaluate("n=>document.querySelector(`[data-id=${n}]`).click()", name)
-        if g.locator('[data-a=start]').count(): click('[data-a=start]')
-        step('Challenge 1')
-        assert not g.locator('[data-a=skip]').count(), name + ' starts already solved'
-        g.wait_for_timeout(1200); assert g.locator('#steps .now').inner_text() == 'Challenge 1' and not g.locator('[data-a=skip]').count(), name + ' solves itself'
+    def lesson(name):
+        """Play the open chapter from challenge 1 to the end of its quiz."""
+        play, right = PLAY[name]
+        step('Challenge 1'); g.wait_for_timeout(1200)
+        assert now() == 'Challenge 1' and not g.locator('[data-a=skip]').count(), name + ' solves itself'
         try: play(); step('Quiz')
         except Exception as e: sys.exit(f'{name}: {e}')
-        click(f'#acts [data-o="{(right + 1) % 3}"]'); assert g.locator('#steps .now').inner_text() == 'Quiz', 'a wrong answer passed'
+        click(f'#acts [data-o="{(right + 1) % 3}"]'); assert now() == 'Quiz', 'a wrong answer passed'
         click(f'#acts [data-o="{right}"]'); g.wait_for_selector('[data-a=redo]', timeout=25000)
         for w, h in ((360, 780), (1280, 900)):
             g.set_viewport_size({'width': w, 'height': h})
             assert g.evaluate('document.documentElement.scrollWidth') <= w, f'{name} is too wide at {w}'
-        assert name + '-1' in clips, f'{name} has no voice yet'
+        assert any(f.startswith(name + '-') for f in clips), f'{name} has no voice yet'
         assert not errors, (name, errors)
         print('finished', name, flush=True)
-    if only: sys.exit()
 
-    PLAY = [('gravity', gravity), ('circuit', circuit), ('sound', sound), ('matter', matter), ('shadow', shadow), ('plant', plant)]
-    answers = {'gravity': 0, 'circuit': 2, 'sound': 2, 'matter': 1, 'shadow': 1, 'plant': 1}
+    part = sys.argv[1]
+    if part.startswith('subject'):
+        # a child plays one subject in order, with every earlier subject finished
+        n = int(part[7:]); title, ids = SUBJECTS[n]
+        before = [c for _, i in SUBJECTS[:n] for c in i]
+        g.evaluate("s=>localStorage.setItem('pip-lab',s)", done(before)); g.reload(wait_until='domcontentloaded')
+        g.click(f'[data-id={ids[1]}]', force=True); assert ids[1] not in str(g.locator('.path [aria-current=step]').get_attribute('data-id')), 'a locked chapter opened'
+        click(f'[data-id={ids[0]}]')
+        if g.locator('[data-a=start]').count(): click('[data-a=start]')
+        for i, name in enumerate(ids):
+            assert g.locator('.path [aria-current=step]').get_attribute('data-id') == name, f'{name} did not open next'
+            lesson(name)
+            if i < len(ids) - 1: click('[data-a=next]')
+        if n < len(SUBJECTS) - 1:
+            assert any(f'You finished every {title} chapter! Pick another subject next.' in c for c in clips.values()), f'{title} has no closing line'
+            click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[n + 1][1][0], 'the next subject did not open'
+        else: assert 'whole course' in g.inner_text('#task')
+        g.reload(wait_until='domcontentloaded')
+        assert g.locator('.path .fin').count() == len(before + ids), 'progress was not saved'
+        sys.exit()
+    if part != 'page':
+        for name in sys.argv[1:]:
+            g.goto(URL + '?preview', wait_until='domcontentloaded')
+            g.evaluate("n=>document.querySelector(`[data-id=${n}]`).click()", name)
+            if g.locator('[data-a=start]').count(): click('[data-a=start]')
+            lesson(name)
+        sys.exit()
 
-    g.click('[data-id=circuit]', force=True)
-    assert 'chapter 1' in g.inner_text('#where'), 'a locked chapter opened'
-    click('[data-a=start]')
-    for i, (name, play) in enumerate(PLAY):
-        step('Challenge 1'); play(); step('Quiz')
-        wrong = (answers[name] + 1) % 3
-        click(f'#acts [data-o="{wrong}"]')
-        assert g.locator('#steps .now').inner_text() == 'Quiz', 'a wrong answer passed'
-        click(f'#acts [data-o="{answers[name]}"]')
-        g.wait_for_selector('[data-a=redo]', timeout=25000)
-        print('finished', name)
-        if i < len(PLAY) - 1: click('[data-a=next]')
-    assert 'whole course' in g.inner_text('#task')
-    assert not [n for n in NEW if g.locator(f'[data-id={n}]').count()], 'a waiting chapter shows on the normal address'
-    g.reload(wait_until='domcontentloaded')
-    assert g.locator('.path .fin').count() == len(PLAY), 'progress was not saved'
+    locks = len(PUBLIC) - len(SUBJECTS)
+    shown = lambda: [e.get_attribute('data-id') for e in g.locator('.path [data-id]').all()]
+    assert not g.is_visible('#look') and shown() == PUBLIC and g.locator('.lock').count() == locks, 'the menu is wrong for a new child'
+    # a child who finished the first six chapters before the others were added
+    kept = done(['gravity', 'circuit', 'sound', 'matter', 'shadow', 'plant'])
+    g.evaluate("s=>localStorage.setItem('pip-lab',s)", kept); g.reload(wait_until='domcontentloaded')
+    assert g.locator('.path .fin').count() == 6 and g.locator('.lock').count() == locks - 6, 'old progress was lost'
+    assert not g.locator('.lock[data-id=magnet], .lock[data-id=rain]').count(), 'the next chapter stayed locked for a returning child'
     kept = g.evaluate("localStorage.getItem('pip-lab')")
-    v = g.context.browser.new_page(viewport={'width': 1280, 'height': 900}); v.on('pageerror', lambda e: errors.append(str(e)))
-    v.goto(URL, wait_until='domcontentloaded')
-    assert not v.is_visible('#look') and v.locator('[data-id]').count() == len(PLAY) and v.locator('.lock').count() == 4, 'chapters are open without the preview address'
-    v.goto(URL + '?preview', wait_until='domcontentloaded')
-    assert v.locator('.lock').count() == 0, 'preview left a chapter locked'
-    assert all(v.locator(f'[data-id={n}]').count() == 1 for n in NEW), 'preview does not show every waiting chapter'
-    for name, _ in PLAY:
-        v.click(f'[data-id={name}]')
+    g.goto(URL + '?preview', wait_until='domcontentloaded')
+    assert g.locator('.lock').count() == 0 and set(shown()) == set(PUBLIC + SOON), 'preview does not open every chapter'
+    for name in PUBLIC + SOON:
+        g.click(f'[data-id={name}]')
         for _ in range(12):
-            if v.locator('[data-a=redo]').count(): break
-            v.click('#pass'); v.wait_for_timeout(100)
-        assert v.locator('[data-a=redo]').count(), 'preview could not finish ' + name
-    assert v.evaluate("localStorage.getItem('pip-lab')") is None or '1' not in v.evaluate("localStorage.getItem('pip-lab')"), 'preview saved progress'
-    v.close(); g.goto(URL + '?preview', wait_until='domcontentloaded')
+            if g.locator('[data-a=redo]').count(): break
+            g.click('#pass'); g.wait_for_timeout(100)
+        assert g.locator('[data-a=redo]').count(), 'preview could not finish ' + name
+    g.reload(wait_until='domcontentloaded')
     assert g.locator('.path .fin').count() == 0 and g.evaluate("localStorage.getItem('pip-lab')") == kept, 'preview touched saved progress'
     g.goto(URL, wait_until='domcontentloaded')
     g.set_viewport_size({'width': 360, 'height': 780})
@@ -201,4 +213,4 @@ with sync_playwright() as p:
     missing = [f for f in clips if not (ROOT / 'voice' / f'{f}.mp3').exists()]
     assert not missing, missing
     assert not errors, errors
-    print('Public site, preview and Support Pip pass.')
+    print('Menu, saved progress, preview and Support Pip pass.')
