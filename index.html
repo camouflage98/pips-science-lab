@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pip's science lab</title>
-<meta name="claude:search" content="An interactive science game for children aged 8 to 10. Players help Pip, a small octopus scientist, through six hands-on missions on states of matter, circuits, gravity, shadows, sound and plants, using sliders and press buttons. Each mission has two challenges and a quiz, earning stars, badges and ranks. Pip explains each step aloud in a recorded character voice. Bright yellow and plum, like a toy lab console. Educational game, STEM simulator, virtual lab.">
-<meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through six missions with Pip the octopus.">
+<meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu on the right groups six chapters into Physics and Earth and life. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
+<meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through six guided chapters with Pip the octopus.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffcb2e,#26113b);--ink:light-dark(#2b1240,#fff3d1);--panel:light-dark(#fff,#3a1f55);--soft:light-dark(#fff0bd,#4a2b69);--hot:light-dark(#d9301a,#ff7d66);--onhot:light-dark(#fff,#26113b);--star:#ffb300;--ok:light-dark(#0a7a55,#5fe0b0);--case:light-dark(#2b1240,#140720)}
@@ -17,119 +17,131 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-
 <style>
 header{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
-header canvas{width:68px;height:68px;flex:none}
-h1{font-size:clamp(30px,5vw,44px)}
-.score{margin-left:auto;display:flex;align-items:center;gap:12px}
-.score .num{font-size:22px}
-#snd,#vo{white-space:nowrap;background:var(--panel);border:0;border-radius:22px;padding:0 16px}#vo{background:var(--hot);color:var(--onhot);border:0;border-radius:22px;padding:0 16px}#vo[aria-pressed=false]{background:var(--panel);color:var(--ink)}
-@media(max-width:640px){.score{flex-wrap:wrap;gap:8px}.score>.num{width:100%}#snd,#vo{flex:1}}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
-nav button{background:var(--panel);border:0;border-radius:18px;padding:10px 4px 8px;display:grid;justify-items:center;gap:4px;font-size:15px;box-shadow:0 4px 0 #2b124033}
-nav svg{width:42px;height:42px;padding:3px;border-radius:12px;background:light-dark(transparent,#fff3d1)}nav [aria-pressed=true] svg{background:#fff3d1}nav button[aria-pressed=true]{background:var(--hot);color:var(--onhot)}
-.st{display:flex;gap:2px}.st i{width:15px;height:15px;background:#8a7a9a66;clip-path:polygon(50% 0,63% 34%,100% 36%,71% 59%,81% 95%,50% 75%,19% 95%,29% 59%,0 36%,37% 34%)}.st i.on{background:var(--star)}
-nav [aria-pressed=true] .st i{background:#0005}nav [aria-pressed=true] .st i.on{background:#ffe14d}
-@media(max-width:640px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}header canvas{width:52px;height:52px}.score{margin-left:0;width:100%;justify-content:space-between}}
+header canvas{width:60px;height:60px;flex:none}
+h1{font-size:clamp(26px,4vw,40px)}
+.tools{margin-left:auto;display:flex;gap:8px}
+.tools button{background:var(--panel);border:0;border-radius:22px;padding:0 16px;white-space:nowrap}
+#vo[aria-pressed=true]{background:var(--hot);color:var(--onhot)}
+#open{display:none;background:var(--ink);color:var(--bg)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin-bottom:28px}
+.wrap{max-width:1320px;width:100%}body{min-height:100vh;display:flex;flex-direction:column}footer{flex:1}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}#open{display:block}}
+@media(max-width:560px){.tools{margin:0;width:100%}.tools button{flex:1;padding:0 6px;font-size:15px}header canvas{width:46px;height:46px}}
 </style>
 <div class="wrap">
-<header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas>
-<h1>Pip's science lab</h1>
-<div class="score"><span class="num"><span id="rank">Rookie</span>, <span id="tot">0</span> of 18 stars</span><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button></div></header>
-<nav id="nav" aria-label="Missions"></nav>
-</div>
+<header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas><h1>Pip's science lab</h1>
+<div class="tools"><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
+<div class="app">
 
 <style>
-main{background:var(--case);border-radius:30px;padding:12px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;color:#fff3d1}
+main{background:var(--case);border-radius:30px;padding:12px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;color:#fff3d1}
+.card{grid-column:1/-1;background:#fff3d1;color:#2b1240;border-radius:20px;padding:16px 18px;display:grid;gap:12px}
+.top{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.top p{font-weight:800}
+#steps{list-style:none;display:flex;gap:6px;margin:0;padding:0;font:600 14px Fredoka,Nunito,sans-serif}
+#steps li{background:#ead9a8;border-radius:12px;padding:4px 11px}#steps li.now{background:#d9301a;color:#fff}#steps li.ok{background:#0a7a55;color:#fff}
+#task{font:600 clamp(20px,2.4vw,26px)/1.2 Fredoka,Nunito,sans-serif}
+#more{font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row:empty,#more:empty{display:none}
+.row button{border:0;border-radius:16px;padding:8px 20px;min-height:50px;background:#2b1240;color:#fff3d1}
+.row .go{background:#d9301a;color:#fff}.row .opt{background:#ffcb2e;color:#2b1240;flex:1 1 180px}
+.row .no{opacity:.5;text-decoration:line-through}.row .plain{background:#ead9a8;color:#2b1240}
 #stage{width:100%;aspect-ratio:8/5;display:block;border-radius:20px;background:#123}
-.say{background:#fff3d1;color:#2b1240;border-radius:16px;padding:12px 16px;margin-top:12px;font-weight:700;min-height:76px}
-.say{display:flex;gap:12px;align-items:center;justify-content:space-between}.hear{flex:none;background:#2b1240;color:#fff3d1;border:0;border-radius:14px;padding:0 14px;font-size:16px}
-.under .hear{justify-self:start;background:var(--ink);color:var(--panel)}
-.ctl{padding:8px 8px 4px;display:flex;flex-direction:column;gap:14px}
-.ctl h2{font-size:28px}#read{font-size:24px;color:#ffcb2e;min-height:28px}
-.ctl label{display:grid;gap:2px;font-weight:800}
+.say{background:#54347a;color:#fff3d1;border-radius:16px;padding:10px 12px 10px 16px;margin-top:12px;font-weight:700;min-height:84px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#again{flex:none;background:#fff3d1;color:#2b1240;border:0;border-radius:14px;padding:0 14px;font-size:16px}
+.ctl{padding:4px 8px}#read{font-size:22px;color:#ffcb2e;min-height:50px}
+#ctl{display:grid;gap:12px}#ctl[inert]{opacity:.45}
+.ctl label{display:grid;gap:2px;font-weight:800;border-radius:14px}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:grab;touch-action:pan-y}
 input::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:#6d4b8f}
 input::-moz-range-track{height:16px;border-radius:8px;background:#6d4b8f}
 input::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#ffcb2e;border:5px solid #fff;margin-top:-11px}
 input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#ffcb2e;border:5px solid #fff}
-.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-radius:14px}
 .pick button{background:#54347a;border:0;border-radius:14px;color:#fff3d1;padding:8px}
 .pick button[aria-pressed=true]{background:#fff3d1;color:#2b1240}
 .big{background:#ff5a3d;color:#26113b;border:0;border-radius:20px;font-size:22px;min-height:60px;box-shadow:0 7px 0 #a82a14;padding:0 16px;width:100%}
 .big:active{transform:translateY(5px);box-shadow:0 2px 0 #a82a14}
 .lite{background:none;border:2px solid #a88ac6;border-radius:14px;color:#fff3d1;width:100%}
-@media(max-width:680px){main{grid-template-columns:minmax(0,1fr);border-radius:24px}}
+.glow{outline:4px solid #ffcb2e;outline-offset:5px;animation:gl 1.2s ease-in-out infinite alternate}@keyframes gl{to{outline-color:#ffcb2e22}}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr);border-radius:24px}#read{min-height:0}}
 </style>
-<div class="wrap"><main>
-<div><canvas id="stage" role="img" aria-label="Experiment"></canvas><div class="say"><p id="say"></p><button class="hear" data-r="say">Say it again</button></div></div>
-<div class="ctl"><h2 id="mt"></h2><p class="num" id="read"></p><div id="ctl" style="display:grid;gap:12px"></div></div>
-</main></div>
+<main>
+<div class="card" id="card"><div class="top"><p id="where"></p><ol id="steps" aria-label="Lesson steps"></ol></div><h2 id="task"></h2><p id="more"></p><div class="row" id="acts"></div></div>
+<div><canvas id="stage" role="img" aria-label="Experiment"></canvas><div class="say"><p id="say" aria-live="polite"></p><button id="again">Say it again</button></div></div>
+<div class="ctl"><p class="num" id="read"></p><div id="ctl"></div></div>
+</main>
 
 <style>
-.under{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:12px 28px}
-.under section{background:var(--panel);border-radius:22px;padding:20px;display:grid;gap:12px;align-content:start}
-.under h3{font-size:22px}
-.goal{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-weight:700}
-.goal .st i{width:28px;height:28px}.goal.done{color:var(--ok)}
-#opts{display:grid;gap:8px}#opts button{background:var(--soft);border:0;border-radius:14px;text-align:left;padding:10px 14px;font-weight:500}
-#opts .right{background:var(--ok);color:light-dark(#fff,#26113b)}#opts .no{opacity:.55;text-decoration:line-through}
-#next{background:var(--hot);color:var(--onhot);border:0;border-radius:16px;padding:0 18px;min-height:52px}
-@media(max-width:900px){.under{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--panel);border-radius:26px;padding:18px 16px}
+aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:center}
+#shut{display:none;border:0;border-radius:14px;background:var(--soft);padding:0 14px}
+aside h3{font-size:19px;margin:20px 0 8px;display:flex;justify-content:space-between;gap:8px}aside h3 span{font:700 15px Nunito,sans-serif}
+.path{list-style:none;margin:0;padding:0}
+.path li{position:relative}.path li+li::before{content:"";position:absolute;left:29px;top:-12px;height:24px;width:6px;background:var(--soft)}.path li.open+li::before,.path li.open::before{background:var(--soft)}.path li.link::before{background:var(--ok)!important}
+.path button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:none;border:0;border-radius:18px;padding:10px;position:relative}
+.path b{font:600 17px/1.15 Fredoka,Nunito,sans-serif;display:block}.path small{font:700 14px Nunito,sans-serif}
+.path i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:20px;z-index:1}
+.path i svg{width:24px;height:24px}
+.path .fin i{background:var(--ok);color:light-dark(#fff,#26113b)}.path .lock{color:light-dark(#6d5a7b,#c3b0d3);cursor:not-allowed}
+.path [aria-current]{background:var(--hot);color:var(--onhot)}.path [aria-current] i{background:#fff3d1;color:#2b1240}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#scrim{display:none}
+@media(max-width:1000px){aside{position:fixed;inset:0 0 0 auto;width:min(340px,88vw);z-index:5;border-radius:26px 0 0 26px;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}aside.on{transform:none;visibility:visible}#shut{display:block}#scrim.on{display:block;position:fixed;inset:0;background:#14072099;z-index:4}}
 </style>
-<div class="wrap under">
-<section><h3>Star challenges</h3><div id="goals" style="display:grid;gap:12px"></div><button class="hear" data-r="goals">Read to me</button><button id="next" hidden>Next mission</button></section>
-<section><h3 id="q"></h3><div id="opts"></div><p id="why"></p><button class="hear" data-r="quiz">Read to me</button></section>
-<section><h3>Try it for real</h3><p id="home"></p><button class="hear" data-r="home">Read to me</button></section>
-</div>
+<div id="scrim"></div>
+<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><div id="list"></div></aside>
+</div></div>
 
 <style>
-footer{background:light-dark(#2b1240,#140720);color:#fff3d1;padding-block:30px 40px}
-footer h2{font-size:28px;margin-bottom:14px}
-.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;text-align:center;margin-bottom:26px}
-.shelf div{opacity:.4;font-weight:700;font-size:15px;line-height:1.2}.shelf div.on{opacity:1}
-.shelf span{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 8px;border-radius:50%;background:#54347a}.shelf .on span{background:#ffcb2e}
-.shelf svg{width:44px;height:44px}
-@media(max-width:640px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+footer{background:light-dark(#2b1240,#140720);color:#fff3d1;padding-block:20px 36px}
 summary{font:600 19px Fredoka,Nunito,sans-serif;cursor:pointer;min-height:44px;padding-block:10px}
 footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bottom:6px}
 #reset{background:none;border:2px solid #a88ac6;border-radius:14px;padding:0 16px}
 </style>
-<footer><div class="wrap"><h2 id="sh">Badge shelf</h2><div class="shelf" id="shelf"></div>
-<details><summary>For grown-ups</summary><ul id="gu"></ul>
-<ul><li>Good question to ask first: "What do you think will happen?" Then let them test it.</li><li>There is no timer and wrong answers cost nothing.</li><li>The models are simplified. Distances, sizes and speeds of particles are not to scale.</li><li>Stars are saved in this browser only.</li></ul>
-<button id="reset">Clear all stars</button></details></div></footer>
+<footer><div class="wrap"><details><summary>For grown-ups</summary><ul id="gu"></ul>
+<ul><li>Each chapter has an introduction, two hands-on challenges, one quiz question and a recap. The next chapter in a subject opens when the current one is finished.</li><li>There is no timer. Wrong answers cost nothing, and Pip gives a hint when a child is stuck.</li><li>The models are simplified. Distances, sizes and speeds of particles are not to scale.</li><li>Progress is saved in this browser only. Nothing about your child is collected.</li></ul>
+<button id="reset">Start the whole course again</button></details></div></footer>
 
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('stage'),c=cv.getContext('2d'),W=800,H=500;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random,T=Math.PI*2;
-let S={},cur=0,snd=true,ac,conf=[],held=[0,0],time=0,k=1,hiT=0,drawing=false;
+let S={},cur=0,snd=true,ac,conf=[],held=[0,0,0],time=0,k=1,drawing=false;
+/* lesson state. phase: ready, task, quiz or done. step: 0 and 1 are the challenges, 2 is the quiz. between: Pip is explaining a success */
+let phase='ready',step=0,between=false,prefix='',told=false,acted=false,idle=0,nudged=0,cheer=0;
 try{S=JSON.parse(localStorage.getItem('pip-lab'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('pip-lab',JSON.stringify(S))}catch(e){}};
+const got=m=>S[m.id]||[0,0,0],sum=m=>got(m).reduce((a,b)=>a+b,0),fin=m=>sum(m)===3;
+const read=t=>{if($('read').textContent!==t)$('read').textContent=t},V=i=>+$(i).value;
+
 /* Pip's voice: recorded lines. Each voice/<name>.mp3 holds many lines; CLIPS gives [start, length] in seconds for each.
-   talk() replaces what is being said, add() is spoken after it. Words with no recording (such as exact numbers) stay on screen only. */
-const CLIPS={"matter":{"Those blue balls are water particles, far too tiny to see. Slide the heat and watch how they move!":[0.0,6.613],"Make liquid water and keep it there.":[6.763,2.147],"Boil the water into gas, then cool it all the way back to ice.":[9.06,4.248],"quiz:matter":[13.458,6.116],"More heat means more movement. The particles stay the same size.":[19.724,4.237],"Put an ice cube on a plate and one in your hand. Guess which melts first, then time them. Your hand passes heat to the ice.":[24.11,7.658],"The Melt it badge is yours!":[31.918,2.097],"Nearly there. The ice is about to melt.":[34.165,2.695],"In a solid, particles hold their places and just wobble.":[37.01,3.576],"In a liquid, particles stay close but slide past each other. That is why water pours.":[40.736,5.787],"In a gas, particles zoom apart and fill the whole box.":[46.673,3.948],"Now cool it back to ice!":[50.77,1.786]},"circuit":{"There is a gap in my circuit. Pick something to fill it, then press the switch.":[0.0,4.625],"Find 3 materials that light the bulb.":[4.775,2.585],"Make the bulb shine its very brightest.":[7.51,2.701],"quiz:circuit":[10.361,5.229],"Gold is a metal. Metals are conductors, so electricity flows through them easily.":[15.74,5.223],"Go on a conductor hunt. Find ten objects and sort them into \"metal\" and \"not metal\". Only sort them. Never put anything into a wall socket.":[21.113,9.641],"The Light it badge is yours!":[30.904,2.209],"The gap is empty. Electricity cannot jump across, so choose a material.":[33.263,4.871],"Copper coin is in the gap.":[38.284,1.796],"Rubber eraser is in the gap.":[40.23,1.686],"Steel spoon is in the gap.":[42.067,1.737],"Wooden stick is in the gap.":[43.953,1.528],"Kitchen foil is in the gap.":[45.631,1.53],"Plastic straw is in the gap.":[47.312,1.665],"Will it work? Make a guess, then press the switch.":[49.126,3.761],"Yes! Copper coin is a conductor.":[53.037,2.597],"Yes! Steel spoon is a conductor.":[55.784,2.555],"Yes! Kitchen foil is a conductor.":[58.489,2.618],"Electricity flows all the way round.":[61.257,2.359],"That is 1 of 3.":[63.766,1.415],"That is 2 of 3.":[65.331,1.344],"No light. Rubber eraser is an insulator, so it blocks electricity.":[66.826,4.589],"No light. Wooden stick is an insulator, so it blocks electricity.":[71.564,4.255],"No light. Plastic straw is an insulator, so it blocks electricity.":[75.969,4.558]},"gravity":{"Gravity pulls everything down, but some worlds pull harder. Set my jump power, choose a world and press jump.":[0.0,8.027],"Jump higher than the 3 metre line.":[8.177,2.23],"On Mars, land a jump between 1 and 1.5 metres.":[10.557,4.061],"quiz:gravity":[14.768,8.135],"The Moon has weaker gravity, about one sixth of Earth's. Your legs stay the same.":[23.053,5.307],"Jump beside a wall and have someone mark your height with a sticky note. Multiply it by 6. That is roughly how high you would go on the Moon.":[28.51,8.092],"The Jump it badge is yours!":[36.752,2.087],"The Moon has weak gravity. How high do you think I will go?":[38.989,3.495],"Mars pulls about a third as hard as Earth.":[42.634,2.301],"Home sweet home. This is the gravity you feel every day.":[45.086,4.086],"Jupiter pulls really hard! We are on an imaginary platform, because Jupiter has no solid ground.":[49.321,6.696],"Wow, over the line!":[56.167,1.955],"Jupiter hardly lets me leave the ground.":[58.272,2.267],"Same power, different world: what would change?":[60.689,3.154],"Try changing my power.":[63.993,1.362]},"shadow":{"Slide the time from morning to evening. Watch the Sun, then watch the shadow.":[0.0,5.202],"Find the time with the shortest shadow.":[5.352,2.237],"Make a shadow that points east and is over 3 times as long as the pole is tall.":[7.739,4.871],"quiz:shadow":[12.761,5.814],"A shadow always points away from the light. West Sun, east shadow.":[18.725,4.975],"Stand a stick in the ground on a sunny day. Mark the tip of its shadow every hour with a stone. You just made a sundial! Never look straight at the Sun.":[23.849,9.484],"The Shade it badge is yours!":[33.483,2.046],"The Sun is at its highest, so the shadow is short.":[35.679,3.061],"The Sun is very low. The shadow stretches far to the west.":[38.89,3.992],"The Sun is very low. The shadow stretches far to the east.":[43.032,3.783],"Morning. The Sun is in the east, and the shadow points west.":[46.966,3.699],"Afternoon. The Sun has moved west, and the shadow points east.":[50.814,3.885]},"sound":{"Sound is a wobble travelling through the air. Shape the wave with the sliders, then press play to hear it.":[0.0,6.591],"Match the dotted mystery wave, then press play.":[6.741,2.995],"Make the lowest, loudest sound you can.":[9.886,2.998],"quiz:sound":[13.034,7.294],"More wobbles each second make a higher pitch. Taller waves make a louder sound.":[20.478,5.078],"Stretch a rubber band over an open box and pluck it gently. Pull it tighter and pluck again. Tighter bands wobble faster, so the note goes up.":[25.706,9.237],"The Hear it badge is yours!":[35.093,2.155],"A deep, loud sound. Big slow wobbles, like a whale!":[37.398,4.745],"Perfect match! You copied the mystery wave.":[42.293,3.034],"Low pitch: slow, wide waves.":[45.477,3.0],"High pitch: fast, squashed waves.":[48.627,2.667],"A middle note. Try the ends of the sliders.":[51.444,2.712],"Your waves are too wide. Squash them with a higher pitch.":[54.306,3.414],"Your waves are too squashed. Try a lower pitch.":[57.871,3.149],"Great pitch! Now make the wave taller.":[61.17,2.74],"Great pitch! Now make the wave shorter.":[64.06,2.763]},"plant":{"My bean seed needs the right care. Set all three sliders, then press grow. Each press is two weeks.":[0.0,7.08],"Grow a healthy bean plant until it flowers.":[7.23,2.716],"Fair test: keep water and warmth just right, but turn the light right off. Grow it twice.":[10.096,5.94],"quiz:plant":[16.185,6.812],"Leaves use light, water and air to make sugar. This is called photosynthesis.":[23.147,5.385],"Put a dry bean in a bag with a damp paper towel and tape it to a window. Check it each day and draw what you see. A root usually comes out first.":[28.682,8.852],"The Grow it badge is yours!":[37.684,2.018],"A fresh seed is in the pot. What will you change this time?":[39.852,3.266],"It is in flower! Plant a new seed to run another test.":[43.268,3.648],"This plant has finished. Plant a new seed and change one thing.":[47.066,3.774],"It flowered! Light, water and warmth were all just right.":[50.99,4.026],"Strong green growth. Keep caring for it the same way.":[55.166,3.596],"It is tall, thin and pale. It is stretching to search for light, using up food stored in the seed.":[58.912,6.166],"The leaves droop. It is thirsty.":[65.228,2.349],"Too much water! Roots need air too, and these are drowning.":[67.726,4.063],"Brr. It is too cold to grow well.":[71.939,2.716],"Too hot! It is losing water too quickly.":[74.804,3.007],"It is growing slowly. It wants more light.":[77.962,2.838]},"shared":{"Hello! I'm Pip.":[0.0,1.455],"You earned a star!":[1.605,1.951],"That is all three.":[3.706,1.414],"Correct!":[5.27,0.84],"Good try. Test it in the lab, then choose again.":[6.259,3.202],"Star challenges.":[9.611,1.321],"Then answer the quiz question.":[11.082,1.867],"Try it for real.":[13.099,1.207],"You have every star here. Well done!":[14.456,2.883]}};
+   speak() plays a list one after another and shows each as a caption. With no recording, or with voice off, captions move on by themselves.
+   Kinds: guide = teaching, react = a comment on what the child did, keep = an explanation that nothing interrupts. */
+const CLIPS={"gravity-2":{"quiz:gravity":[0.0,8.135],"The Moon has weaker gravity, about one sixth of Earth's. Your legs stay the same.":[8.285,5.307],"Jump beside a wall and have someone mark your height with a sticky note. Multiply it by 6. That is roughly how high you would go on the Moon.":[13.742,8.092],"The Moon has weak gravity. How high do you think I will go?":[21.984,3.495],"Mars pulls about a third as hard as Earth.":[25.629,2.301],"Home sweet home. This is the gravity you feel every day.":[28.08,4.086],"Jupiter pulls really hard! We are on an imaginary platform, because Jupiter has no solid ground.":[32.316,6.696],"Wow, over the line!":[39.161,1.955],"Jupiter hardly lets me leave the ground.":[41.267,2.267],"Same power, different world: what would change?":[43.683,3.154],"Try changing my power.":[46.987,1.362],"Jump up, and you always come back down. That pull is called gravity. Every world has it, but some worlds pull harder than others.":[48.5,8.825],"First, press jump right here on Earth, and see how high I go. Then find a world where I can jump over the yellow line, at 3 meters.":[57.475,8.361],"Look for a world with weak gravity. Try the Moon, and slide the jump power up high.":[65.986,5.384],"The Moon pulls me back more gently than Earth does, so the same push takes me much higher.":[71.52,5.267],"Now a careful one. Go to Mars, and land a jump inside the light band, between 1 and 1.5 meters. Change the power a little at a time, like a real scientist.":[76.937,10.884],"Too high? Slide the power down. Too low? Slide it up. Try about three quarters of the way along.":[87.971,6.435],"Perfect control! You changed one thing, tested it, and tried again. That is how scientists work.":[94.556,6.629],"Not quite. Think about the Moon and Earth. Which one pulled me down harder?":[101.336,5.437],"So remember: gravity is a pull. Weaker gravity means higher jumps.":[106.922,4.995]},"circuit-2":{"quiz:circuit":[0.0,5.229],"Gold is a metal. Metals are conductors, so electricity flows through them easily.":[5.379,5.223],"Go on a conductor hunt. Find ten objects and sort them into \"metal\" and \"not metal\". Only sort them. Never put anything into a wall socket.":[10.752,9.641],"The gap is empty. Electricity cannot jump across, so choose a material.":[20.543,4.871],"Copper coin is in the gap.":[25.564,1.796],"Rubber eraser is in the gap.":[27.51,1.686],"Steel spoon is in the gap.":[29.347,1.737],"Wooden stick is in the gap.":[31.233,1.528],"Kitchen foil is in the gap.":[32.911,1.53],"Plastic straw is in the gap.":[34.592,1.665],"Will it work? Make a guess, then press the switch.":[36.406,3.761],"Yes! Copper coin is a conductor.":[40.317,2.597],"Yes! Steel spoon is a conductor.":[43.064,2.555],"Yes! Kitchen foil is a conductor.":[45.769,2.618],"Electricity flows all the way round.":[48.537,2.359],"That is 1 of 3.":[51.046,1.415],"That is 2 of 3.":[52.611,1.344],"No light. Rubber eraser is an insulator, so it blocks electricity.":[54.105,4.589],"No light. Wooden stick is an insulator, so it blocks electricity.":[58.844,4.255],"No light. Plastic straw is an insulator, so it blocks electricity.":[63.249,4.558],"Electricity can only flow when it has a complete path to travel around. We call that path a circuit. This circuit has a gap in it, so the bulb is dark.":[67.957,9.899],"Choose a material to fill the gap. Before you press the switch, make a guess. Then find three materials that light the bulb.":[78.006,7.754],"Try the things made of metal. Keep the switch on while you swap them.":[85.91,3.89],"Look at what you found. The coin, the spoon and the foil are all metals. Materials that let electricity through are called conductors.":[89.951,8.466],"Now let's make the bulb as bright as it can go. What could push more electricity around the circuit?":[98.567,5.488],"Slide the batteries up to 3, and keep a metal in the gap with the switch on.":[104.205,4.271],"More batteries give a bigger push. More electricity flows, so the bulb shines brighter.":[108.626,5.218],"Not quite. Which of these is made of metal?":[113.994,3.152],"So remember: electricity needs a complete path, and metals make a good path.":[117.296,5.04]},"sound-2":{"quiz:sound":[0.0,7.294],"More wobbles each second make a higher pitch. Taller waves make a louder sound.":[7.444,5.078],"Stretch a rubber band over an open box and pluck it gently. Pull it tighter and pluck again. Tighter bands wobble faster, so the note goes up.":[12.672,9.237],"A deep, loud sound. Big slow wobbles, like a whale!":[22.059,4.745],"Perfect match! You copied the mystery wave.":[26.954,3.034],"Low pitch: slow, wide waves.":[30.138,3.0],"High pitch: fast, squashed waves.":[33.288,2.667],"A middle note. Try the ends of the sliders.":[36.105,2.712],"Your waves are too wide. Squash them with a higher pitch.":[38.967,3.414],"Your waves are too squashed. Try a lower pitch.":[42.532,3.149],"Great pitch! Now make the wave taller.":[45.831,2.74],"Great pitch! Now make the wave shorter.":[48.721,2.763],"Put your hand on your throat and hum. Can you feel it shaking? Sound is a wobble moving through the air, and this line is a picture of that wobble.":[51.633,8.916],"See the yellow dotted wave? Make your blue wave match it. The pitch slider squeezes the wave, and the loudness slider makes it taller. Then press play.":[60.699,9.518],"Slide the pitch until you count six wobbles across the screen. Then make your wave as tall as the dotted one.":[70.367,6.512],"Lovely work. Squeezed waves sound high, and stretched waves sound low.":[77.03,5.181],"Now make the lowest, loudest sound you can. Think about it first. Should the wave be squeezed or stretched? Short or tall?":[82.36,8.096],"Slide the pitch all the way down, and the loudness all the way up. Then press play.":[90.607,5.211],"That's it. Slow wobbles make a low sound, and tall waves make a loud one.":[95.968,4.852],"Not quite. Slide the pitch up, press play, and listen to what changes.":[100.97,5.05],"So remember: faster wobbles sound higher, and taller waves sound louder.":[106.171,4.627]},"matter-2":{"quiz:matter":[0.0,6.116],"More heat means more movement. The particles stay the same size.":[6.266,4.237],"Put an ice cube on a plate and one in your hand. Guess which melts first, then time them. Your hand passes heat to the ice.":[10.652,7.658],"Nearly there. The ice is about to melt.":[18.46,2.695],"In a solid, particles hold their places and just wobble.":[21.305,3.576],"In a liquid, particles stay close but slide past each other. That is why water pours.":[25.031,5.787],"In a gas, particles zoom apart and fill the whole box.":[30.968,3.948],"Now cool it back to ice!":[35.066,1.786],"Everything around you is made of tiny particles, far too small to see. These blue balls are water particles, made big just for you. Right now, they are frozen solid.":[37.002,11.576],"Watch how they wobble in place. Now slide the temperature up slowly, until the ice melts into water.":[48.728,6.296],"Ice melts at 0 degrees. Slide just past the 0 mark on the thermometer.":[55.174,4.775],"You melted it! The particles broke free, and now they slide past each other. It is still water, just moving in a different way.":[60.099,7.833],"What happens if we keep heating? Boil the water into gas. Then cool it all the way back to ice.":[68.082,6.366],"Water boils at 100 degrees. Go past 100 first, then slide all the way down below 0.":[74.598,6.615],"Ice, water, gas, and back to ice again. The particles never changed. Only their movement did.":[81.363,6.749],"Not quite. Slide the temperature up, and watch the particles closely.":[88.262,4.433],"So remember: solid, liquid and gas are the same particles, moving in different ways.":[92.846,5.8]},"shadow-2":{"quiz:shadow":[0.0,5.814],"A shadow always points away from the light. West Sun, east shadow.":[5.964,4.975],"Stand a stick in the ground on a sunny day. Mark the tip of its shadow every hour with a stone. You just made a sundial! Never look straight at the Sun.":[11.089,9.484],"The Sun is at its highest, so the shadow is short.":[20.722,3.061],"The Sun is very low. The shadow stretches far to the west.":[23.933,3.992],"The Sun is very low. The shadow stretches far to the east.":[28.075,3.783],"Morning. The Sun is in the east, and the shadow points west.":[32.009,3.699],"Afternoon. The Sun has moved west, and the shadow points east.":[35.858,3.885],"A shadow is a place where light is blocked. This pole stands in the sunlight all day, so its shadow can tell us where the Sun is.":[39.893,8.095],"Slide the time, and watch the Sun cross the sky. Can you find the time when the shadow is shortest?":[48.138,5.891],"Look for the moment when the Sun is highest. Try the middle of the day.":[54.179,3.753],"Yes, the middle of the day! When the Sun is high, its light comes down steeply, so the shadow is short.":[58.081,6.829],"Next, make a very long shadow that points east. Where must the Sun be for that to happen?":[65.06,5.814],"Shadows point away from the Sun. So put the Sun in the west, late in the day.":[71.024,4.79],"Well reasoned. The Sun was low in the west, so the shadow stretched far to the east.":[75.964,5.484],"Not quite. Light travels in straight lines. So the shadow falls on the far side, away from the Sun.":[81.598,6.616],"So remember: a high Sun makes short shadows, and a low Sun makes long ones. And never look straight at the Sun.":[88.364,7.321]},"plant-2":{"quiz:plant":[0.0,6.812],"Leaves use light, water and air to make sugar. This is called photosynthesis.":[6.962,5.385],"Put a dry bean in a bag with a damp paper towel and tape it to a window. Check it each day and draw what you see. A root usually comes out first.":[12.497,8.852],"A fresh seed is in the pot. What will you change this time?":[21.499,3.266],"It is in flower! Plant a new seed to run another test.":[24.915,3.648],"This plant has finished. Plant a new seed and change one thing.":[28.712,3.774],"It flowered! Light, water and warmth were all just right.":[32.637,4.026],"Strong green growth. Keep caring for it the same way.":[36.812,3.596],"It is tall, thin and pale. It is stretching to search for light, using up food stored in the seed.":[40.559,6.166],"The leaves droop. It is thirsty.":[46.874,2.349],"Too much water! Roots need air too, and these are drowning.":[49.373,4.063],"Brr. It is too cold to grow well.":[53.585,2.716],"Too hot! It is losing water too quickly.":[56.451,3.007],"It is growing slowly. It wants more light.":[59.608,2.838],"A seed has a little food packed inside to get it started. After that, the plant must make its own food. Let's find out what it needs.":[62.596,8.173],"You are the gardener. Set the light, the water and the warmth. Then press grow, and see how the plant looks after two weeks.":[70.919,8.095],"Give it lots of light. Keep the water and the warmth near the middle.":[79.164,4.061],"What a beautiful plant! It had light, water and warmth, so it stayed green and strong.":[83.375,6.548],"Now a fair test. Plant a new seed. Keep the water and warmth the same, but turn the light all the way off. Then press grow two times.":[90.073,9.454],"Press plant a new seed. Slide the light to zero, and leave the water and warmth in the middle.":[99.677,5.457],"See how pale and thin it is? We only changed the light, so we know the light made the difference. That is a fair test.":[105.284,7.549],"Not quite. Think about the plant in the dark. What was it missing?":[112.983,4.462],"So remember: plants use light, water and air to make their own food.":[117.596,5.009]},"shared-2":{"Correct!":[0.0,0.84],"Try it for real.":[0.99,1.207],"Hi! I'm Pip, and I'm your science teacher.":[2.347,3.326],"Welcome back! Let's carry on from where we stopped.":[5.822,3.271],"Welcome back! You finished this chapter. Play as much as you like, or do the lesson again.":[9.244,5.878],"You did it!":[15.272,1.14],"Brilliant!":[16.562,0.947],"Great work!":[17.659,1.101],"Now let's see what you remember.":[18.91,1.687],"Chapter complete! When you are ready, press next chapter.":[20.746,3.989],"You finished every Physics chapter! Try the other subject next.":[24.886,4.103],"You finished every Earth and life chapter! Try the other subject next.":[29.139,4.474],"You finished the whole course. You are a real scientist!":[33.763,4.033],"This chapter is locked. Finish the one before it first.":[37.946,3.275],"Here is a hint.":[41.371,0.893],"Press start when you are ready.":[42.414,1.554]}};
 const WHERE={};for(const f in CLIPS)for(const t in CLIPS[f])WHERE[t]=[f,...CLIPS[f][t]];
-const bufs={};let voice=true,touched=false,mainT=null,extra=[],vt=0,talking=false,mute=0,turn=0,playing=[],queueEnd=0;
+const bufs={};let voice=true,talking=false,Q=[],now=null,tok=0,tm=0,src=null,lastR=null,rP=null,rT=0;
 try{if(localStorage.getItem('pip-voice')==='off')voice=false}catch(e){}
-const audio=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac};
-const vb=t=>{const b=document.getElementById('vo');b.textContent=t||(voice?'Voice on':'Voice off');b.setAttribute('aria-pressed',voice)};
+const audio=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running'&&!document.hidden)ac.resume();return ac};
+const vb=t=>{$('vo').textContent=t||(voice?'Voice on':'Voice off');$('vo').setAttribute('aria-pressed',voice)};
 const loadVoice=f=>bufs[f]=bufs[f]||fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(d=>new Promise((y,n)=>audio().decodeAudioData(d,y,n))).catch(e=>{delete bufs[f];throw e});
-/* split a text into the longest recorded lines it contains */
 const lines=t=>{if(WHERE[t])return[t];const p=(t.match(/.+?[.!?](?=\s|$)|.+$/g)||[]).map(x=>x.trim()),o=[];for(let i=0;i<p.length;){let j=p.length;while(j>i&&!WHERE[p.slice(i,j).join(' ')])j--;if(j>i){o.push(p.slice(i,j).join(' '));i=j}else i++}return o};
-const stopVoice=()=>{turn++;for(const n of playing)try{n.onended=null;n.stop()}catch(e){}playing=[];queueEnd=0;talking=false};
-async function flush(){const m=mainT,l=[...(m||[]),...extra].flatMap(lines);mainT=null;extra=[];vt=0;if(!voice||!touched)return;if(m)stopVoice();if(!l.length)return;const my=turn;
- try{const b=await Promise.all(l.map(t=>loadVoice(WHERE[t][0])));if(my!==turn||!voice)return;const x=audio();let at=Math.max(x.currentTime+.03,queueEnd);
-  l.forEach((t,i)=>{const n=x.createBufferSource(),[,s,d]=WHERE[t];n.buffer=b[i];n.connect(x.destination);n.start(at,s,d);at+=d+.12;playing.push(n);n.onended=()=>{playing=playing.filter(q=>q!==n);if(!playing.length)talking=false}});queueEnd=at;talking=true;vb()}
- catch(e){vb('Voice did not load')}}
-const later=d=>{clearTimeout(vt);vt=setTimeout(flush,Math.max(d,mute-Date.now()))};
-const talk=(t,d=300)=>{if(!voice)return;mainT=[].concat(t);later(d)},add=(...t)=>{if(!voice)return;extra.push(...t);if(!vt)later(60)};
-const hush=()=>{clearTimeout(vt);vt=0;mainT=null;extra=[];stopVoice()};
-const got=m=>S[m.id]||[0,0,0],say=t=>{if(drawing&&hiT>0)return;if($('say').textContent!==t){$('say').textContent=t;talk(t)}},read=t=>{if($('read').textContent!==t)$('read').textContent=t};
-const V=i=>+$(i).value;
+function hushNow(){tok++;clearTimeout(tm);if(src){try{src.stop()}catch(e){}src=null}talking=false}
+function stop(){hushNow();clearTimeout(rT);rP=null;Q=[];now=null}
+function speak(items,kind='guide',after=false){if(!after)stop();for(const t of[].concat(items))if(t)Q.push(typeof t==='function'?{f:t}:typeof t==='string'?{t,kind}:{...t,kind});if(!now)next()}
+async function next(){const my=++tok;talking=false;now=Q.shift()||null;idle=0;if(!now)return;
+ if(now.f){const f=now.f;now=null;f();if(!now&&Q.length)next();return}
+ $('say').textContent=now.t;const l=voice?lines(now.c||now.t):[];
+ if(l.length)try{const b=await Promise.all(l.map(t=>loadVoice(WHERE[t][0])));if(my!==tok)return;vb();const x=audio();
+  for(let i=0;i<l.length;i++){talking=true;const[,s,d]=WHERE[l[i]];await new Promise(ok=>{src=x.createBufferSource();src.buffer=b[i];src.connect(x.destination);src.onended=ok;src.start(0,s,d)});if(my!==tok)return;talking=false;if(i<l.length-1){await new Promise(ok=>setTimeout(ok,120));if(my!==tok)return}}
+  tm=setTimeout(next,380);return}catch(e){if(my!==tok)return;vb('Voice did not load')}
+ tm=setTimeout(next,Math.max(1500,now.t.length*55))}
+/* say(): a comment on the current state, called every frame, spoken once after the child changes something. tell(): a comment on one action */
+const tell=t=>{if(phase==='ready')return;if(between){if(!told)prefix=t;return}if(now&&now.kind==='keep')return;clearTimeout(rT);rP=null;speak(t,'react')};
+const say=t=>{if(!drawing)return tell(t);if(phase==='ready'||between||!acted||(now&&now.kind!=='react')||t===rP)return;clearTimeout(rT);rP=null;if(t===lastR)return;rP=t;rT=setTimeout(()=>{rP=null;if(between||(now&&now.kind!=='react'))return;lastR=t;speak(t,'react')},400)};
 function tone(f,d,g,type='triangle',at=0){if(!snd)return;try{audio();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.03);v.gain.setValueAtTime(g,t+d-.08);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 /* drawing helpers */
 const rect=(x,y,w,h,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
@@ -155,12 +167,18 @@ const mats=[['Copper coin','#c9743a',1],['Rubber eraser','#ff8fb0',0],['Steel sp
 const worlds=[['Moon',1.62,'#0b0d26','#2a2d55','#b9bccb'],['Mars',3.71,'#d98a5c','#f3c39a','#a8472a'],['Earth',9.81,'#54b9ee','#d2f1ff','#4a9e4f'],['Jupiter',24.79,'#b5764a','#f0d2a4','#8d5636']];
 const M=[
 {id:'matter',name:'Melt it',title:'Melt it, boil it',ic:'<path d="M12 3h16M15 3v11L6 32a4 4 0 0 0 4 5h20a4 4 0 0 0 4-5L25 14V3" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M12 25h16l4 8a2 2 0 0 1-2 3H10a2 2 0 0 1-2-3z" fill="#2fa8e0"/>',
- hi:'Those blue balls are water particles, far too tiny to see. Slide the heat and watch how they move!',
- goals:['Make liquid water and keep it there.','Boil the water into gas, then cool it all the way back to ice.'],
+ goals:["Melt the ice into liquid water.", "Boil the water into gas, then cool it back to ice."],point:["temp", "temp"],
+ intro:"Everything around you is made of tiny particles, far too small to see. These blue balls are water particles, made big just for you. Right now, they are frozen solid.",
+ say:["Watch how they wobble in place. Now slide the temperature up slowly, until the ice melts into water.", "What happens if we keep heating? Boil the water into gas. Then cool it all the way back to ice."],
+ hint:["Ice melts at 0 degrees. Slide just past the 0 mark on the thermometer.", "Water boils at 100 degrees. Go past 100 first, then slide all the way down below 0."],
+ done:["You melted it! The particles broke free, and now they slide past each other. It is still water, just moving in a different way.", "Ice, water, gas, and back to ice again. The particles never changed. Only their movement did."],
+ wrong:"Not quite. Slide the temperature up, and watch the particles closely.",
+ recap:"So remember: solid, liquid and gas are the same particles, moving in different ways.",
  q:'What happens to particles when they get hotter?',o:['They grow bigger','They move faster','They disappear'],a:1,why:'More heat means more movement. The particles stay the same size.',
  home:'Put an ice cube on a plate and one in your hand. Guess which melts first, then time them. Your hand passes heat to the ice.',
  gu:'Melt it: solids, liquids and gases, and changes that can be reversed.',
  ctl:()=>slider('temp','Temperature',-40,140,-20),
+ step(){steamed=false},
  init(){steamed=false;ps=[];for(let i=0;i<48;i++){const x=250+(i%8)*43,y=155+(i/8|0)*43;ps.push({x,y,hx:x,hy:y+12,vx:0,vy:0})}},
  draw(dt){const t=V('temp'),s=t<=0?0:t<100?1:2;read(`${t} °C, ${['solid ice','liquid water','water vapour (gas)'][s]}`);
   sky(mix([60,110,190],[235,110,60],(t+40)/180),mix([30,60,130],[170,50,50],(t+40)/180));
@@ -179,14 +197,20 @@ const M=[
   for(const[a,b]of[[0,'0°'],[100,'100°']]){const y=392-(a+40)/180*290;line([[718,y],[730,y]],'#fff',4);text(b,738,y+8,'#fff',22,'left')}
   pip(c,105,440,1.25,s===1);
   hold(0,s===1,dt);if(s===2){held[2]=(held[2]||0)+dt;if(held[2]>.8)steamed=true}hold(1,steamed&&s===0,dt);
-  say(s===0?(t>-5?'Nearly there. The ice is about to melt.':'In a solid, particles hold their places and just wobble.'):s===1?'In a liquid, particles stay close but slide past each other. That is why water pours.':steamed&&!got(M[0])[1]?'In a gas, particles zoom apart and fill the whole box. Now cool it back to ice!':'In a gas, particles zoom apart and fill the whole box.')}},
+  say(s===0?(t>-5?'Nearly there. The ice is about to melt.':'In a solid, particles hold their places and just wobble.'):s===1?'In a liquid, particles stay close but slide past each other. That is why water pours.':steamed&&phase==='task'?'In a gas, particles zoom apart and fill the whole box. Now cool it back to ice!':'In a gas, particles zoom apart and fill the whole box.')}},
 {id:'circuit',name:'Light it',title:'Light the bulb',ic:'<circle cx="20" cy="16" r="13" fill="#ffd84a" stroke="#2b1240" stroke-width="3"/><path d="M14 29h12v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z" fill="#8b95a5" stroke="#2b1240" stroke-width="3"/><path d="M15 17l3 4 2-6 2 6 3-4" fill="none" stroke="#d9301a" stroke-width="2.5"/>',
- hi:'There is a gap in my circuit. Pick something to fill it, then press the switch.',
- goals:['Find 3 materials that light the bulb.','Make the bulb shine its very brightest.'],
+ goals:["Find 3 materials that light the bulb.", "Make the bulb shine its very brightest."],point:["mat", "bat"],
+ intro:"Electricity can only flow when it has a complete path to travel around. We call that path a circuit. This circuit has a gap in it, so the bulb is dark.",
+ say:["Choose a material to fill the gap. Before you press the switch, make a guess. Then find three materials that light the bulb.", "Now let's make the bulb as bright as it can go. What could push more electricity around the circuit?"],
+ hint:["Try the things made of metal. Keep the switch on while you swap them.", "Slide the batteries up to 3, and keep a metal in the gap with the switch on."],
+ done:["Look at what you found. The coin, the spoon and the foil are all metals. Materials that let electricity through are called conductors.", "More batteries give a bigger push. More electricity flows, so the bulb shines brighter."],
+ wrong:"Not quite. Which of these is made of metal?",
+ recap:"So remember: electricity needs a complete path, and metals make a good path.",
  q:'Which of these would light the bulb?',o:['A glass marble','A cork','A gold ring'],a:2,why:'Gold is a metal. Metals are conductors, so electricity flows through them easily.',
  home:'Go on a conductor hunt. Find ten objects and sort them into "metal" and "not metal". Only sort them. Never put anything into a wall socket.',
  gu:'Light it: complete circuits, conductors and insulators.',
  ctl:()=>pick('mat',mats.map(m=>m[0]),-1)+slider('bat','Batteries: 1, 2 or 3',1,3,1)+'<button class="big" id="sw">Press switch on</button>',
+ step(n){if(n===1)$('bat').value=1},
  init(){mat=-1;on=false;lit=new Set();charge=0;onpick('mat',i=>{mat=i;chk()});$('bat').oninput=()=>chk();
   $('sw').onclick=()=>{on=!on;$('sw').textContent=on?'Press switch off':'Press switch on';tone(on?500:300,.08,.06);chk()};
   const chk=()=>{const g=on&&mat>=0&&mats[mat][2];if(g){lit.add(mat);if(V('bat')===3)win(1);if(lit.size>2)win(0)}
@@ -202,8 +226,13 @@ const M=[
   if(g){charge=(charge+dt*b*(calm?30:75))%47;const P=[[372,t],[L,t],[L,m],[Rr,m],[Rr,t],[428,t]];let carry=charge;for(let i=1;i<P.length;i++){const[a,e]=[P[i-1],P[i]],d=Math.hypot(e[0]-a[0],e[1]-a[1]);let u=carry;for(;u<d;u+=47)dot(a[0]+(e[0]-a[0])*u/d,a[1]+(e[1]-a[1])*u/d,6,'#fff6b0');carry=u-d}}
   pip(c,250,345,1.1,g)}},
 {id:'gravity',name:'Jump it',title:'Jump on other worlds',ic:'<circle cx="20" cy="20" r="13" fill="#e8895a" stroke="#2b1240" stroke-width="3"/><ellipse cx="20" cy="20" rx="19" ry="6" fill="none" stroke="#2b1240" stroke-width="3" transform="rotate(-20 20 20)"/><circle cx="16" cy="14" r="3" fill="#b9532d"/>',
- hi:'Gravity pulls everything down, but some worlds pull harder. Set my jump power, choose a world and press jump.',
- goals:['Jump higher than the 3 metre line.','On Mars, land a jump between 1 and 1.5 metres.'],
+ goals:["Jump higher than the yellow 3 meter line.", "On Mars, land a jump between 1 and 1.5 meters."],point:["go", "wo"],
+ intro:"Jump up, and you always come back down. That pull is called gravity. Every world has it, but some worlds pull harder than others.",
+ say:["First, press jump right here on Earth, and see how high I go. Then find a world where I can jump over the yellow line, at 3 meters.", "Now a careful one. Go to Mars, and land a jump inside the light band, between 1 and 1.5 meters. Change the power a little at a time, like a real scientist."],
+ hint:["Look for a world with weak gravity. Try the Moon, and slide the jump power up high.", "Too high? Slide the power down. Too low? Slide it up. Try about three quarters of the way along."],
+ done:["The Moon pulls me back more gently than Earth does, so the same push takes me much higher.", "Perfect control! You changed one thing, tested it, and tried again. That is how scientists work."],
+ wrong:"Not quite. Think about the Moon and Earth. Which one pulled me down harder?",
+ recap:"So remember: gravity is a pull. Weaker gravity means higher jumps.",
  q:'Why can you jump higher on the Moon than on Earth?',o:['The Moon pulls you down less','You have stronger legs there','The Moon is colder'],a:0,why:'The Moon has weaker gravity, about one sixth of Earth\'s. Your legs stay the same.',
  home:'Jump beside a wall and have someone mark your height with a sticky note. Multiply it by 6. That is roughly how high you would go on the Moon.',
  gu:'Jump it: gravity as a pull, and how it differs between worlds. Jump heights use real gravity values. Jupiter has no solid ground, so Pip uses an imaginary platform.',
@@ -212,7 +241,7 @@ const M=[
   $('go').onclick=()=>{if(jump)return;jump={v:V('pow')/10,t:0,g:worlds[world][1]};peak=0;tone(300,.12,.07);tone(480,.14,.07,'triangle',.1)}},
  draw(dt){const w=worlds[world],m=88,G=430;sky(w[2],w[3]);
   if(world===0){for(let i=0;i<50;i++)dot(i*137%800,i*89%330,1+i%3*.7,'#fff');dot(650,90,38,'#3b8fdc');dot(640,82,14,'#59b56a');dot(665,104,10,'#59b56a')}
-  if(world===1){dot(640,90,24,'#fff0d2');c.fillStyle='#c06a42';c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(140,280,300,400);c.quadraticCurveTo(520,300,800,420);c.fill()}
+  if(world===1){dot(640,90,24,'#fff0d2');c.fillStyle='#c06a42';c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(140,280,300,400);c.quadraticCurveTo(520,300,800,420);c.lineTo(800,432);c.lineTo(0,432);c.fill()}
   if(world===2){dot(660,85,40,'#ffd84a');for(const[x,y]of[[170,100],[560,190]]){dot(x,y,26,'#fff');dot(x+30,y-10,32,'#fff');dot(x+62,y,24,'#fff')}}
   if(world===3)for(let i=0;i<6;i++)rect(0,i*72,W,30,i%2?'#ffffff33':'#8d563655');
   rect(0,G,W,70,w[4]);if(world===0)for(const x of[150,520,690]){c.fillStyle='#8f93a6';c.beginPath();c.ellipse(x,465,44,10,0,0,T);c.fill()}
@@ -220,14 +249,19 @@ const M=[
   c.setLineDash([14,12]);line([[100,G-3*m],[760,G-3*m]],'#ffe14d',5);c.setLineDash([]);
   if(world===1)rect(100,G-1.5*m,660,.5*m,'#fff3');
   let y=0;if(jump){jump.t+=dt;y=jump.v*jump.t-jump.g*jump.t**2/2;peak=Math.min(jump.v**2/2/jump.g,Math.max(peak,y));if(y<=0){peak=jump.v**2/2/jump.g;y=0;jump=null;tone(150,.12,.08);
-   say(`On ${world?w[0]:'the Moon'} I jumped ${peak.toFixed(2)} metres. `+(peak>=3?'Wow, over the line!':world===3?'Jupiter hardly lets me leave the ground.':world===2?'Same power, different world: what would change?':'Try changing my power.'));
+   tell(`On ${world?w[0]:'the Moon'} I jumped ${peak.toFixed(2)} meters. `+(world===1&&peak>=1&&peak<=1.5&&phase==='task'&&step===1?'':peak>=3?'Wow, over the line!':world===3?'Jupiter hardly lets me leave the ground.':world===2?'Same power, different world: what would change?':'Try changing my power.'));
    if(peak>3)win(0);if(world===1&&peak>=1&&peak<=1.5)win(1)}}
   if(peak)line([[330,G-peak*m],[530,G-peak*m]],'#ff5a3d',5);
   c.fillStyle='#0004';c.beginPath();c.ellipse(430,G+8,46-Math.min(y*8,26),9,0,0,T);c.fill();pip(c,430,G-y*m,.95,y>0);
   read(`${w[0]}, jump height ${peak.toFixed(2)} m`)}},
 {id:'shadow',name:'Shade it',title:'Chase the shadow',ic:'<circle cx="20" cy="20" r="9" fill="#ffd84a" stroke="#2b1240" stroke-width="3"/><path d="M20 2v5M20 33v5M2 20h5M33 20h5M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/>',
- hi:'Slide the time from morning to evening. Watch the Sun, then watch the shadow.',
- goals:['Find the time with the shortest shadow.','Make a shadow that points east and is over 3 times as long as the pole is tall.'],
+ goals:["Find the time with the shortest shadow.", "Make a shadow that points east and is over 3 times as long as the pole."],point:["hr", "hr"],
+ intro:"A shadow is a place where light is blocked. This pole stands in the sunlight all day, so its shadow can tell us where the Sun is.",
+ say:["Slide the time, and watch the Sun cross the sky. Can you find the time when the shadow is shortest?", "Next, make a very long shadow that points east. Where must the Sun be for that to happen?"],
+ hint:["Look for the moment when the Sun is highest. Try the middle of the day.", "Shadows point away from the Sun. So put the Sun in the west, late in the day."],
+ done:["Yes, the middle of the day! When the Sun is high, its light comes down steeply, so the shadow is short.", "Well reasoned. The Sun was low in the west, so the shadow stretched far to the east."],
+ wrong:"Not quite. Light travels in straight lines. So the shadow falls on the far side, away from the Sun.",
+ recap:"So remember: a high Sun makes short shadows, and a low Sun makes long ones. And never look straight at the Sun.",
  q:'The Sun is low in the west. Where does your shadow point?',o:['West','East','Straight up'],a:1,why:'A shadow always points away from the light. West Sun, east shadow.',
  home:'Stand a stick in the ground on a sunny day. Mark the tip of its shadow every hour with a stone. You just made a sundial! Never look straight at the Sun.',
  gu:'Shade it: light travels in straight lines, and the Sun appears to cross the sky because Earth spins. Shown for a spring day in the northern half of the world, facing south, using Sun time.',
@@ -244,15 +278,21 @@ const M=[
   hold(0,Math.abs(h-12)<.1,dt);hold(1,h>12&&len>3,dt);
   say(Math.abs(h-12)<.6?'The Sun is at its highest, so the shadow is short.':len>3?`The Sun is very low. The shadow stretches far to the ${h<12?'west':'east'}.`:h<12?'Morning. The Sun is in the east, and the shadow points west.':'Afternoon. The Sun has moved west, and the shadow points east.')}},
 {id:'sound',name:'Hear it',title:'Shape a sound',ic:'<path d="M5 15h7l10-9v28l-10-9H5z" fill="#8f5fd0" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M27 14q5 6 0 12M32 9q9 11 0 22" fill="none" stroke="#d9301a" stroke-width="3" stroke-linecap="round"/>',
- hi:'Sound is a wobble travelling through the air. Shape the wave with the sliders, then press play to hear it.',
- goals:['Match the dotted mystery wave, then press play.','Make the lowest, loudest sound you can.'],
+ goals:["Copy the dotted wave, then press play.", "Make the lowest, loudest sound you can."],point:["pit", "pit"],
+ intro:"Put your hand on your throat and hum. Can you feel it shaking? Sound is a wobble moving through the air, and this line is a picture of that wobble.",
+ say:["See the yellow dotted wave? Make your blue wave match it. The pitch slider squeezes the wave, and the loudness slider makes it taller. Then press play.", "Now make the lowest, loudest sound you can. Think about it first. Should the wave be squeezed or stretched? Short or tall?"],
+ hint:["Slide the pitch until you count six wobbles across the screen. Then make your wave as tall as the dotted one.", "Slide the pitch all the way down, and the loudness all the way up. Then press play."],
+ done:["Lovely work. Squeezed waves sound high, and stretched waves sound low.", "That's it. Slow wobbles make a low sound, and tall waves make a loud one."],
+ wrong:"Not quite. Slide the pitch up, press play, and listen to what changes.",
+ recap:"So remember: faster wobbles sound higher, and taller waves sound louder.",
  q:'The waves get squashed closer together. What do you hear?',o:['A quieter sound','A lower sound','A higher sound'],a:2,why:'More wobbles each second make a higher pitch. Taller waves make a louder sound.',
  home:'Stretch a rubber band over an open box and pluck it gently. Pull it tighter and pluck again. Tighter bands wobble faster, so the note goes up.',
  gu:'Hear it: vibration, pitch (frequency) and loudness (amplitude). The sound is kept quiet. Check headphone volume first.',
  ctl:()=>slider('pit','Pitch: low to high',150,900,300,10)+slider('vol','Loudness: soft to loud',10,100,80)+'<button class="big" id="pl">Play sound</button>',
- init(){wave=0;$('pl').onclick=()=>{const f=V('pit'),v=V('vol');wave=1.2;hush();mute=snd?Date.now()+1300:0;$('say').textContent='';tone(f,1.2,v/100*.16);
-  const a=Math.abs(f-600)<=30,b=Math.abs(v-45)<=7;if(f<=170&&v>=95){win(1);say('A deep, loud sound. Big slow wobbles, like a whale!')}else if(a&&b){win(0);say('Perfect match! You copied the mystery wave.')}
-  else say(got(M[4])[0]?(f<300?'Low pitch: slow, wide waves.':f>650?'High pitch: fast, squashed waves.':'A middle note. Try the ends of the sliders.'):!a?(f<600?'Your waves are too wide. Squash them with a higher pitch.':'Your waves are too squashed. Try a lower pitch.'):(v<45?'Great pitch! Now make the wave taller.':'Great pitch! Now make the wave shorter.'))}},
+ init(){wave=0;$('pl').onclick=()=>{if(between)return;const f=V('pit'),v=V('vol'),c0=cur;stop();wave=1.2;tone(f,1.2,v/100*.16);
+  setTimeout(()=>{if(cur!==c0||between)return;const a=Math.abs(f-600)<=30,b=Math.abs(v-45)<=7,copying=phase==='task'&&step===0;
+   if(f<=170&&v>=95){win(1);tell('A deep, loud sound. Big slow wobbles, like a whale!')}else if(a&&b){win(0);tell('Perfect match! You copied the mystery wave.')}
+   else tell(!copying?(f<300?'Low pitch: slow, wide waves.':f>650?'High pitch: fast, squashed waves.':'A middle note. Try the ends of the sliders.'):!a?(f<600?'Your waves are too wide. Squash them with a higher pitch.':'Your waves are too squashed. Try a lower pitch.'):(v<45?'Great pitch! Now make the wave taller.':'Great pitch! Now make the wave shorter.'))},snd?1300:200)}},
  draw(dt){const f=V('pit'),v=V('vol');wave=Math.max(0,wave-dt);read(`${f} wobbles a second, loudness ${v}`);sky('#123f63','#0b2540');
   for(let i=0;i<9;i++)line([[170,90+i*40],[770,90+i*40]],'#ffffff14',2);
   const ph=wave&&!calm?time*9:0,W1=(F,A,p)=>{const o=[];for(let x=170;x<=770;x+=3)o.push([x,250-Math.sin((x-170)/600*T*F/100-p)*A*1.6]);return o};
@@ -260,8 +300,13 @@ const M=[
   const j=wave&&!calm?Math.sin(time*60)*4:0;rect(30,130,110,240,'#2b1240',18);dot(85,195,26,'#6d4b8f');dot(85,295,44+j,'#6d4b8f');dot(85,295,18+j,'#ffcb2e');
   text('dotted line: mystery wave',470,60,'#ffe14d',24);pip(c,700,488,.9,wave>0)}},
 {id:'plant',name:'Grow it',title:'Grow a bean',ic:'<path d="M20 38V18" stroke="#1d7a45" stroke-width="4" stroke-linecap="round"/><path d="M20 22C8 22 5 14 5 7c10 0 15 5 15 15zM20 26c0-9 6-13 15-13 0 8-5 13-15 13z" fill="#4cc46e" stroke="#2b1240" stroke-width="2.5" stroke-linejoin="round"/>',
- hi:'My bean seed needs the right care. Set all three sliders, then press grow. Each press is two weeks.',
- goals:['Grow a healthy bean plant until it flowers.','Fair test: keep water and warmth just right, but turn the light right off. Grow it twice.'],
+ goals:["Grow a healthy bean plant until it flowers.", "Fair test: plant a new seed with no light, but good water and warmth. Grow it twice."],point:["li", "re"],
+ intro:"A seed has a little food packed inside to get it started. After that, the plant must make its own food. Let's find out what it needs.",
+ say:["You are the gardener. Set the light, the water and the warmth. Then press grow, and see how the plant looks after two weeks.", "Now a fair test. Plant a new seed. Keep the water and warmth the same, but turn the light all the way off. Then press grow two times."],
+ hint:["Give it lots of light. Keep the water and the warmth near the middle.", "Press plant a new seed. Slide the light to zero, and leave the water and warmth in the middle."],
+ done:["What a beautiful plant! It had light, water and warmth, so it stayed green and strong.", "See how pale and thin it is? We only changed the light, so we know the light made the difference. That is a fair test."],
+ wrong:"Not quite. Think about the plant in the dark. What was it missing?",
+ recap:"So remember: plants use light, water and air to make their own food.",
  q:'Where does a plant get its food?',o:['It eats soil','It makes food using light','It only drinks water'],a:1,why:'Leaves use light, water and air to make sugar. This is called photosynthesis.',
  home:'Put a dry bean in a bag with a damp paper towel and tape it to a window. Check it each day and draw what you see. A root usually comes out first.',
  gu:'Grow it: what plants need, and fair testing by changing one thing at a time.',
@@ -285,39 +330,62 @@ const M=[
   c.fillStyle='#4aa8dd';c.beginPath();c.moveTo(690,350);c.lineTo(765,350);c.lineTo(758,432);c.lineTo(697,432);c.fill();rect(697,430-w*70,62,w*70,'#1673b8');line([[692,400],[665,360]],'#4aa8dd',12);
   pip(c,160,450,1.25,p.bloom)}}
 ];
-/* game shell */
-const stars=m=>`<span class="st" aria-hidden="true">${got(m).map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`,sum=m=>got(m).reduce((a,b)=>a+b,0),svg=m=>`<svg viewBox="0 0 40 40" aria-hidden="true">${m.ic}</svg>`;
-function ui(){const m=M[cur],n=M.reduce((a,x)=>a+sum(x),0);$('tot').textContent=n;$('rank').textContent=n>=18?'Professor':n>=12?'Inventor':n>=6?'Explorer':'Rookie';
- $('nav').innerHTML=M.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" aria-label="${x.name}, ${sum(x)} of 3 stars">${svg(x)}${x.name}${stars(x)}</button>`).join('');
- $('goals').innerHTML=[...m.goals,'Answer the quiz question.'].map((g,i)=>`<div class="goal ${got(m)[i]?'done':''}"><span class="st"><i class="${got(m)[i]?'on':''}"></i></span><span>${g}${got(m)[i]?' Done!':''}</span></div>`).join('');
- $('shelf').innerHTML=M.map(x=>`<div class="${sum(x)===3?'on':''}"><span>${svg(x)}</span>${x.name}${sum(x)===3?' badge':': '+sum(x)+' of 3'}</div>`).join('');
- $('sh').textContent=n>=18?'You did it! Every badge is yours, Professor.':'Badge shelf';$('next').hidden=sum(m)<3}
-function win(i){const m=M[cur],g=[...got(m)];if(g[i])return;g[i]=1;S[m.id]=g;save();const f=document.activeElement?.dataset?.i,inNav=$('nav').contains(document.activeElement);ui();if(inNav)$('nav').children[f]?.focus();
- add('You earned a star!',...(sum(m)===3?['That is all three.',`The ${m.name} badge is yours!`]:[]));
- [523,659,784].forEach((q,j)=>tone(q,.18,.07,'triangle',j*.11));if(!calm)for(let j=0;j<60;j++)conf.push({x:400,y:230,vx:(R()-.5)*700,vy:-R()*520-80,c:['#ffe14d','#ff5a3d','#57d6ff','#fff'][j%4],l:1.8})}
-function quiz(){const m=M[cur],d=got(m)[2];$('q').textContent=m.q;$('why').textContent=d?m.why:'';
- $('opts').innerHTML=m.o.map((o,i)=>`<button data-i="${i}" class="${d&&i===m.a?'right':''}">${o}</button>`).join('')}
-$('opts').onclick=e=>{const b=e.target.closest('button'),m=M[cur];if(!b||got(m)[2])return;if(+b.dataset.i===m.a){b.className='right';$('why').textContent='Correct! '+m.why;talk('Correct! '+m.why);win(2)}else{b.className='no';tone(200,.15,.05);talk($('why').textContent='Good try. Test it in the lab, then choose again.')}};
-function load(i){cur=i;const m=M[i];if(voice)loadVoice(m.id).catch(()=>{});held=[0,0,0];conf=[];$('mt').textContent=m.title;$('ctl').innerHTML=m.ctl();cv.setAttribute('aria-label','Experiment: '+m.title);$('home').textContent=m.home;m.init();hush();$('say').textContent='';say(m.hi);hiT=i===0||i===3?3.5:0;ui();quiz()}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b){tone(440,.08,.05);load(+b.dataset.i);$('nav').children[cur].focus()}};
-$('next').onclick=()=>{let i=1;while(i<6&&sum(M[(cur+i)%6])===3)i++;load((cur+i%6)%6);$('nav').scrollIntoView({behavior:calm?'auto':'smooth'})};
+
+/* the course: subjects, each with chapters in order */
+const COURSE=[{name:'Physics',ids:['gravity','circuit','sound'],end:'You finished every Physics chapter! Try the other subject next.'},{name:'Earth and life',ids:['matter','shadow','plant'],end:'You finished every Earth and life chapter! Try the other subject next.'}];
+const ix=id=>M.findIndex(m=>m.id===id),by=id=>M[ix(id)],subj=id=>COURSE.find(s=>s.ids.includes(id));
+const isOpen=id=>{const a=subj(id).ids,n=a.indexOf(id);return n===0||fin(by(a[n-1]))||fin(by(id))};
+const nextUp=()=>{const a=subj(M[cur].id),n=a.ids.indexOf(M[cur].id);if(a.ids[n+1])return a.ids[n+1];for(const s of COURSE)for(const id of s.ids)if(!fin(by(id)))return id;return null};
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function menu(){$('list').innerHTML=COURSE.map(s=>`<h3>${s.name}<span>${s.ids.filter(i=>fin(by(i))).length} of ${s.ids.length} done</span></h3><ol class="path">${s.ids.map((id,n)=>{const m=by(id),o=isOpen(id),f=fin(m),me=id===M[cur].id;return`<li class="${n&&fin(by(s.ids[n-1]))?'link':''}"><button data-id="${id}" class="${f?'fin':o?'':'lock'}" ${me?'aria-current="step"':''} ${o?'':'aria-disabled="true"'}><i>${f?TICK:o?n+1:LOCK}</i><span><b>${m.title}</b><small>Chapter ${n+1}${f?', done':o?sum(m)?', started':'':', locked'}</small></span></button></li>`}).join('')}</ol>`).join('')}
+function card(){const m=M[cur],s=subj(m.id);$('where').textContent=`${s.name}, chapter ${s.ids.indexOf(m.id)+1}: ${m.title}`;
+ const at=phase==='done'?3:phase==='ready'?-1:step;$('steps').innerHTML=['Challenge 1','Challenge 2','Quiz'].map((t,i)=>{const ok=i<at||(between&&i===at);return`<li class="${ok?'ok':i===at?'now':''}" ${i===at?'aria-current="step"':''}>${t}</li>`}).join('');
+ let h='',more='',a='';
+ if(phase==='ready'){h=sum(m)?'Ready to carry on?':'Ready to start?';more='Pip will teach you step by step. Finish both challenges and the quiz to open the next chapter.';a='<button class="go" data-a="start">'+(sum(m)?'Carry on':'Start lesson')+'</button>'}
+ else if(between){h=step===2?'Correct!':'You did it!';more=step===2?m.why:m.done[step];a='<button class="go" data-a="skip">Continue</button>'}
+ else if(phase==='task'){h=m.goals[step];a='<button data-a="hint">Give me a hint</button>'}
+ else if(phase==='quiz'){h=m.q;a=m.o.map((o,i)=>`<button class="opt" data-o="${i}">${o}</button>`).join('')}
+ else{const n=nextUp();h=n?'Chapter complete!':'You finished the whole course!';more='Try it for real: '+m.home;const t=n&&by(n);a=(n?`<button class="go" data-a="next">${subj(n)===s?'Next chapter: ':'Go to '+subj(n).name+': '}${t.title}</button>`:'')+'<button class="plain" data-a="home">Read the home experiment</button><button class="plain" data-a="redo">Do the lesson again</button>'}
+ $('task').textContent=h;$('more').textContent=more;$('acts').innerHTML=a;$('ctl').inert=phase==='ready';$('again').hidden=phase==='ready'||between;
+ for(const e of document.querySelectorAll('.glow'))e.classList.remove('glow');if(phase==='task'&&!between&&!acted){const e=$(m.point[step]);if(e)(e.closest('label')||e).classList.add('glow')}}
+const ui=()=>{menu();card()};
+const ask=()=>{const m=M[cur];return phase==='task'?[m.say[step]]:phase==='quiz'?[{t:m.q,c:'quiz:'+m.id}]:phase==='done'?[endLine()]:[]};
+const endLine=()=>{const s=subj(M[cur].id);return M.every(fin)?'You finished the whole course. You are a real scientist!':s.ids.every(i=>fin(by(i)))?s.end:'Chapter complete! When you are ready, press next chapter.'};
+function begin(first=[]){between=told=acted=false;prefix='';held=[0,0,0];lastR=null;nudged=0;idle=0;phase=step<2?'task':'quiz';M[cur].step?.(step);ui();speak([...first,...(step===2?["Now let's see what you remember."]:[]),...ask()])}
+function start(again){const m=M[cur],fresh=M.every(x=>!sum(x));step=again?0:Math.max(0,got(m).indexOf(0));begin([fresh?"Hi! I'm Pip, and I'm your science teacher.":!again&&step?"Welcome back! Let's carry on from where we stopped.":'',step===0?m.intro:''])}
+function advance(){between=told=false;prefix='';step++;if(step<3)return begin();phase='done';ui();speak(endLine())}
+function win(i){if(between||i!==step||(phase!=='task'&&phase!=='quiz'))return;const m=M[cur],g=[...got(m)],id=cur;between=true;told=false;prefix='';clearTimeout(rT);rP=null;g[i]=1;S[m.id]=g;save();ui();
+ [523,659,784].forEach((q,j)=>tone(q,.18,.06,'triangle',j*.11));if(!calm)for(let j=0;j<60;j++)conf.push({x:400,y:230,vx:(R()-.5)*700,vy:-R()*520-80,c:['#ffe14d','#ff5a3d','#57d6ff','#fff'][j%4],l:1.8});
+ setTimeout(()=>{if(!between||cur!==id||told)return;told=true;speak([prefix,...(i<2?[['You did it!','Brilliant!','Great work!'][cheer++%3],m.done[i]]:['Correct!',m.why,m.recap]),advance],'keep',now&&now.kind==='react')},450)}
+function load(id,go){stop();cur=ix(id);const m=M[cur];S.last=id;save();between=told=acted=false;conf=[];held=[0,0,0];lastR=null;idle=0;phase=fin(m)?'done':'ready';step=0;loadVoice(m.id+'-2').catch(()=>{});
+ $('ctl').innerHTML=m.ctl();cv.setAttribute('aria-label','Experiment: '+m.title);m.init();$('say').textContent=phase==='done'?'Play as much as you like, or do the lesson again.':"Hi! I'm Pip. Press start when you are ready.";ui();
+ if(go){if(phase==='done')speak('Welcome back! You finished this chapter. Play as much as you like, or do the lesson again.');else start()}}
+const drawer=o=>{$('menu').classList.toggle('on',o);$('scrim').classList.toggle('on',o);$('open').setAttribute('aria-expanded',o);if(o)$('shut').focus();else if($('menu').contains(document.activeElement))$('open').focus()};
+$('open').onclick=()=>drawer(true);$('shut').onclick=$('scrim').onclick=()=>drawer(false);addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
+ if(!isOpen(id)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(180,.15,.05);if(!between)speak('This chapter is locked. Finish the one before it first.','react');return}
+ tone(440,.08,.05);drawer(false);load(id,true)};
+$('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[cur],a=b.dataset.a;
+ if(b.dataset.o){if(phase!=='quiz'||between)return;if(+b.dataset.o===m.a)win(2);else{b.className='opt no';tone(200,.15,.05);speak(m.wrong,'react')}}
+ else if(a==='start')start();else if(a==='redo'){$('ctl').innerHTML=m.ctl();m.init();start(true)}
+ else if(a==='hint')speak(m.hint[step]);else if(a==='home')speak(['Try it for real.',m.home]);
+ else if(a==='next'){load(nextUp(),true);$('card').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
+ else if(a==='skip'&&between){stop();told=true;advance()}};
+$('again').onclick=()=>speak(ask());
+const did=()=>{idle=0;if(!acted){acted=true;for(const e of document.querySelectorAll('.glow'))e.classList.remove('glow')}};
+for(const x of['input','click'])$('ctl').addEventListener(x,did,true);
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Effects on':'Effects off';$('snd').setAttribute('aria-pressed',snd)};
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Press again to clear all stars';setTimeout(()=>{sure=0;$('reset').textContent='Clear all stars'},4000);return}S={};save();load(0)};
-$('ctl').addEventListener('input',()=>hiT=0);
-document.addEventListener('click',e=>{const b=e.target.closest('.hear');if(!b)return;const m=M[cur];if(!voice){voice=true;vb()}
- const g=got(m);talk({say:()=>$('say').textContent,goals:()=>sum(m)===3?'You have every star here. Well done!':['Star challenges.',...m.goals.filter((x,i)=>!g[i]),...(g[2]?[]:['Then answer the quiz question.'])],quiz:()=>['quiz:'+m.id,$('why').textContent],home:()=>['Try it for real.',m.home]}[b.dataset.r](),50)});
-const wake=e=>{if(touched)return;touched=true;audio();if(voice&&!mainT)talk($('say').textContent)};
-for(const x of['pointerup','click','keydown'])addEventListener(x,wake,true);
-addEventListener('click',()=>{if(ac&&ac.state!=='running')ac.resume()},true);loadVoice('shared').catch(()=>{});
-$('vo').onclick=()=>{voice=!voice;try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(voice)talk(["Hello! I'm Pip.",$('say').textContent],50);else hush()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});vb();
-$('gu').innerHTML=M.map(m=>`<li>${m.gu}</li>`).join('');
+$('vo').onclick=()=>{voice=!voice;try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(!voice){if(now){hushNow();tm=setTimeout(next,1200)}}else if(!between&&phase!=='ready')speak(ask())};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Press again to clear all progress';setTimeout(()=>{sure=0;$('reset').textContent='Start the whole course again'},4000);return}S={};save();load(COURSE[0].ids[0]);scrollTo(0,0)};
+$('gu').innerHTML=COURSE.flatMap(s=>s.ids).map(i=>`<li>${by(i).gu}</li>`).join('');
+addEventListener('click',()=>{if(ac&&ac.state!=='running')ac.resume()},true);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const fit=()=>{const w=cv.clientWidth,d=Math.min(devicePixelRatio||1,2);if(!w)return;k=w/W;cv.width=w*d;cv.height=w*d*H/W;c.setTransform(cv.width/W,0,0,cv.width/W,0,0)};
-const ro=new ResizeObserver(fit);ro.observe(cv);fit();
-const fg=$('face').getContext('2d');pip(fg,68,128,1.45,true);
-load(0);let last=performance.now();
-function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;time+=dt;
- drawing=true;M[cur].draw(dt);drawing=false;hiT-=dt;
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();vb();loadVoice('shared-2').catch(()=>{});
+pip($('face').getContext('2d'),68,128,1.45,true);
+load(S.last&&ix(S.last)>=0&&isOpen(S.last)?S.last:COURSE[0].ids[0]);let last=performance.now();
+function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;time+=dt;drawing=true;M[cur].draw(dt);drawing=false;
+ if((phase==='task'||phase==='quiz')&&!between&&!now&&!rP){idle+=dt;if(idle>22&&nudged<2){nudged++;speak(phase==='task'?['Here is a hint.',M[cur].hint[step]]:ask())}}
  conf=conf.filter(p=>(p.l-=dt)>0);for(const p of conf){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;rect(p.x,p.y,12,8,p.c)}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);

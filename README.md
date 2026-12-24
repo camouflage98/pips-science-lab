@@ -1,8 +1,13 @@
 # Pip's science lab
 
-A free interactive science game for ages 8 to 10. Six missions cover states of matter, circuits, gravity, shadows, sound and plants. Pip the octopus explains each step aloud.
+A free interactive science game for ages 8 to 10. Six guided chapters in two subjects:
+
+- Physics: gravity, circuits, sound
+- Earth and life: states of matter, shadows, plants
+
+Pip the octopus teaches each chapter aloud. Finishing two challenges and a quiz opens the next chapter.
 
 - `index.html` is the whole game.
 - `voice/` holds the recorded lines. `CLIPS` in `index.html` lists where each line starts and how long it lasts.
 
-Stars are saved only in the player's own browser.
+Progress is saved only in the player's own browser.
