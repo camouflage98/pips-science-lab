@@ -78,6 +78,22 @@ with sync_playwright() as p:
     assert 'whole course' in g.inner_text('#task')
     g.reload(wait_until='domcontentloaded')
     assert g.locator('.path .fin').count() == len(PLAY), 'progress was not saved'
+    kept = g.evaluate("localStorage.getItem('pip-lab')")
+    v = g.context.browser.new_page(viewport={'width': 1280, 'height': 900}); v.on('pageerror', lambda e: errors.append(str(e)))
+    v.goto(URL, wait_until='domcontentloaded')
+    assert not v.is_visible('#look') and v.locator('.lock').count() == 4, 'chapters are open without the preview address'
+    v.goto(URL + '?preview', wait_until='domcontentloaded')
+    assert v.locator('.lock').count() == 0, 'preview left a chapter locked'
+    for name, _ in PLAY:
+        v.click(f'[data-id={name}]')
+        for _ in range(12):
+            if v.locator('[data-a=redo]').count(): break
+            v.click('#pass'); v.wait_for_timeout(100)
+        assert v.locator('[data-a=redo]').count(), 'preview could not finish ' + name
+    assert v.evaluate("localStorage.getItem('pip-lab')") is None or '1' not in v.evaluate("localStorage.getItem('pip-lab')"), 'preview saved progress'
+    v.close(); g.goto(URL + '?preview', wait_until='domcontentloaded')
+    assert g.locator('.path .fin').count() == 0 and g.evaluate("localStorage.getItem('pip-lab')") == kept, 'preview touched saved progress'
+    g.goto(URL, wait_until='domcontentloaded')
     g.set_viewport_size({'width': 360, 'height': 780})
     assert g.evaluate('document.documentElement.scrollWidth') <= 360, 'the page is too wide for a phone'
     g.click('summary'); assert not g.is_visible('#pay'), 'the donation link shows before the adult question'

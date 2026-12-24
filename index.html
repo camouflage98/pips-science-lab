@@ -78,6 +78,7 @@ input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#ffc
 
 <style>
 aside{background:var(--panel);border-radius:26px;padding:18px 16px}
+#look{background:var(--soft);border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:700;display:grid;gap:10px}#pass{border:0;border-radius:14px;background:var(--ink);color:var(--panel)}
 aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:center}
 #shut{display:none;border:0;border-radius:14px;background:var(--soft);padding:0 14px}
 aside h3{font-size:19px;margin:20px 0 8px;display:flex;justify-content:space-between;gap:8px}aside h3 span{font:700 15px Nunito,sans-serif}
@@ -94,7 +95,7 @@ aside h3{font-size:19px;margin:20px 0 8px;display:flex;justify-content:space-bet
 @media(max-width:1000px){aside{position:fixed;inset:0 0 0 auto;width:min(340px,88vw);z-index:5;border-radius:26px 0 0 26px;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}aside.on{transform:none;visibility:visible}#shut{display:block}#scrim.on{display:block;position:fixed;inset:0;background:#14072099;z-index:4}}
 </style>
 <div id="scrim"></div>
-<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><div id="list"></div></aside>
+<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><div id="look" hidden><p>Preview: every chapter is open and nothing is saved.</p><button id="pass">Finish this step</button></div><div id="list"></div></aside>
 </div></div>
 
 <style>
@@ -125,8 +126,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),R=Math.random,T=Math.PI*2;
 let S={},cur=0,snd=true,ac,conf=[],held=[0,0,0],time=0,k=1,drawing=false;
 /* lesson state. phase: ready, task, quiz or done. step: 0 and 1 are the challenges, 2 is the quiz. between: Pip is explaining a success */
 let phase='ready',step=0,between=false,prefix='',told=false,acted=false,idle=0,nudged=0,cheer=0;
-try{S=JSON.parse(localStorage.getItem('pip-lab'))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem('pip-lab',JSON.stringify(S))}catch(e){}};
+/* owner's check: adding ?preview to the address opens every chapter. It neither reads nor saves progress */
+const preview=new URLSearchParams(location.search).has('preview');
+if(!preview)try{S=JSON.parse(localStorage.getItem('pip-lab'))||{}}catch(e){}
+const save=()=>{if(preview)return;try{localStorage.setItem('pip-lab',JSON.stringify(S))}catch(e){}};
 const got=m=>S[m.id]||[0,0,0],sum=m=>got(m).reduce((a,b)=>a+b,0),fin=m=>sum(m)===3;
 const read=t=>{if($('read').textContent!==t)$('read').textContent=t},V=i=>+$(i).value;
 
@@ -348,7 +351,7 @@ const M=[
 /* the course: subjects, each with chapters in order */
 const COURSE=[{name:'Physics',ids:['gravity','circuit','sound'],end:'You finished every Physics chapter! Try the other subject next.'},{name:'Earth and life',ids:['matter','shadow','plant'],end:'You finished every Earth and life chapter! Try the other subject next.'}];
 const ix=id=>M.findIndex(m=>m.id===id),by=id=>M[ix(id)],subj=id=>COURSE.find(s=>s.ids.includes(id));
-const isOpen=id=>{const a=subj(id).ids,n=a.indexOf(id);return n===0||fin(by(a[n-1]))||fin(by(id))};
+const isOpen=id=>{const a=subj(id).ids,n=a.indexOf(id);return preview||n===0||fin(by(a[n-1]))||fin(by(id))};
 const nextUp=()=>{const a=subj(M[cur].id),n=a.ids.indexOf(M[cur].id);if(a.ids[n+1])return a.ids[n+1];for(const s of COURSE)for(const id of s.ids)if(!fin(by(id)))return id;return null};
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function menu(){$('list').innerHTML=COURSE.map(s=>`<h3>${s.name}<span>${s.ids.filter(i=>fin(by(i))).length} of ${s.ids.length} done</span></h3><ol class="path">${s.ids.map((id,n)=>{const m=by(id),o=isOpen(id),f=fin(m),me=id===M[cur].id;return`<li class="${n&&fin(by(s.ids[n-1]))?'link':''}"><button data-id="${id}" class="${f?'fin':o?'':'lock'}" ${me?'aria-current="step"':''} ${o?'':'aria-disabled="true"'}><i>${f?TICK:o?n+1:LOCK}</i><span><b>${m.title}</b><small>Chapter ${n+1}${f?', done':o?sum(m)?', started':'':', locked'}</small></span></button></li>`}).join('')}</ol>`).join('')}
@@ -390,6 +393,7 @@ const did=()=>{idle=0;if(!acted){acted=true;for(const e of document.querySelecto
 for(const x of['input','click'])$('ctl').addEventListener(x,did,true);
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Effects on':'Effects off';$('snd').setAttribute('aria-pressed',snd)};
 $('vo').onclick=()=>{voice=!voice;try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(!voice){if(now){hushNow();tm=setTimeout(next,1200)}}else if(!between&&phase!=='ready')speak(ask())};
+if(preview){$('look').hidden=false;$('pass').onclick=()=>{if(phase==='ready')start();else if(between){stop();told=true;advance()}else win(step)}}
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Press again to clear all progress';setTimeout(()=>{sure=0;$('reset').textContent='Start the whole course again'},4000);return}S={};save();load(COURSE[0].ids[0]);scrollTo(0,0)};
 /* the button at the top only opens the box; the adult question still comes first. The answer box is focused, so its red ring and cursor show at once */
 $('help').onclick=()=>{$('adults').open=true;$('support').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});($('gate').hidden?$('suph'):$('sum')).focus({preventScroll:true})};

@@ -24,6 +24,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - `COURSE` lists the subjects and the chapter order. Physics: gravity, circuit, sound. Earth and life: matter, shadow, plant.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
 - Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`. Keep this format and the chapter ids, or returning children lose progress.
+- Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button in the chapter menu. It does not read or save progress.
 - `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pip explains a success.
 
 ## Adding a chapter
