@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
+    parts = [['page'], ['players'], ['iphone'], ['touch']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -236,6 +236,34 @@ with sync_playwright() as p:
             v.click('#again'); assert v.evaluate('MADE') == (1 if cure else 2), 'frozen sound was not restarted'; v.wait_for_timeout(600); assert v.evaluate('LAST.state') == 'running'; v.close()
         assert not errors, errors
         print('iPhone sound checks pass.'); sys.exit()
+    if part == 'touch':
+        # every control has its picture, and things in the experiment can be moved by hand
+        v = g.context.browser.new_context(viewport={'width': 390, 'height': 900}, has_touch=True).new_page(); v.on('pageerror', lambda e: errors.append(str(e)))
+        v.goto(URL + '?preview', wait_until='domcontentloaded'); cdp = v.context.new_cdp_session(v)
+        val = lambda i: float(v.evaluate('i=>document.getElementById(i).value', i))
+        def go(name): v.evaluate("n=>document.querySelector(`[data-id=${n}]`).click()", name); v.wait_for_timeout(300)
+        def finger(a, b):
+            send = lambda kind, *at: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y} for x, y in at]})
+            send('touchStart', a)
+            for n in range(1, 11): send('touchMove', (a[0] + (b[0] - a[0]) * n / 10, a[1] + (b[1] - a[1]) * n / 10)); v.wait_for_timeout(16)
+            send('touchEnd'); v.wait_for_timeout(100)
+        def stage(x, y):
+            v.evaluate("document.getElementById('stage').scrollIntoView({block:'center'})"); b = v.locator('#stage').bounding_box(); return b['x'] + x * b['width'] / 800, b['y'] + y * b['height'] / 500
+        def dial(i, u, y=30):
+            v.evaluate("i=>document.getElementById(i).scrollIntoView({block:'center'})", i); b = v.locator(f'#{i}').bounding_box(); return b['x'] + b['width'] * u, b['y'] + y
+        for name in PUBLIC + SOON:
+            go(name)
+            bare = v.evaluate("()=>[...document.querySelectorAll('#ctl input:not(.dial input),#ctl button')].filter(e=>e.tagName==='INPUT'||!e.querySelector('canvas')).map(e=>e.id||e.textContent)")
+            assert not bare, f'{name} has controls without a picture: {bare}'
+        go('friction'); finger(stage(180, 345), stage(80, 345)); assert val('pu') == 30, 'pulling the sled back does not press the spring'
+        v.wait_for_timeout(2500); assert 'slid 0.00' not in v.inner_text('#read'), 'letting go does not launch the sled'
+        go('circuit'); v.touchscreen.tap(*stage(140, 295)); assert 'off' in v.inner_text('#sw'), 'the switch in the picture does not work'
+        go('breath'); y = v.evaluate('scrollY'); a = stage(400, 352); y = v.evaluate('scrollY'); finger(a, stage(400, 460)); assert val('di') == 100 and v.evaluate('scrollY') == y, 'pulling the diaphragm down does not work'
+        finger(dial('di', .5), dial('di', .1)); assert val('di') < 5, 'a picture slider does not follow the finger'
+        a = dial('di', .8); finger(a, (a[0], a[1] - 200)); assert val('di') < 5, 'scrolling the page moved a slider'
+        v.focus('#di'); v.keyboard.press('ArrowRight'); assert 0 < val('di') < 10, 'the arrow keys do not move a picture slider'
+        v.close(); assert not errors, errors
+        print('Pictures and moving things by hand pass.'); sys.exit()
     if part.startswith('subject'):
         # a child plays one subject in order, with every earlier subject finished
         n = int(part[7:]); title, ids = SUBJECTS[n]

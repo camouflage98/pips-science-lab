@@ -50,8 +50,19 @@ The owner is a designer, not a developer. Write short, plain replies with number
    - Keep running state in the shared object `z`, reset in `init()`. Put the comments in `cm` so all recorded wording is in one place
    - Drawing helpers: `rect dot oval line shape text sky cloud stars arrow pip thing fossil`, and `ease(key, target, rate, dt)` to move a value in `z` smoothly
    - Canvas text never gets smaller than 13 px on screen, so on a phone it takes more room. Check labels at 360 px
-3. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice.
-4. Record the voice lines, then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
+3. Give every control a picture in `LOOK`, under the chapter id. See "Controls that look like the real thing".
+4. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice.
+5. Record the voice lines, then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
+
+## Controls that look like the real thing
+
+The owner's rule: every control looks like the thing it stands for, and where it makes sense, children can move that thing in the experiment itself.
+
+- `LOOK` in `index.html` holds this for each chapter, by control id. `ctl()` stays plain, and `dress()` adds the pictures. The test fails if a control has no picture.
+- A `pick()` takes one drawing per button, around 0,0 in a box of 100 by 64. A button takes a drawing in a box of 44 by 44.
+- A slider takes `bar(track, face, options)`, a track with a round knob that carries a picture, or `row(item, options)`, things to count or choose from. The real range input stays underneath for the keyboard and screen readers.
+- `drag()` lists the things that can be moved in the experiment. A yellow handle marks each one. `tap()` lists the things that can be pressed. Both set the same sliders and buttons with `put(id, value)` or `click()`, so a chapter works the same either way.
+- Use one drawing for the button and the experiment, as with `stuff`, `moth`, `life`, `critter` and `pipDo`.
 
 ## Voice
 
