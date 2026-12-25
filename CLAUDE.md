@@ -17,6 +17,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 | `index.html` | The whole site: styles, page, chapters, lesson engine. Plain HTML, CSS and JavaScript, no framework |
 | `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
 | `fonts/` | Fredoka and Nunito with their licenses. The page loads nothing from other sites |
+| `accounts/` | Prototype of family accounts, with its own README. The live site does not use it |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
 
@@ -74,8 +75,8 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - **Original art only:** Pip is an original character. Use no known characters or brands.
 - **Look:** yellow and plum, Fredoka and Nunito, big touch targets, readable at 360 px wide, light and dark themes, reduced motion respected. Avoid emoji icons and decorative punctuation in text. US spelling and meters.
 
-## Ideas discussed, not started
+## Ideas and next steps
 
-1. Parent accounts, so progress follows a child to other devices. Needs a database, parental permission and a lawyer's check of children's privacy law.
+1. Family accounts: the prototype is built in `accounts/`. Next is connecting it on a private test address. Made-up families only, until a lawyer and a security expert have checked it. When `index.html` changes, run `python3 accounts/test_accounts.py` too.
 2. A printable pack: worksheets, home experiments and certificates. Sell it on another site and keep the files out of this repository.
 3. A Korean version.
