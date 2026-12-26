@@ -492,8 +492,8 @@ const M=[
  home:'Jump beside a wall and have someone mark your height with a sticky note. Multiply it by 6. That is roughly how high you would go on the Moon.',
  gu:'Jump it: gravity as a pull, and how it differs between worlds. Jump heights use real gravity values. Jupiter has no solid ground, so Pip uses an imaginary platform.',
  ctl:()=>pick('wo',worlds.map(w=>w[0]),2)+slider('pow','Jump power',10,35,22)+'<button class="big" id="go">Jump!</button>',
- init(){world=2;jump=null;peak=0;Object.assign(z,{q:0,pow:V('pow'),crouch:0});onpick('wo',i=>{world=i;jump=null;peak=0;say(['The Moon has weak gravity. How high do you think I will go?','Mars pulls about a third as hard as Earth.','Home sweet home. This is the gravity you feel every day.','Jupiter pulls really hard! We are on an imaginary platform, because Jupiter has no solid ground.'][i])});
-  $('go').onclick=()=>{if(jump)return;jump={v:V('pow')/10,t:0,g:worlds[world][1]};peak=0;tone(300,.12,.07);tone(480,.14,.07,'triangle',.1)}},
+ init(){world=2;jump=null;peak=0;z.q=0;onpick('wo',i=>{world=i;jump=null;peak=0;say(['The Moon has weak gravity. How high do you think I will go?','Mars pulls about a third as hard as Earth.','Home sweet home. This is the gravity you feel every day.','Jupiter pulls really hard! We are on an imaginary platform, because Jupiter has no solid ground.'][i])});
+  $('go').onclick=()=>{if(jump)return;/* a moment to squash first, shorter when Pip is already pulled down */jump={v:V('pow')/10,t:z.q>.2?-.12:-.4,g:worlds[world][1]};peak=0;tone(200,.12,.05)}},
  draw(dt){const w=worlds[world],m=88,G=430;sky(w[2],w[3]);
   if(world===0){for(let i=0;i<50;i++)dot(i*137%800,i*89%330,1+i%3*.7,'#fff');dot(650,90,38,'#3b8fdc');dot(640,82,14,'#59b56a');dot(665,104,10,'#59b56a')}
   if(world===1){dot(640,90,24,'#fff0d2');c.fillStyle='#c06a42';c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(140,280,300,400);c.quadraticCurveTo(520,300,800,420);c.lineTo(800,432);c.lineTo(0,432);c.fill()}
@@ -503,11 +503,11 @@ const M=[
   rect(76,50,12,G-50,'#fff');for(let i=0;i<=4;i++){line([[70,G-i*m],[100,G-i*m]],'#fff',5);if(i)text(i+' m',62,G-i*m+8,world===2?'#2b1240':'#fff',24,'right')}
   c.setLineDash([14,12]);line([[100,G-3*m],[760,G-3*m]],'#ffe14d',5);c.setLineDash([]);
   if(world===1)rect(100,G-1.5*m,660,.5*m,'#fff3');
-  let y=0;if(jump){jump.t+=dt;y=jump.v*jump.t-jump.g*jump.t**2/2;peak=Math.min(jump.v**2/2/jump.g,Math.max(peak,y));if(y<=0){peak=jump.v**2/2/jump.g;y=0;jump=null;tone(150,.12,.08);
+  let y=0;const squash=jump&&jump.t<0;if(jump)jump.t+=dt;if(squash&&jump.t>=0){jump.t=0;tone(300,.12,.07);tone(480,.14,.07,'triangle',.1)}else if(jump&&!squash){y=jump.v*jump.t-jump.g*jump.t**2/2;peak=Math.min(jump.v**2/2/jump.g,Math.max(peak,y));if(y<=0){peak=jump.v**2/2/jump.g;y=0;jump=null;tone(150,.12,.08);
    tell(`On ${world?w[0]:'the Moon'} I jumped ${peak.toFixed(2)} meters. `+(world===1&&peak>=1&&peak<=1.5&&phase==='task'&&step===1?'':peak>=3?'Wow, over the line!':world===3?'Jupiter hardly lets me leave the ground.':world===2?'Same power, different world: what would change?':'Try changing my power.'));
    if(peak>3)win(0);if(world===1&&peak>=1&&peak<=1.5)win(1)}}
   if(peak)line([[330,G-peak*m],[530,G-peak*m]],'#ff5a3d',5);
-  c.fillStyle='#0004';c.beginPath();c.ellipse(430,G+8,46-Math.min(y*8,26),9,0,0,T);c.fill();{/* Pip crouches only while the power is being set, then stands up again */if(V('pow')!==z.pow){z.pow=V('pow');z.crouch=.9}else z.crouch-=dt;if(jump)z.q=z.crouch=0;else ease('q',drag||z.crouch>0?(z.pow-10)/25:0,14,dt);const q=z.q;c.save();c.translate(430,G-y*m);c.scale(1+q*.2,1-q*.34);pip(c,0,0,.95,y>0);c.restore()}
+  c.fillStyle='#0004';c.beginPath();c.ellipse(430,G+8,46-Math.min(y*8,26),9,0,0,T);c.fill();{/* Pip stands, squashes just before leaping or while pulled down, and stretches back in the air. More power, deeper squash */ease('q',(jump?jump.t<0:drag)?.35+(V('pow')-10)/25*.65:0,jump&&jump.t>=0?30:14,dt);const q=z.q;c.save();c.translate(430,G-y*m);c.scale(1+q*.2,1-q*.34);pip(c,0,0,.95,y>0);c.restore()}
   read(`${w[0]}, jump height ${peak.toFixed(2)} m`)}},
 {id:'shadow',name:'Shade it',title:'Chase the shadow',ic:'<circle cx="20" cy="20" r="9" fill="#ffd84a" stroke="#2b1240" stroke-width="3"/><path d="M20 2v5M20 33v5M2 20h5M33 20h5M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/>',
  goals:["Find the time with the shortest shadow.", "Make a shadow that points east and is over 3 times as long as the pole."],point:["hr", "hr"],
@@ -1272,7 +1272,8 @@ const LOOK={
 gravity:{wo:planets,
  pow:bar((w,u,v,x)=>{shape([[16,46],[w-16,14],[w-16,46]],'#22123a');shape([[16,46],[x,46-(x-16)/(w-32)*32],[x,46]],'#ff8a3d')},u=>{c.translate(0,19);c.scale(1+u*.22,1-u*.36);pip(c,0,0,.42,true)}),
  go:()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)},
- drag:()=>jump?[]:[{x:430,y:392,r:62,g:[512,404],d:1,move(x,y,dx,dy,o){o.v??=V('pow');o.d=dy;put('pow',o.v+dy/130*25)},drop(o){if(o.d>14)$('go').click()}}]},
+ drag:()=>jump?[]:[{x:430,y:392,r:62,g:[512,404],d:1,move(x,y,dx,dy,o){o.v??=V('pow');o.d=dy;put('pow',o.v+dy/130*25)},drop(o){if(o.d>14)$('go').click()}}],
+ tap:()=>jump?[]:[[430,392,62,()=>$('go').click()]]},
 circuit:{mat:stuff.map(f=>()=>{room('#e4ddf3');f()}),
  bat:row((i,s,on)=>lay(-3,0,Math.min(1.1,s*.95),()=>{rect(-30,-14,46,28,'#2fb37c',5);rect(-30,-14,46,8,'#7fdcb0',4);rect(14,-14,13,28,'#ffcb2e',4);rect(27,-5,5,10,'#dfe5ee',1);text('+',20,6,'#2b1240',16);text('−',-20,6,'#fff',16)})),
  sw:()=>{rect(-20,6,40,11,'#2b1240',4);dot(-13,4,4.5,'#fff');dot(13,4,4.5,'#fff');line(on?[[-13,3],[13,3]]:[[-13,3],[9,-15]],'#fff',5)},live:['sw'],
