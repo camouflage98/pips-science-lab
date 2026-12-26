@@ -273,7 +273,7 @@ const worlds=[['Moon',1.62,'#0b0d26','#2a2d55','#b9bccb'],['Mars',3.71,'#d98a5c'
 /* ---- controls that look like the real thing ----
    LOOK gives each chapter pictures for its controls, by control id, and things that can be moved right in the picture:
    - for a pick(): a list with one picture per button. A picture is drawn around 0,0 in a box of 100 by 64
-   - for a slider(): bar(track,face,bg) is a track with a round knob that carries a picture, row(item) is a row of things to count or choose from
+   - for a slider(): bar(track,face,bg) is a track with a round knob that carries a picture, row(item) is a row of things to count, where only the counted ones show, or with {one:1} to choose from
    - for a button: a picture in a box of 44 by 44, drawn around 0,0
    - drag(): a list of {x,y,d,move,drop}. d is the direction of the arrows: 0 sideways, 1 up and down, 2 around. move(x,y,dx,dy,o) sets sliders with put()
    - tap(): a list of [x,y,radius,action]
@@ -1203,7 +1203,8 @@ const fade=(w,...s)=>{const g=c.createLinearGradient(14,0,w-14,0);s.forEach((q,i
 const bar=(track,face,o={})=>({at:(w,q)=>clamp((q-40)/(w-80-(o.end||0)),0,1),live:o.live,draw(w,u,v,n){const x=40+u*(w-80-(o.end||0)),y=o.y?o.y(u):30;track(w,u,v,x);dot(x,y+3,25,'#00000055');dot(x,y,25,'#fff');dot(x,y,21.5,typeof o.bg==='function'?o.bg(u,v):o.bg||'#fff3d1');c.save();c.beginPath();c.arc(x,y,21.5,0,T);c.clip();c.translate(x,y);face(u,v);c.restore();
  if(u>0)shape([[x-28,y-7],[x-36,y],[x-28,y+7]],'#ffcb2e');if(u<1)shape([[x+28,y-7],[x+36,y],[x+28,y+7]],'#ffcb2e')}});
 /* a row of things. Normally they fill up to the value; with one:true only the chosen thing is bright */
-const row=(item,o={})=>({at:(w,q,n)=>clamp(Math.floor(q/w*n),0,n-1)/(n-1),draw(w,u,v,n,a,st){const m=w/n,at=Math.round(u*(n-1));for(let i=0;i<n;i++){const x=(i+.5)*m,on=o.one?i===at:i<=at;if(i===at){rect(x-m/2+2,3,m-4,54,'#ffcb2e',12);rect(x-m/2+5,6,m-10,48,o.lit||'#fff3d1',9)}c.save();c.globalAlpha=on?1:.38;c.translate(x,30);if(i*st+a===0){dot(0,0,Math.min(11,m*.36),i===at?'#d8c9a0':'#8a6aa8');text('0',0,5,i===at?'#2b1240':'#fff',14)}else item(i*st+a,Math.min(1,m/52),i===at);c.restore()}}});
+const row=(item,o={})=>({at:(w,q,n)=>clamp(Math.floor(q/w*n),0,n-1)/(n-1),draw(w,u,v,n,a,st){const m=w/n,at=Math.round(u*(n-1)),first=a===0&&at?1:0;if(!o.one){const x=first*m+2,l=(at-first+1)*m-4;rect(x,3,l,54,'#ffcb2e',12);rect(x+3,6,l-6,48,o.lit||'#fff3d1',9)}
+ for(let i=0;i<n;i++){const x=(i+.5)*m,on=o.one?i===at:i<=at;if(!o.one&&i>at){dot(x,30,Math.min(9,m*.26),'#22123a');continue}if(o.one&&i===at){rect(x-m/2+2,3,m-4,54,'#ffcb2e',12);rect(x-m/2+5,6,m-10,48,o.lit||'#fff3d1',9)}c.save();c.globalAlpha=on?1:.38;c.translate(x,30);if(i*st+a===0){dot(0,0,Math.min(11,m*.36),i===at?'#d8c9a0':'#8a6aa8');text('0',0,5,i===at?'#2b1240':'#fff',14)}else item(i*st+a,Math.min(1,m/52),i===at);c.restore()}}});
 const groove=(w,f,t=16,y=30)=>rect(14,y-t/2,w-28,t,f,t/2);
 const filled=(w,x,f,bg='#22123a')=>{groove(w,bg);rect(14,22,Math.max(16,x-14),16,f,8)};
 const glass=(w,x,f)=>{rect(12,17,w-24,26,'#fff',13);rect(17,22,Math.max(16,x-17),16,f,8)};
@@ -1235,7 +1236,7 @@ friction:{su:floors,
  go:()=>{rect(-21,-15,5,30,'#26113b',2);spring(-16,4,0,10,3,3.6);rect(3,-12,4,24,'#26113b',2);arrow(9,0,20,0,'#26113b',4.5)},
  drag:()=>z.run?[]:[{x:z.px,y:355,r:74,g:[z.px+66,340],d:0,move(x,y,dx,dy,o){if(o.v===undefined){o.v=z.x>0?10:V('pu');z.x=0}o.d=dx;put('pu',o.v-dx/62*20)},drop(o){if(o.d<-12)$('go').click()}}]},
 float:{sh:bar(w=>{groove(w,'#8fd3f2',44);rect(14,30,w-28,22,'#2f8fd6',11);for(let i=0;i<5;i++)lay(40+i*(w-80)/4,27,1,()=>{c.globalAlpha=.75;clay(i/4,.66)})},u=>{lay(0,-1,1,()=>clay(u,.72));rect(-30,3,60,30,'#4db5e866')},{bg:'#e6f7ff'}),
- ma:row((i,s)=>{const r=Math.min(12,s*22);dot(0,0,r,['#8f5fd0','#2fb37c','#e5301c','#ffcb2e'][(i-1)%4]);dot(-r*.3,-r*.3,r*.28,'#fff')}),
+ ma:row((i,s)=>{const r=Math.min(12,s*17);dot(0,0,r,['#8f5fd0','#2fb37c','#e5301c','#ffcb2e'][(i-1)%4]);dot(-r*.3,-r*.3,r*.28,'#fff')}),
  drag:()=>[{x:474+z.s*120,y:z.y-46-z.s*44,g:[492+z.s*120,z.y-46-z.s*44],d:0,move(x){put('sh',(x-492)/1.2)}}]},
 lever:{pd:bar(w=>{line([[24,38],[w-16,38]],'#ff8a3d',10);for(let i=0;i<4;i++)rect(38+i*(w-80)/3,34,4,9,'#fff');shape([[14,54],[24,36],[34,54]],'#c9aaf5')},()=>pip(c,0,19,.42,true),{bg:'#d8f0fd'}),
  bd:bar(w=>{line([[24,38],[w-16,38]],'#ff8a3d',10);for(let i=0;i<4;i++)rect(38+i*(w-80)/3,34,4,9,'#fff');shape([[14,54],[24,36],[34,54]],'#c9aaf5')},()=>{const n=z.n||2,h=30/n+2;for(let i=0;i<n;i++){rect(-11,14-(i+1)*h,22,h-1.5,'#2fb37c',3);rect(-2.5,14-(i+1)*h,5,h-1.5,'#ffcb2e')}},{bg:'#d8f0fd',live:1}),
@@ -1298,7 +1299,7 @@ grow:{g0:[3,1,0,2].map(i=>lifePic(0,i)),g1:[2,3,0,1].map(i=>lifePic(1,i))},
 fly:{st:row((i,s)=>{oval(0,8,20,9,'#3b9fdc');oval(-4,5,8,2.5,'#a5dcf7');lay(-4,2,.52,()=>goose(1,.1))},{lit:'#a8dfa0'}),
  fm:[()=>{room('#a8dcf0');for(const[x,y]of[[26,-14],[-14,-20],[4,6],[-34,4],[28,20]])lay(x,y,.62,()=>goose(1))},()=>{room('#a8dcf0');for(const[x,y]of[[28,2],[6,-10],[6,14],[-16,-21],[-16,26]])lay(x,y,.62,()=>goose(1))}],
  fl:()=>lay(-6,8,.92,()=>{line([[0,0],[20,-6]],'#26113b',6);dot(22,-7,5,'#26113b');shape([[26,-9],[34,-6],[26,-4]],'#ffcb2e');oval(0,0,16,8,'#26113b');shape([[-9,-3],[8,-3],[-5,-26]],'#26113b')})},
-bridge:{br:bridges,tk:row((i,s)=>lay(4*s,12,.62*Math.min(1,s*1.15),()=>truck(['#e5301c','#2f7fd6','#2fb37c','#8f5fd0','#ff8a3d'][i-1])))},
+bridge:{br:bridges,tk:row((i,s)=>lay(1.5*s,11,.54*Math.min(1,s*1.15),()=>truck(['#e5301c','#2f7fd6','#2fb37c','#8f5fd0','#ff8a3d'][i-1])))},
 gears:{ga:row((i)=>{cog(9+i*.36,i,'#ff8a3d','#b8551a')},{one:1}),gb:row((i)=>{cog(9+i*.36,i,'#a77be0','#5b3a86')},{one:1})},
 pulley:{rp:row((i,s)=>{line([[-22,-17],[22,-17]],'#8a5a34',5);for(let j=0;j<i;j++){const x=(j-(i-1)/2)*10;line([[x,-15],[x,11]],'#d9b36a',3.5)}rect(-18,9,36,12,'#7a4fb0',3);rect(-18,16,36,4,'#fff',1)},{one:1}),
  pl:bar((w,u,v,x)=>{line([[18,30],[w-18,30]],'#a8844a',12);for(let i=0;i<(w-30)/9;i++)line([[17+i*9,35],[23+i*9,25]],i*9+17<x?'#fff8e0':'#d9b36a',3)},()=>{line([[-24,0],[24,0]],'#d9b36a',10);for(let i=0;i<4;i++)rect(-13+i*7,-10,6.5,20,'#ff6b4e',3.5);rect(-14,7,27,8,'#d9432b',4)}),

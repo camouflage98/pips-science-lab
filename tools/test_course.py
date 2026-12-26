@@ -255,6 +255,10 @@ with sync_playwright() as p:
             go(name)
             bare = v.evaluate("()=>[...document.querySelectorAll('#ctl input:not(.dial input),#ctl button')].filter(e=>e.tagName==='INPUT'||!e.querySelector('canvas')).map(e=>e.id||e.textContent)")
             assert not bare, f'{name} has controls without a picture: {bare}'
+        # a counting slider shows only as many things as it counts
+        go('float'); tone = lambda n: v.evaluate("n=>{const e=document.querySelector('.dial:has(#ma) canvas');return [...e.getContext('2d').getImageData(e.width*(n+.5)/11,e.height/2,1,1).data].join()}", n)
+        empty = tone(8); finger(dial('ma', .05), dial('ma', 8.5 / 11)); v.wait_for_timeout(100)
+        assert val('ma') == 8 and tone(8) != empty and tone(9) == empty and '8 marbles' in v.inner_text('#read'), 'the marbles do not follow the slider'
         go('friction'); finger(stage(180, 345), stage(80, 345)); assert val('pu') == 30, 'pulling the sled back does not press the spring'
         v.wait_for_timeout(2500); assert 'slid 0.00' not in v.inner_text('#read'), 'letting go does not launch the sled'
         go('circuit'); v.touchscreen.tap(*stage(140, 295)); assert 'off' in v.inner_text('#sw'), 'the switch in the picture does not work'
