@@ -65,6 +65,13 @@ The owner's rule: every control looks like the thing it stands for, and where it
 - `drag()` lists the things that can be moved in the experiment. A yellow handle marks each one. `tap()` lists the things that can be pressed. Both set the same sliders and buttons with `put(id, value)` or `click()`, so a chapter works the same either way.
 - Use one drawing for the button and the experiment, as with `stuff`, `moth`, `life`, `critter` and `pipDo`.
 
+## Phones
+
+- On a phone the goal, the experiment, Pip's words and every control fit one screen. The styles are in the last `<style>` block of `index.html`. The laptop layout is separate.
+- The bar at the top and the experiment stay in view when a smaller phone still has to scroll. `ui()` brings the goal back into view when a step changes. Support Pip sits below the lesson.
+- On a short screen, such as Safari with its bars, an action button sits beside its slider or choices.
+- The test checks that every chapter fits at 414 by 848, an iPhone 11 from the Home Screen. Keep new controls few enough to pass, and look at 390 by 664 too.
+
 ## Voice
 
 - ElevenLabs, model `eleven_v4`, library voice "Teddy Twinkle - Cute Cartoon Boy", id `XjGYkUkzth8BPs29fmcV`. One take per recording.

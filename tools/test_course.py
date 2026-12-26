@@ -262,6 +262,14 @@ with sync_playwright() as p:
         finger(dial('di', .5), dial('di', .1)); assert val('di') < 5, 'a picture slider does not follow the finger'
         a = dial('di', .8); finger(a, (a[0], a[1] - 200)); assert val('di') < 5, 'scrolling the page moved a slider'
         v.focus('#di'); v.keyboard.press('ArrowRight'); assert 0 < val('di') < 10, 'the arrow keys do not move a picture slider'
+        # on an iPhone's Home Screen app, the goal, the experiment and every control fit without scrolling
+        v.set_viewport_size({'width': 414, 'height': 848}); v.add_style_tag(content='#look{display:none!important}')
+        for name in PUBLIC + SOON:
+            go(name)
+            for n in (1, 2):
+                v.evaluate('scrollTo(0,0)'); v.wait_for_timeout(60)
+                assert v.inner_text('#steps .now') == f'Challenge {n}' and v.evaluate("document.querySelector('.ctl').getBoundingClientRect().bottom<=innerHeight"), f'{name}, challenge {n}, does not fit a phone screen'
+                if n == 1: v.evaluate("for(const _ of[1,2])document.getElementById('pass').click()")
         v.close(); assert not errors, errors
         print('Pictures and moving things by hand pass.'); sys.exit()
     if part.startswith('subject'):
@@ -299,7 +307,9 @@ with sync_playwright() as p:
     click('#open'); click('[data-sub="0"]'); assert not g.locator('.sub[aria-expanded=true]').count(), 'a subject does not fold'
     click('[data-sub="3"]'); assert g.is_visible('#sub3') and not g.is_visible('#sub0')
     g.keyboard.press('Escape'); g.wait_for_timeout(400); assert not g.is_visible('#menu'), 'the menu does not close'
-    g.set_viewport_size({'width': 360, 'height': 700}); g.evaluate('scrollTo(0,400)'); g.wait_for_selector('#open.pin'); click('#open'); click('#shut')
+    g.set_viewport_size({'width': 360, 'height': 700}); g.evaluate('scrollTo(0,400)'); g.wait_for_timeout(200)
+    assert g.evaluate("document.getElementById('open').getBoundingClientRect().top>=0"), 'the Chapters button scrolls away on a phone'
+    click('#open'); click('#shut')
     g.set_viewport_size({'width': 1280, 'height': 900}); g.evaluate('scrollTo(0,0)')
     # a child who finished the first six chapters before the others were added
     kept = done(['gravity', 'circuit', 'sound', 'matter', 'shadow', 'plant'])
