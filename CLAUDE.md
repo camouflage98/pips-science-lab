@@ -17,6 +17,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 | `index.html` | The whole site: styles, page, chapters, lesson engine. Plain HTML, CSS and JavaScript, no framework |
 | `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
 | `fonts/` | Fredoka and Nunito with their licenses. The page loads nothing from other sites |
+| `apple-touch-icon.png`, `icon.svg` | Pip's icon for the phone Home Screen (180 px, square corners, because the phone rounds them) and for the browser tab |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
 
