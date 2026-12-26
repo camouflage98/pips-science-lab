@@ -2,7 +2,7 @@
 
 A free, guided science course for children aged 8 to 10. Pip, a small octopus, teaches each chapter aloud like a one-on-one teacher.
 
-- Live site: https://camouflage98.github.io/pips-science-lab/
+- Live site: https://pipssciencelab.com/ (domain at Namecheap). `www` and the old address, https://camouflage98.github.io/pips-science-lab/, forward to it. Never delete the `CNAME` file: it holds the domain.
 - Hosting: GitHub Pages, from the root of `main`. A push to `main` goes live in a minute or two. There is no build step.
 - This repository is public. Never commit passwords, keys, account details or paid content.
 
