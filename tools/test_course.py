@@ -148,7 +148,17 @@ with sync_playwright() as p:
         assert now() == 'Challenge 2', 'the wooden spoon melts the butter'
         pick('sp', 1); click('#go')
 
-    PLAY = dict(static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
+    def erode():
+        slide(rn=10, pl=4); click('#go'); g.wait_for_timeout(4200); assert now() == 'Challenge 1' and ' 7 buckets' in ' ' + g.inner_text('#read'), 'trees do not hold the soil'
+        slide(pl=0); click('#go'); step('Challenge 2'); slide(rn=10, pl=3); click('#go'); g.wait_for_timeout(4200); assert now() == 'Challenge 2', 'three trees are enough'
+        slide(pl=4); click('#go')
+    def quake():
+        slide(fl=4); click('#go'); g.wait_for_timeout(4300); assert 'it fell' in g.inner_text('#read'), 'plain walls survive'
+        pick('fr', 2); click('#go'); step('Challenge 2'); slide(fl=4)
+        for n in (1, 3): pick('ft', n); click('#go'); g.wait_for_timeout(4300); assert 'it fell' in g.inner_text('#read'), f'base {n} survives'
+        pick('ft', 2); click('#go')
+
+    PLAY = dict(erode=(erode, 1), quake=(quake, 0), static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
                 moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),

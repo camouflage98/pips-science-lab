@@ -430,6 +430,10 @@ const cupLid=()=>{rect(-90,-12,180,14,'#5b3a86',7);rect(-72,-22,144,12,'#7a52ad'
 /* a spoon with its bowl on 0,0 and its handle straight up. f is how far the heat has climbed */
 const spoon=(i,f=0)=>{const a=['#c9d3dc','#b98147','#2fb3a2'][i],e=['#8593a5','#8a5a34','#1f8577'][i];oval(0,0,20,28,e);line([[0,-20],[0,-290]],e,17);oval(0,0,16,24,a);line([[0,-20],[0,-290]],a,11);if(f>0){const g=c.createLinearGradient(0,20,0,-290*f-14);g.addColorStop(0,'#ff5a1c');g.addColorStop(.75,'#ff8a3d');g.addColorStop(1,'#ff8a3d00');line([[0,-4],[0,-290*f]],g,11);oval(0,0,16,24,'#ff5a1c')}};
 const balloon=(q=0)=>{line([[0,-15],[0,-24]],'#8a6aa8',2.5);oval(0,0,13,15.5,'#e5301c');oval(-5,-6,2.4,4,'#ffffff90',.5);for(let i=0;i<q;i++)line([[-5+i%2*9-1,-1+Math.floor(i/2)*6],[-1+i%2*9,-1+Math.floor(i/2)*6]],'#fff',2)};
+/* a tree standing on 0,0, with the roots that hold the soil */
+const treePic=(a=0)=>{for(const[x,y]of[[-34,26],[-17,42],[0,50],[17,42],[34,26]])line([[0,-2],[x*.45,y*.5],[x,y]],'#f0cf9a',4);lay(0,0,1,()=>{line([[0,2],[0,-34]],'#7a4a22',9);dot(-15,-42,17,'#2f9e66');dot(15,-42,17,'#2f9e66');dot(0,-58,20,'#3fb878')},a)};
+/* a wooden frame, with or without crossed braces */
+const frame=x=>{rect(-24,-22,48,44,'#ffcb2e');if(x){line([[-22,-20],[22,20]],'#7a3d14',5);line([[22,-20],[-22,20]],'#7a3d14',5)}line([[-24,-22],[24,-22],[24,22],[-24,22],[-24,-22]],'#2b1240',5)};
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
 const M=[
@@ -601,6 +605,81 @@ const M=[
   /* the thermometer, with the goal marked */
   if(!z.two){const Y=t=>400-(t-20)*3.6;rect(708,212,34,196,'#fff',17);dot(725,404,24,'#fff');dot(725,404,16,'#e5301c');rect(718,Y(z.T),14,404-Y(z.T),'#e5301c',7);line([[700,Y(55)],[750,Y(55)]],'#2b1240',6);text('55°',698,Y(55)+9,'#2b1240',26,'right')}
   read(z.two?`${z.t.toFixed(0)} min, ${['metal','wood','plastic'][z.sp]} spoon, ${z.f>=1?'the butter melts':'the butter is hard'}`:`${z.t.toFixed(0)} min, ${Math.round(z.T)} degrees`)}},
+{id:'erode',name:'Save it',title:'Save the hillside',ic:'<path d="M3 34V14c9 0 12 18 34 18v2z" fill="#a8642a" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M12 17V9" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="7" r="5" fill="#2f9e66" stroke="#2b1240" stroke-width="2.5"/><path d="M24 5l-2 6M31 8l-2 6M36 15l-2 6" stroke="#2f7fd6" stroke-width="3.5" stroke-linecap="round"/>',
+ goals:["Wash 30 buckets of soil off the bare hill.", "Lose fewer than 10 buckets in the biggest storm."],point:["rn", "pl"],
+ intro:"Rain can wash soil away, a little at a time. We call that erosion. It shapes hills and valleys, but it can also harm farms, roads and homes.",
+ say:["This hill has no plants. Choose how hard it rains, then start the storm. Can you wash away 30 buckets of soil?", "Now let's protect the hill. Plant some trees, then try the biggest storm. Can you lose fewer than 10 buckets of soil?"],
+ hint:["Leave the hill bare, and choose a much bigger storm.", "Slide the rain all the way up. Then plant more trees, until their roots reach across the hill."],
+ done:["Fast water picks up loose soil and carries it downhill. A bigger storm sends more water, so it carries more soil.", "The leaves slowed the raindrops, and the roots held the soil in place. That is how plants protect a hill."],
+ wrong:"Not quite. Think about the hill with the trees. What was holding the soil in place?",
+ recap:"So remember: moving water can carry soil away, and that is called erosion. Plant roots help to hold the soil in place.",
+ q:'All the trees on a hill are cut down. What could happen in a big storm?',o:['The rain would stop sooner','More soil could wash away','The soil would get harder'],a:1,why:'Without roots to hold it, the soil washes downhill more easily.',
+ home:'Outside, fill two trays with soil. Cover one with leaves and grass. Raise one end of each tray, and slowly pour water at the top. Which water looks muddier at the bottom?',
+ gu:'Save it: erosion by water, and how plants reduce it. The numbers of buckets are simplified. On a real hill, the slope, the kind of soil and the length of the storm matter too.',
+ cm:{little:'Only a little soil moved. What would a bigger storm do?',lots:'Look at all that mud at the bottom!',bare:'The roots are holding the soil. For this test, leave the hill bare.',big:'That worked in this rain. Now try the biggest storm.',gaps:'The roots hold some of the soil, but there are still gaps. Plant more trees.',safe:'The hill is safe, and the water runs almost clear.'},
+ ctl:()=>slider('rn','Rain: light to heavy',1,10,3)+slider('pl','Trees: 0 to 6',0,6,0)+'<button class="big" id="go">Start the storm</button>',
+ step(n){z={two:n,t:0,run:0,e:0,to:0,g:Array(6).fill(0)};$('rn').value=n?5:3;$('pl').value=0},
+ init(){this.step(0);const fresh=()=>{z.run=0;z.t=0;z.e=z.to=0};$('rn').oninput=$('pl').oninput=fresh;
+  $('go').onclick=()=>{if(z.run===1)return;fresh();z.run=1;z.to=Math.round(V('rn')**2*.5*.62**V('pl'));tone(150,.3,.06);tone(120,.3,.05,'triangle',.25)}},
+ /* the hill before the storm, and how deep the water has cut into it */
+ hill(x){const u=clamp((x-60)/470,0,1);return 196+214*(u*.55+u*u*(3-2*u)*.45)},
+ cut(x){const u=clamp((x-60)/470,0,1);return z.e*Math.sin(u*Math.PI)*(.62+.38*Math.sin(x*.13)*Math.sin(x*.047+1))*1.25},
+ draw(dt){const m=this.cm,r=V('rn'),n=V('pl'),Y=x=>this.hill(x)+this.cut(x);
+  if(z.run===1){z.t=Math.min(1,z.t+dt/3.4);z.e=z.to*z.t;if(z.t>=1){z.run=2;const l=z.to;tone(l<10?620:170,.15,.07);if(!z.two){if(!n&&l>=30)win(0);tell(l>=30?m.lots:n?m.bare:m.little)}else{if(r===10&&l<10)win(1);tell(l>=10?m.gaps:r<10?m.big:m.safe)}}}
+  const wet=z.run===1;ease('w',wet?1:0,4,dt);if(!(z.w>=0))z.w=0;
+  sky(mix([124,201,242],[112,132,160],z.w),mix([228,246,255],[190,204,216],z.w));if(z.w<.6)lay(720,70,1,()=>sun(26));
+  /* the valley, with its road */
+  rect(0,410,W,90,'#7cba63');rect(560,440,240,34,'#6b7080');for(let i=0;i<4;i++)rect(580+i*60,455,30,5,'#ffe9a3',2);
+  const p=[[0,500]];for(let x=0;x<=560;x+=8)p.push([x,Y(x)]);p.push([560,500]);shape(p,'#a8642a');const d=[];for(let x=0;x<=560;x+=8)d.push([x,Math.max(Y(x)+34,this.hill(x)+62)]);shape([[0,500],...d,[560,500]],'#8a4f22');
+  for(let i=0;i<26;i++){const x=20+i*83%500,y=this.hill(x)+88+i*37%110;if(y<488)oval(x,y,9+i%3*4,6+i%2*3,'#6f3d1b')}
+  const top=[];for(let x=0;x<=560;x+=8)top.push([x,Y(x)]);line(top,'#c98a4b',7);
+  /* the mud at the bottom */
+  if(z.e>.5){const h=z.e*1.15,w=70+z.e*3.4;c.fillStyle='#8f5526';c.beginPath();c.moveTo(500,434);c.quadraticCurveTo(540,434-h*1.5,560+w*.4,434-h*.55);c.quadraticCurveTo(560+w,428,575+w,446);c.lineTo(500,446);c.fill()}
+  /* trees: their roots hold the soil */
+  for(let i=0;i<6;i++){z.g[i]+=((i<n?1:0)-z.g[i])*Math.min(1,dt*8);const x=95+i*74;if(z.g[i]>.03)lay(x,Y(x)+3,z.g[i],()=>treePic(wet&&!calm?Math.sin(time*5+i)*.04:0));else if(phase==='task'&&z.two&&!wet){dot(x,Y(x)-14,11,'#ffffffc0');line([[x-5,Y(x)-14],[x+5,Y(x)-14]],'#2f9e66',3.5);line([[x,Y(x)-19],[x,Y(x)-9]],'#2f9e66',3.5)}}
+  /* running water: muddy when it carries soil */
+  if(z.w>.05){const mud=clamp(z.to/30,0,1),f=mix([110,190,235],[122,74,36],mud);for(let i=0;i<4+r*2;i++){const u=((calm?.4:time*(.25+r*.035))+i*.618)%1,x=40+u*500,q=[];for(let j=0;j<4;j++)q.push([x+j*9,Y(x+j*9)-2-i%3*2]);c.globalAlpha=z.w;line(q,f,5);c.globalAlpha=1}
+   for(let i=0;i<r*7;i++){const x=(i*67+13)%560,o=clamp(x,0,560),b=Y(o)-(o<530&&i%6<n?40:0),u=((calm?.5:time*1.6)+i*.37)%1,y=96+u*(b-96);c.globalAlpha=z.w;line([[x,y],[x-3,Math.min(b,y+16)]],'#2f7fd6',3.5);c.globalAlpha=1}}
+  const g=.75+r*.055;for(const x of[130,300,455])cloud(x+(calm?0:Math.sin(time*.6+x)*5),54,g,mix([255,255,255],[104,116,142],r/10*(.35+z.w*.65)));
+  pip(c,718,438,1.05,!(z.e>=20));if(z.w>.3){line([[762,436],[762,322]],'#2b1240',5);c.fillStyle='#e5301c';c.beginPath();c.moveTo(640,334);c.quadraticCurveTo(718,262,798,334);c.fill()}
+  read(z.run?`${Math.round(z.e)} ${Math.round(z.e)===1?'bucket':'buckets'} of soil washed away`:`${n?n:'No'} ${n===1?'tree':'trees'}, ${r<4?'light':r<8?'medium':r<10?'heavy':'the heaviest'} rain`)}},
+{id:'quake',name:'Shake it',title:'Shake-proof house',ic:'<path d="M10 30V13l10-8 10 8v17z" fill="#ffcb2e" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M12 15l16 14M28 15L12 29" stroke="#2b1240" stroke-width="2.5"/><path d="M2 35l5-3 5 4 5-4 6 4 5-4 5 4 5-3" fill="none" stroke="#d9301a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+ goals:["Keep 4 floors standing in a small earthquake.", "Keep 4 floors standing in a big earthquake."],point:["fr", "ft"],
+ intro:"Earth's surface is made of huge pieces of rock that move very slowly. Sometimes they slip, and the ground shakes. That is an earthquake.",
+ say:["Engineers test model buildings on a shaking table, and so can we. Choose the walls and the floors, then shake the table. Can 4 floors stay up?", "Next comes a big earthquake. This house has braces already. What could you put under it, so that 4 floors stay standing?"],
+ hint:["Plain frames lean over easily. Try the walls with crossed braces, and build 4 floors.", "The shaking comes up from the ground. Which choice could bend, and keep some of the shaking away from the house?"],
+ done:["The crossed braces make triangles, and triangles are hard to push over. So the walls kept their shape.", "The rubber pads bent from side to side, so less shaking reached the house. Some real hospitals stand on pads like these."],
+ wrong:"Not quite. Think about the rubber pads. Did the house move as much as the ground did?",
+ recap:"So remember: we cannot stop earthquakes, but we can build for them. Strong braces and rubber pads help a building stay standing.",
+ q:'How do rubber pads under a building help in an earthquake?',o:['Less shaking reaches the building','They stop the ground from moving','They make the building heavier'],a:0,why:'The pads bend, so the building moves less than the ground does.',
+ home:'Build a tower from drinking straws and tape on a tray. Slide the tray quickly from side to side. Then tape on crossed straws, and test it again. What changed?',
+ gu:'Shake it: how engineers test designs against natural hazards. The model is simplified, and real buildings are designed for their own ground and height. A good time to practice what to do in an earthquake: drop, cover, and hold on.',
+ cm:{plain:'The frames leaned over, and the house fell. What could make the walls stiffer?',low:'It stayed up, but this test needs 4 floors.',ok:'It is still standing!',hard:'The shaking went straight up into the house. Try something else underneath.',stilt:'The stilts made it wobble even more.',tall:'Taller houses sway more. Can yours stay up?'},
+ ctl:()=>'<div id="c0">'+pick('fr',['Plain walls','Crossed braces'],0)+'</div><div id="c1" hidden>'+pick('ft',['Hard ground','Rubber pads','Stilts'],0)+'</div>'+slider('fl','Floors: 1 to 5',1,5,2)+'<button class="big" id="go">Shake the table</button>',
+ step(n){z={two:n,fr:n?1:0,ft:0,run:0,t:0,a:0,X:0,B:0,s:0,f:2,h:0};$('c0').hidden=n>0;$('c1').hidden=n<1;setPick('fr',z.fr);setPick('ft',0);$('fl').value=2},
+ fresh(){z.run=0;z.t=0;z.fell=0},
+ init(){const m=this.cm;this.step(0);onpick('fr',i=>{z.fr=i;this.fresh()});onpick('ft',i=>{z.ft=i;this.fresh()});$('fl').oninput=()=>{this.fresh();if(V('fl')>3)say(m.tall)};
+  $('go').onclick=()=>{if(z.run===1)return;this.fresh();z.run=1;for(let i=0;i<5;i++)tone(80+i%2*20,.22,.09,'triangle',i*.24)}},
+ draw(dt){const m=this.cm,n=V('fl'),sway=n*(z.fr?.35:1)*(z.two?3*[1,.3,1.8][z.ft]:1),bad=sway>2.4,G=414;
+  let amp=0;if(z.run===1){z.t+=dt;amp=Math.min(1,z.t*2,Math.max(0,(3.6-z.t)*2));if(bad&&z.t>1.5&&!z.fell){z.fell=1;tone(110,.3,.1);tone(80,.35,.09,'triangle',.12)}
+   if(z.t>=3.6){z.run=2;if(!bad){tone(620,.14,.07);if(n>=4)win(z.two);tell(n>=4?m.ok:m.low)}else tell(!z.two?m.plain:z.ft===2?m.stilt:m.hard)}}
+  const q=calm?.35:1,w=time*(z.two?17:13);z.X=Math.sin(w)*amp*(z.two?24:9)*q;z.B=z.X*(z.ft===1?.2:1);z.s=Math.sin(w-.9)*amp*Math.min(sway,3.2)*3.4*q;ease('a',z.fell?1.28:0,z.fell?5:9,dt);ease('f',n,10,dt);ease('h',[0,20,44][z.ft],12,dt);
+  sky('#ffe0b8','#fff4e2');for(let i=0;i<7;i++)rect(i*120+10,40,96,300,'#ffffff50',14);rect(0,452,W,48,'#8a5a34');rect(0,452,W,10,'#b97a45');
+  /* the shaking table */
+  rect(250,440,40,18,'#4a4160',5);rect(510,440,40,18,'#4a4160',5);dot(300,442,9,'#6d748c');dot(500,442,9,'#6d748c');rect(200+z.X,G,400,26,'#5b3a86',8);rect(200+z.X,G,400,8,'#7a52ad',5);
+  if(amp>.2)for(const s of[-1,1])arrow(400+s*216,G+13,400+s*(262+(z.two?14:0)),G+13,'#e5301c',7);
+  /* what the house stands on */
+  const x0=400,L=(j,s)=>[x0+z.B+s*88+Math.sin(z.a)*56*j+z.s*j,G-z.h-Math.cos(z.a)*56*j];
+  if(z.h>4)for(const s of[-70,0,70]){if(z.ft===1){const a=[];for(let i=0;i<4;i++)shape([[x0+z.X*(1-i/4)+z.B*i/4+s-16,G-z.h*i/4],[x0+z.X*(1-i/4)+z.B*i/4+s+16,G-z.h*i/4],[x0+z.X*(1-(i+1)/4)+z.B*(i+1)/4+s+16,G-z.h*(i+1)/4],[x0+z.X*(1-(i+1)/4)+z.B*(i+1)/4+s-16,G-z.h*(i+1)/4]],i%2?'#4a4f63':'#2b2f42')}else rect(x0+z.X+s-5,G-z.h,10,z.h,'#a8642a')}
+  const N=Math.ceil(z.f-.02),F=['#ff8a3d','#ffcb2e','#2fb37c','#4b96f0','#a77be0'];
+  for(let j=0;j<N;j++){const a=L(j,-1),b=L(j,1),e=L(Math.min(j+1,z.f),1),d=L(Math.min(j+1,z.f),-1),P=(u,v)=>{const k=(1-u)*(1-v),l=u*(1-v),o=u*v,r=(1-u)*v;return[a[0]*k+b[0]*l+e[0]*o+d[0]*r,a[1]*k+b[1]*l+e[1]*o+d[1]*r]};
+   shape([a,b,e,d],F[j]);for(const u of[.14,.42,.7])shape([P(u,.28),P(u+.16,.28),P(u+.16,.74),P(u,.74)],'#dff4ff');if(z.fr){line([P(.03,.05),P(.97,.95)],'#7a3d14',7);line([P(.97,.05),P(.03,.95)],'#7a3d14',7)}line([a,b,e,d,a],'#2b1240',6)}
+  {const a=L(z.f,-1),b=L(z.f,1);shape([[a[0]-12,a[1]],[b[0]+12,b[1]],[(a[0]+b[0])/2+Math.sin(z.a)*30,Math.min(a[1],b[1])-Math.max(8,34*Math.cos(z.a))]],'#e5301c')}
+  if(z.fell&&z.a>.5&&z.run===1)for(let i=0;i<7;i++)dot(430+i*48,G-14-Math.sin(z.t*3+i)*12,12+i%3*5,'#d9c4a890');
+  /* Pip in a hard hat */
+  pip(c,72,454,1.15,!z.fell);c.fillStyle='#ffcb2e';c.beginPath();c.ellipse(72,384,46,34,0,Math.PI,0);c.fill();rect(19,378,106,11,'#e0a818',5);rect(65,348,14,34,'#ffe27a',5);
+  text(z.two?'Big earthquake':'Small earthquake',400,40,'#2b1240',26);
+  read(`${n} ${n===1?'floor':'floors'}, ${z.two?['hard ground','rubber pads','stilts'][z.ft]:z.fr?'crossed braces':'plain walls'}${z.fell?': it fell':z.run===2?': still standing':''}`)}},
 {id:'coaster',name:'Ride it',title:'Roller coaster',ic:'<path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#2b1240" stroke-width="7" stroke-linecap="round"/><path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#ff5a3d" stroke-width="3" stroke-linecap="round"/>',
  goals:["Get Pip's car over the second hill.", "Go 20 meters a second at the bottom."],point:["h1", "h1"],
  intro:"High on a hill, I have stored energy, just from being up here. It is called potential energy. When I roll down, it turns into moving energy, called kinetic energy.",
@@ -1408,6 +1487,15 @@ heat:{cu:[0,1,2].map(i=>()=>{room('#d9c4ea');lay(-4*(i===1),28,.32,()=>cup(i))})
  go:()=>{dot(0,0,18,'#26113b');dot(0,0,14,'#fff');line([[0,0],[0,-9]],'#d9301a',3.5);line([[0,0],[6,3]],'#26113b',3.5)},
  drag:()=>z.two||z.run===1?[]:[{x:570+(400-570)*z.ly,y:418+(246-418)*z.ly-8,r:60,g:[570+(400-570)*z.ly+76,418+(246-418)*z.ly-6],d:2,move(x,y,dx,dy,o){const on=Math.hypot(x-400,y-240)<120?1:0;if(on!==z.lid&&!o.did){o.did=1;$('ld').click()}}}],
  tap:()=>[[670,100,68,()=>$('go').click()],...(z.two?[[470,170,60,()=>$('sp').children[(z.sp+1)%3].click(),80]]:[])]},
+erode:{rn:bar((w,u)=>{groove(w,'#3f5f86',42);for(let i=0;i<34;i++){const X=22+i*(w-46)/33,y=14+i*17%24;c.globalAlpha=.35+i/33*.65;line([[X,y],[X-1.5,y+3+i*.3]],'#9fd4ff',1.5+i/33*2)}c.globalAlpha=1},u=>{cloud(-2,-5,.36,mix([170,190,215],[90,100,128],u));for(let i=0;i<2+Math.round(u*3);i++)line([[-13+i*6,6],[-15+i*6,13]],'#2f7fd6',3)},{bg:'#eaf7ff'}),
+ pl:row((i,s)=>lay(0,8,.46*Math.min(1,s*1.2),()=>treePic()),{lit:'#c98a4b'}),
+ go:()=>{cloud(0,-7,.42,'#fff');for(let i=0;i<3;i++)line([[-10+i*10,6],[-14+i*10,17]],'#26113b',4)},
+ tap:()=>z.run===1?[]:[[300,56,250,()=>$('go').click(),44],...[0,1,2,3,4,5].map(i=>{const x=95+i*74;return[x,M[ix('erode')].hill(x)-26,37,()=>{put('pl',V('pl')===i+1?i:i+1);tone(420,.09,.05)},50]})]},
+quake:{fr:[0,1].map(i=>()=>{room('#ffeccf');lay(0,2,1,()=>frame(i))}),
+ ft:[()=>{room('#ffeccf');rect(-22,-20,44,26,'#ffcb2e');line([[-22,6],[-22,-20],[22,-20],[22,6]],'#2b1240',4);rect(-200,8,400,60,'#5b3a86')},()=>{room('#ffeccf');rect(-22,-26,44,22,'#ffcb2e');line([[-22,-4],[-22,-26],[22,-26],[22,-4],[-22,-4]],'#2b1240',4);for(const q of[-16,0,16])for(let i=0;i<3;i++)rect(q-6,-2+i*4.4,12,4.4,i%2?'#4a4f63':'#2b2f42');rect(-200,11,400,60,'#5b3a86')},()=>{room('#ffeccf');for(const q of[-17,0,17])rect(q-2.5,-9,5,24,'#a8642a');rect(-22,-29,44,20,'#ffcb2e');line([[-22,-9],[-22,-29],[22,-29],[22,-9],[-22,-9]],'#2b1240',4);rect(-200,15,400,60,'#5b3a86')}],
+ fl:row((i,s)=>{const r=Math.min(1,s);rect(-17*r,-13*r,34*r,27*r,['#ff8a3d','#ffcb2e','#2fb37c','#4b96f0','#a77be0'][i-1],3);for(const q of[-8,8])rect((q-4.5)*r,-6*r,9*r,12*r,'#dff4ff',1.5)}),
+ go:()=>{rect(-15,8,30,8,'#26113b',3);rect(-9,-13,18,20,'#ffcb2e',1);for(const s of[-1,1])for(const q of[0,1])line([[s*(15+q*5),-9+q*2],[s*(18+q*5),-3],[s*(15+q*5),3-q*2]],'#26113b',3)},
+ tap:()=>z.run===1?[]:[[400,430,200,()=>$('go').click(),18],[400,414-z.h-V('fl')*28,92,()=>{put('fl',V('fl')%5+1);tone(420,.09,.05)},V('fl')*28]]},
 coaster:{h1:bar((w,u,v,x)=>{groove(w,'#22123a',42);const Y=q=>47-Math.sin((q-18)/(w-36)*Math.PI*5)**2*(5+(q-18)/(w-36)*28);const p=[];for(let q=18;q<=w-18;q+=4)p.push([q,Y(q)]);for(let q=26;q<w-20;q+=14)line([[q,Y(q)],[q,49]],'#ffffff50',2.5);line(p,'#ff5a3d',5)},()=>lay(0,17,.46,cart),{bg:'#d8f1ff'}),
  go:()=>{const p=[];for(let q=-18;q<=18;q+=3)p.push([q,Math.sin(q/36*Math.PI)*13+2]);line(p,'#26113b',5);arrow(-6,-13,13,2,'#26113b',4.5)},
  drag:()=>z.run?[]:[{x:62,y:hillY(z.h1)-30,g:[128,hillY(z.h1)-26],r:64,d:1,move(x,y,dx,dy,o){o.v??=V('h1');put('h1',o.v-dy/HILL)}}],
@@ -1509,7 +1597,7 @@ const starCo=h=>{let i=1;while(i<5&&h>STAR[i][0])i++;return mix(STAR[i-1][1],STA
 /* the course: subjects, each with chapters in order */
 const COURSE=[
  {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color','static','heat','coaster'],soon:[],two:['coaster']},
- {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig'],soon:[]},
+ {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig'],soon:['erode','quake']},
  {name:'Space',ids:['spin','year','season','launch','star'],soon:[]},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:[]},
  {name:'Animals',ids:['hide','beak','warm','grow','fly'],soon:[]},
