@@ -488,6 +488,16 @@ const bat=(s,w=0)=>lay(0,0,s,()=>{const q=w*16;for(const d of[-1,1])curve([[0,-6
 const bee=(s,p=0)=>lay(0,0,s,()=>{const f=calm?0:Math.sin(time*40)*5;oval(-6,-22,10,17,'#dff4ffd0',-.5);oval(8,-22+f*.4,10,17,'#dff4ffd0',.4);oval(0,0,27,18,'#ffcb2e');for(const x of[-10,3])rect(x-4,-17,8,34,'#2b1240',4);dot(24,-3,13,'#2b1240');dot(28,-6,4.5,'#fff');line([[26,-14],[34,-26]],'#2b1240',3);if(p)for(const[x,y]of[[-8,18],[0,21],[8,18]])dot(x,y,6,p===1?'#fff08a':'#ff9a3d')});
 const bloom=(r,k,g=0)=>{const n=k?12:5;for(let i=0;i<n;i++){const a=i*T/n-Math.PI/2;k?oval(Math.cos(a)*r*.66,Math.sin(a)*r*.66,r*.36,r*.15,'#fff',a):dot(Math.cos(a)*r*.56,Math.sin(a)*r*.56,r*.42,i%2?'#ffd3e2':'#ffe4ee')}dot(0,0,r*(k?.32:.24),k?'#ff9a3d':'#fff08a')};
 const apple=r=>{dot(-r*.32,0,r*.72,'#e5301c');dot(r*.32,0,r*.72,'#e5301c');oval(0,r*.2,r*.8,r*.66,'#e5301c');line([[0,-r*.5],[r*.12,-r*1.05]],'#6b3a14',Math.max(2,r*.14));oval(r*.42,-r*.9,r*.34,r*.16,'#4cae4e',-.4);oval(-r*.45,-r*.2,r*.14,r*.24,'#ff9a80',.4)};
+const crate=(s,f='#c9803a',d='#8a4f1d')=>{rect(-s/2,-s,s,s,f,s*.08);line([[-s*.36,-s*.86],[s*.36,-s*.14]],d,s*.08);line([[-s/2+3,-s+3],[s/2-3,-s+3],[s/2-3,-3],[-s/2+3,-3],[-s/2+3,-s+3]],d,s*.08)};
+/* a wheel on an axle, turned to angle a: wheel radius, axle radius */
+const wheel=(r,x,a)=>{c.strokeStyle='#8a4f1d';c.lineWidth=Math.max(4,r*.14);c.beginPath();c.arc(0,0,r,0,T);c.stroke();c.strokeStyle='#e0a050';c.lineWidth=Math.max(2,r*.05);c.beginPath();c.arc(0,0,r,0,T);c.stroke();for(let i=0;i<6;i++){const q=a+i*T/6;line([[0,0],[Math.cos(q)*r,Math.sin(q)*r]],'#c9803a',Math.max(3,r*.08));dot(Math.cos(q)*r*1.1,Math.sin(q)*r*1.1,Math.max(2.5,r*.08),i?'#8a4f1d':'#e5301c')}dot(0,0,x,'#8d97a6');dot(0,0,x*.55,'#dfe5ee')};
+const pail=(s,full=.5)=>lay(0,0,s,()=>{c.strokeStyle='#5b6576';c.lineWidth=4;c.beginPath();c.arc(0,4,22,Math.PI,0);c.stroke();shape([[-26,2],[26,2],[19,46],[-19,46]],'#9aa6b8');rect(-28,-2,56,8,'#7d889a',4);if(full)oval(0,1,22,3+full*2,'#4aa8dd')});
+/* a screw, point down, head at 0,0: length, distance between threads, turn */
+const screw=(l,p,a=0,w=1)=>{const r=11*w;shape([[-r*.62,0],[r*.62,0],[r*.62,l-r*1.6],[0,l],[-r*.62,l-r*1.6]],'#8d97a6');for(let y=8*w+(p*((a/T)%1));y<l-5*w;y+=p){const q=y>l-r*1.8?Math.max(.25,(l-y)/(r*1.8)):1;line([[-r*q,y+p*.2],[r*q,y-p*.2]],'#e3e9f0',Math.min(4.5*w,p*.46))}curve([[-r*2,-2],[-r*1.9,-r*1.1,0,-r*1.1],[r*1.9,-r*1.1,r*2,-2]],'#b9c3d0');rect(-r*2,-4,r*4,6*w,'#7d889a',2)};
+const suncar=(sp,s)=>lay(0,0,s,()=>{line([[0,-46],[0,-74]],'#4a4160',8);rect(-52,-44,104,26,'#e5301c',12);rect(8,-58,30,20,'#e5301c',8);for(const x of[-30,30]){dot(x,-14,15,'#2b1240');dot(x,-14,7,'#dfe5ee');line([[x,-14],[x+Math.cos(sp)*12,-14+Math.sin(sp)*12]],'#dfe5ee',3)}});
+const slinger=(a,s=1)=>lay(0,0,s,()=>{shape([[-46,0],[46,0],[34,-14],[-34,-14]],'#8a4f1d');line([[-22,-10],[0,-46],[22,-10]],'#a8642a',10);for(const q of[-32,32]){dot(q,-2,11,'#4a2a12');dot(q,-2,4,'#e0a050')}line([[0,-42],[Math.cos(a)*72,-42-Math.sin(a)*72]],'#c9803a',9);lay(Math.cos(a)*78,-42-Math.sin(a)*78,1,()=>{c.fillStyle='#8a4f1d';c.beginPath();c.arc(0,0,14,0,Math.PI);c.fill()},-a+Math.PI/2+Math.PI/2);dot(0,-42,6,'#4a2a12')});
+const beanbag=r=>{dot(0,0,r,'#8f5fd0');line([[-r*.6,-r*.4],[r*.6,r*.4]],'#ffcb2e',r*.22);line([[-r*.6,r*.4],[r*.6,-r*.4]],'#ffcb2e',r*.22)};
+const wheelTurn=()=>{wheel(14,4,0);c.strokeStyle='#26113b';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(0,0,21,-1.2,.6);c.stroke();shape([[21,16],[10,12],[22,5]],'#26113b')};
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
 const M=[
@@ -1122,6 +1132,147 @@ const M=[
   const F=[[222,170],[300,128],[270,238],[360,190],[380,82],[455,110],[440,206],[520,160],[590,206],[510,248]];F.forEach(([x,y],i)=>{const g=clamp(z.a-i,0,1),dead=z.t>=1&&!g;if(g<1)lay(x,y,1-g,()=>{if(dead)c.globalAlpha=.3;bloom(24)});if(g>0)lay(x,y+4,g,()=>apple(21))});
   const n=V('be'),run=z.t>=0&&z.t<1;for(let i=0;i<n;i++){const q=run?F[(i*2+(z.t*2|0))%10]:null,a=time*(calm?0:1.6)+i*T/6,x=q?q[0]+Math.cos(time*7+i)*14:660+Math.cos(a)*46+i%2*34,y=q?q[1]-24+Math.sin(time*9+i)*8:300+i*22-54+Math.sin(a)*12;z['x'+i]=(z['x'+i]??x)+(x-(z['x'+i]??x))*Math.min(1,dt*6);z['y'+i]=(z['y'+i]??y)+(y-(z['y'+i]??y))*Math.min(1,dt*6);lay(z['x'+i],z['y'+i],1,()=>bee(.72,run?1:0))}
   lay(690,440,1,()=>{for(let i=0;i<4;i++)rect(-44+i*5,-28-i*22,88-i*10,24,i%2?'#e0a030':'#f0b84a',10);dot(0,-20,10,'#5a3410')});pip(c,110,486,1.2,z.t>=1&&z.n>4);read(z.t>=1?`${Math.min(10,z.n*2)} ${z.n*2===1?'apple':'apples'} from 10 flowers`:`${n} ${n===1?'bee':'bees'} for 10 flowers`)}},
+{id:'ramp',name:'Push it',title:'Ramp it up',ic:'<path d="M3 34h34V14z" fill="#ffcb2e" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><rect x="11" y="9" width="12" height="12" rx="1.5" transform="rotate(-30 17 15)" fill="#c9803a" stroke="#2b1240" stroke-width="3"/>',
+ goals:["Push the box up into the truck.", "Load a box that is 2 times as heavy."],point:["ra", "ra"],
+ intro:"This box is heavy, and the truck is 1 meter off the ground. Lifting it straight up is too hard for me. Can a machine with no moving parts help?",
+ say:["A ramp is a simple machine. Choose how long the ramp is, then let me push. When is it easy enough for me?", "Here comes a box that is two times as heavy! I can't push any harder than before. What could you change?"],
+ hint:["A longer ramp is less steep. Make it at least 3 meters long.", "Two times as heavy needs a ramp two times as long. Slide it all the way."],
+ done:["It's in! The long ramp is less steep, so I could push with less force.", "I did it! The box went up slowly, over a long ramp. I pushed for longer, but not harder."],
+ wrong:"Not quite. Think about the longest ramp. How hard did I push, and how far?",
+ recap:"So remember: a ramp makes lifting easier. You push with less force, but you push over a longer distance.",
+ q:'A mountain road goes up in long, gentle curves. Why?',o:['Less push is needed on a gentle slope','The road likes to turn','It makes the mountain lower'],a:0,why:'The curves make the road longer and less steep, just like a long ramp.',
+ home:'Rest a board on some books, and tie a rubber band to a toy car. Lift the car straight up, then pull it up the board. When does the rubber band stretch more?',
+ gu:'Push it: the ramp, also called an inclined plane. The numbers leave out friction. In real life, rubbing on the ramp makes the push a little harder.',
+ cm:{s:'Too steep! The box slides back down.',h:'This box is too heavy for that ramp. Make the ramp less steep.'},
+ ctl:()=>slider('ra','Ramp: 1 to 6 meters long',1,6,1)+'<button class="big" id="go">Push the box</button>',
+ step(n){z={two:n,t:-1,l:1.4,f:0};$('ra').value=n?3:1;if(n)z.l=3},
+ init(){z={};this.step(0);$('ra').oninput=()=>{z.t=-1;z.f=0};$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.f=0;z.n=V('ra');tone(160,.4,.06)}},
+ draw(dt){const m=this.cm,L=V('ra'),S=84,w=z.two?600:300,N=Math.round(w/L),G=440,TX=600;ease('l',L,8,dt);const l=Math.max(1.02,z.l),run=Math.sqrt(l*l-1)*S,a=Math.asin(1/l),fx=TX-run;
+  sky('#9fdcf5','#eef9ff');cloud(150,70,1);cloud(430,48,.7);for(let i=0;i<5;i++)rect(i*130-20,250-i%2*50,110,200,'#c5dcea');rect(0,G,W,60,'#8b8fa6');rect(0,G,W,8,'#a9adc2');
+  /* the truck, 1 meter off the ground */
+  rect(TX,G-S,200,16,'#5b3a86',4);rect(TX+50,G-S-150,170,150,'#8f5fd0');rect(TX+50,G-S-150,12,150,'#c9aaf5');for(const x of[700]){dot(x,G-30,32,'#2b1240');dot(x,G-30,13,'#dfe5ee')}
+  shape([[fx,G],[TX,G-S],[TX,G-S+14],[fx+14,G]],'#e0a030');line([[fx,G],[TX,G-S]],'#ffcb2e',8);for(let q=1;q<l-.3;q++)line([[TX-(run/l)*q,G-S+S/l*q],[TX-(run/l)*q-Math.sin(a)*12,G-S+S/l*q-Math.cos(a)*12]],'#2b1240',4);
+  const good=N<=100;if(z.t>=0&&z.t<1){z.t=Math.min(1,z.t+dt/(good?1.2+z.n*.3:1.6));if(z.t>=1){z.f=good?1:-1;if(good)win(z.two);else tell(z.two?m.h:m.s)}}
+  const b=z.two?84:64,u=z.t<0?0:good?z.t:Math.sin(z.t*Math.PI)*.22,go=u*(l+.55),d=Math.min(l-.12,go),lev=Math.max(0,go-l+.12),up=z.t<0?0:clamp(go*4,0,1);
+  const bx=fx+Math.cos(a)*d*S+lev*S*1.1,by=G-Math.sin(a)*d*S-lev*S*.12,th=lev>.1?0:-a*up,X=z.t<0?fx-b/2-8:bx,Y=z.t<0?G:by;
+  const shk=!calm&&z.t>0&&z.t<1&&!good?Math.sin(time*45)*2:0;lay(X+shk,Y,1,()=>{crate(b);if(z.two)text('2 x',0,-b-12,'#2b1240',24)},th);
+  const push=z.t>=0&&z.t<1,px=z.t<0?Math.max(40,fx-b-50):z.f>0?TX-60:X-Math.cos(a)*(b*.5+50),py=z.t<0?G+4:z.f>0?G-Math.max(0,S-60/Math.tan(a)*1):Y+Math.sin(a)*(b*.5+50);pip(c,Math.max(34,px),Math.min(G+6,py+4),1.05,z.f>0);if(push&&!good)for(const q of[-1,1])lay(Math.max(34,px)+q*34,py-70,1,()=>drop(6));
+  rect(20,20,296,54,'#2b1240',16);text(`Push: ${N} newtons`,168,55,good?'#8be0bd':'#ff9a80',24);line([[TX-14,G-S],[TX-14,G]],'#2b124055',3);
+  read(z.f>0?`In the truck, with a push of ${N} newtons`:(L===1?'Straight up':`${L} meters long`)+'. I can push 100 newtons')}},
+{id:'wheel',name:'Wind it',title:'Wheels that help',ic:'<circle cx="17" cy="16" r="12" fill="none" stroke="#8a4f1d" stroke-width="4"/><path d="M17 4v24M5 16h24" stroke="#c9803a" stroke-width="3"/><circle cx="17" cy="16" r="4" fill="#ffcb2e" stroke="#2b1240" stroke-width="2.5"/><path d="M31 5v20" stroke="#2b1240" stroke-width="2.5"/><path d="M25 25h12l-2 11h-8z" fill="#4aa8dd" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/>',
+ goals:["Turn the wheel to lift the bucket.", "Lift a heavier bucket with a small wheel."],point:["wh", "ax"],
+ intro:"There is water deep down in this well. The rope winds around a rod in the middle, called an axle. A wheel helps me turn it.",
+ say:["I hold the edge of the wheel and pull it around. Choose the size of the wheel, then let me turn it. Which size makes it easy?", "Now the bucket is heavier, and this wheel can't get bigger. But you can change the axle that winds the rope. Which one helps?"],
+ hint:["On a bigger wheel, my hands go farther around, so I need less force. Try a much bigger wheel.", "A thin axle winds up only a little rope each turn. That makes it easier."],
+ done:["Up it comes! On a big wheel, I pull with less force, but my hands travel farther.", "Up it comes again! The thin axle takes more turns, but each turn is easy."],
+ wrong:"Not quite. Think about the big wheel. Was it easier or harder to turn than the small one?",
+ recap:"So remember: a wheel and axle is a simple machine. A big wheel on a thin axle turns a small force into a big one.",
+ q:'Why does a door have a knob, not just a thin rod?',o:['A knob makes the door lighter','A wider knob is easier to turn','A thin rod is too shiny'],a:1,why:'The knob is a wheel, and the rod inside is its axle. The wide knob needs less force.',
+ home:'Ask a grown-up for a screwdriver. Hold it by the thick handle and turn it, then try to turn it by the thin metal part. Which is easier? The handle is a wheel, and the metal is its axle.',
+ gu:'Wind it: the wheel and axle. The force gets smaller when the wheel is wider than the axle. The numbers leave out friction. The wheels under a car do a different job: they roll, so there is less rubbing.',
+ cm:{s:'Oof! It hardly moves. My hands are too close to the middle.',a:'Oof! Each turn has to lift too much rope at once.'},
+ ctl:()=>'<div class="set" id="c0">'+slider('wh','Wheel: small to big',10,50,10,5)+'<button class="big" id="go">Turn it</button></div><div class="set" id="c1" hidden>'+pick('ax',['Thick axle','Medium axle','Thin axle'],0)+'<button class="big" id="gp">Turn it</button></div>',
+ step(n){z={two:n,t:-1,f:0,a:0,h:0,ax:0,r:n?30:10,x:n?7:5};$('c0').hidden=n>0;$('c1').hidden=n<1;$('wh').value=10;setPick('ax',0)},
+ init(){this.step(0);const off=()=>{z.t=-1;z.f=0};$('wh').oninput=off;onpick('ax',i=>{z.ax=i;off()});$('go').onclick=$('gp').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.f=0;tone(150,.4,.06)}},
+ draw(dt){const m=this.cm,R=z.two?30:V('wh'),x=z.two?[7,4.5,2.5][z.ax]:5,Wt=z.two?200:100,N=Math.round(Wt*x/R),good=N<=20;ease('r',R,8,dt);ease('x',x,8,dt);
+  sky('#a5e0f5','#eefaf0');cloud(120,60,.8);rect(0,360,W,140,'#7cc168');
+  /* the well, cut open */
+  rect(420,360,220,140,'#2b1f3f');rect(400,330,34,170,'#9aa3b5',4);rect(626,330,34,170,'#9aa3b5',4);for(let i=0;i<5;i++)for(const q of[400,626])line([[q,350+i*32],[q+34,350+i*32]],'#7d889a',3);rect(434,470,192,30,'#3f8fd0');
+  line([[412,336],[412,150]],'#8a4f1d',16);line([[648,336],[648,150]],'#8a4f1d',16);shape([[370,150],[530,60],[690,150]],'#e5604a');
+  if(z.t>=0&&z.t<1){z.t=Math.min(1,z.t+dt/(good?3:1.6));if(z.t>=1){z.f=good?1:-1;if(good)win(z.two);else tell(z.two?m.a:m.s)}}
+  const o=z.t<0?0:good?z.t:Math.sin(z.t*Math.PI)*.05,h=o*180;const ang=h/(z.x*2.6);const cx=260,cy=196;
+  rect(cx,cy-z.x*2.6,400,z.x*5.2,'#8d97a6',6);rect(cx,cy-z.x*2.6,400,z.x*1.6,'#c9d2dc',4);const wr=Math.max(z.x*2.6,5);for(let i=0;i<3+o*6;i++)line([[520+i*7,cy-wr],[523+i*7,cy+wr]],'#f0cf9a',4);
+  line([[530,cy+wr],[530,424-h]],'#f0cf9a',5);lay(530,428-h,z.two?1.15:.95,()=>pail(1,z.two?1:.5));if(z.two)text('2 x',590,464-h,'#fff',22);
+  line([[cx,360],[cx,cy]],'#8a4f1d',14);lay(cx,cy,1,()=>wheel(z.r*2.9,Math.max(8,z.x*2.6),ang));
+  const pa=ang%T,hx=cx-z.r*2.9-6;line([[hx+4,cy+8],[hx-34,330]],'#ff6b4e',10);dot(hx+4,cy+8,10,'#ff8a70');pip(c,Math.max(44,hx-44),366,1.1,z.f>0);arrow(cx-z.r*2.9-30,cy-26,cx-z.r*2.9-30,cy+34,good?'#1f8a5c':'#e5301c',Math.min(16,4+N*.25));
+  rect(20,20,296,54,'#2b1240',16);text(`Pull: ${N} newtons`,168,55,good?'#8be0bd':'#ff9a80',24);
+  read(z.f>0?`Lifted, with a pull of ${N} newtons`:(z.two?['Thick axle','Medium axle','Thin axle'][z.ax]:`Wheel: ${R*2} cm wide`)+'. I can pull 20 newtons')}},
+{id:'screw',name:'Twist it',title:'Twist a screw',ic:'<path d="M9 7h22l-3 5H12z" fill="#b9c3d0" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M16 12h8v18l-4 7-4-7z" fill="#8d97a6" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M13 19l14-4M13 25l14-4M14 31l12-4" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/>',
+ goals:["Sink the screw in only 5 turns.", "Twist a screw into very hard wood."],point:["sc", "sc"],
+ intro:"Look closely at a screw. A thin ridge goes around and around it, like a slide around a tower. It is a ramp, wrapped around a post!",
+ say:["That ridge is called the thread. All three screws are 4 centimeters long. Which one goes all the way in with only five turns?", "This wood is very hard. I can only twist so much. Which screw can I turn now?"],
+ hint:["Wide threads are like a steep ramp. Each turn takes the screw deeper.", "Close threads are like a long, gentle ramp. It takes more turns, but each turn is easy."],
+ done:["Five turns, and it's in! The threads are far apart, so each turn moved the screw 8 millimeters.", "It took 20 turns, but every turn was easy. A gentle ramp needs less force."],
+ wrong:"Not quite. Follow the ridge around the screw with your finger. What does it look like, if you unroll it?",
+ recap:"So remember: a screw is a ramp wrapped around a post. Close threads need more turns, but less force.",
+ q:'Which simple machine hides inside a screw?',o:['A wheel','A ramp','A seesaw'],a:1,why:'The thread is a long, thin ramp that winds around the middle.',
+ home:'Cut a paper triangle, and color its long, sloping edge. Roll it around a pencil, starting with the tall side. What does the colored edge look like now?',
+ gu:'Twist it: the screw, one of the simple machines. The forces are simplified, and real screws also rub against the wood. Jar lids and bottle caps are screws too, and safe ones to explore.',
+ cm:{m:'It is in, but it took 10 turns. Which screw goes deeper with each turn?',c:'It is in, but it took 20 turns! Which screw goes deeper with each turn?',h:'Stuck! Each turn pushes too deep at once, and the wood is too hard.'},
+ ctl:()=>pick('sc',['Wide threads','Medium threads','Close threads'],2)+'<button class="big" id="go">Twist it</button>',
+ step(n){z={two:n,i:n?0:2,t:-1,f:0};setPick('sc',z.i)},
+ init(){this.step(0);onpick('sc',i=>{z.i=i;z.t=-1;z.f=0});$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.f=0;tone(200,.3,.05)}},
+ draw(dt){const m=this.cm,P=[8,4,2][z.i],n=40/P,stuck=z.two&&z.i<2,X=430,Y=282,S=4;
+  if(z.t>=0&&z.t<1){z.t=Math.min(1,z.t+dt/(stuck?1.8:[2,2.8,3.8][z.i]));if(z.t>=1){z.f=stuck?-1:1;if(stuck)tell(m.h);else if(z.two)win(1);else if(!z.i)win(0);else{z.f=2;tell(z.i>1?m.c:m.m)}}}
+  sky('#ffd9a0','#fff1d6');for(let i=0;i<5;i++)for(let j=0;j<3;j++)dot(60+i*170,40+j*56,5,'#e8b87a');
+  const w0=z.two?'#7a4320':'#d9a45f',w1=z.two?'#5c2f14':'#bd8743';rect(140,Y,580,184,w0,10);for(let i=0;i<7;i++){c.strokeStyle=w1;c.lineWidth=z.two?7:4;c.beginPath();c.moveTo(140,Y+16+i*25);c.bezierCurveTo(300,Y+2+i*27,540,Y+34+i*23,720,Y+14+i*25);c.stroke()}rect(0,462,W,38,'#8a5a34');text(z.two?'Hard wood':'Soft wood',290,Y+100,z.two?'#ffe9c9':'#5a3410',24);
+  const p=z.t<0?0:stuck?Math.min(.12,z.t*.3):z.t,turns=p*n,d=p*40*S,a=turns*T,L=40*S;
+  /* the part in the wood is seen through a cut in the block */
+  rect(X-34,Y,68,L+18,'#00000030',8);lay(X,Y-L+d,1,()=>screw(L,P*S,-a,1.7));
+  const jx=stuck&&z.t>0&&z.t<1&&!calm?Math.sin(time*50)*3:0,hy=Y-L+d-20;rect(X-6,hy-32,12,30,'#c9d2dc',3);rect(X-19+jx,hy-92,38,64,'#e5301c',12);for(const q of[-1,0,1]){const k1=Math.sin(a+q*1.1);if(Math.cos(a+q*1.1)>0)line([[X+k1*17+jx,hy-84],[X+k1*17+jx,hy-38]],'#ff9a80',4)}
+  c.strokeStyle='#2b1240';c.lineWidth=6;c.lineCap='round';c.beginPath();c.ellipse(X,hy-60,46,13,0,.4,Math.PI*1.35);c.stroke();
+  /* how deep: a ruler */
+  rect(X+60,Y,16,L,'#fff3d1',3);for(let i=0;i<=4;i++){line([[X+60,Y+i*40],[X+72,Y+i*40]],'#2b1240',3);text(i+' cm',X+82,Y+i*40+(i?i>3?4:8:18),z.two?'#fff':'#2b1240',18,'left')}line([[X+20,Y+d],[X+60,Y+d]],'#e5301c',4);
+  /* the thread, unrolled */
+  const rx=44,ry=196,rw=P===8?74:P===4?112:150,rh=P===8?74:P===4?56:37;text('Unrolled',112,Math.min(ry-rh,120)-14,'#2b1240',22);shape([[rx,ry],[rx+rw,ry],[rx+rw,ry-rh]],'#8d97a6');line([[rx,ry],[rx+rw,ry-rh]],'#ff7a1c',7);
+  pip(c,72,478,1.15,z.f===1);rect(588,60,170,92,'#2b1240',16);text('Turns',673,92,'#fff',22);text(Math.floor(turns+.001),673,136,'#ffcb2e',38);
+  read(z.f===1?`In, after ${n} turns`:z.f===2?`In, after ${n} turns. Can you use fewer?`:z.f<0?'Stuck in the hard wood':`Each turn goes ${P} millimeters deep`)}},
+{id:'solar',name:'Face it',title:'Sun-powered car',ic:'<circle cx="31" cy="9" r="6" fill="#ffcb2e" stroke="#2b1240" stroke-width="2.5"/><path d="M5 20l19-9" stroke="#2f64ac" stroke-width="6" stroke-linecap="round"/><path d="M14 17v7" stroke="#2b1240" stroke-width="3"/><rect x="4" y="23" width="28" height="8" rx="4" fill="#e5301c" stroke="#2b1240" stroke-width="3"/><circle cx="11" cy="33" r="4" fill="#fff" stroke="#2b1240" stroke-width="3"/><circle cx="25" cy="33" r="4" fill="#fff" stroke="#2b1240" stroke-width="3"/>',
+ goals:["Drive the solar car up to the flag at midday.", "Reach the flag again, when the Sun is low."],point:["ti", "ti"],
+ intro:"This car has no gas and no plug. The blue panel on top turns sunlight into electricity, and the electricity turns the wheels!",
+ say:["The hill is steep, so the car needs lots of power. Tilt the panel, then drive. Which way should the panel face?", "Now it is late in the day, and the Sun is low in the sky. Will the same tilt still work?"],
+ hint:["The panel works best when it faces the Sun. Tilt it until the sunlight hits it straight on.", "The low Sun shines from the side. Tilt the panel until it stands up much more."],
+ done:["You made it! Facing the Sun, the panel caught the most light and made the most electricity.", "Up again! The Sun moved, so the panel had to turn too. Some solar farms tilt their panels all day long."],
+ wrong:"Not quite. Think about the panel. When did it make the most power?",
+ recap:"So remember: a solar panel turns sunlight into electricity. It works best when it faces the Sun.",
+ q:'When does a solar panel make the most electricity?',o:['In the middle of the night','When it faces the sky behind it','When it faces the Sun'],a:2,why:'Facing the Sun, the panel catches the most light.',
+ home:'In a dark room, shine a flashlight straight down on paper. Then tilt the paper. Does the bright spot stay the same size? A spread-out spot is weaker, just like light on a tilted panel.',
+ gu:'Face it: how the angle of a solar panel changes its power. The power follows the real rule for direct sunlight. Real panels also catch some light from the rest of the sky. Never look straight at the Sun.',
+ cm:{f:'It ran out of push. The sunlight only skims over the panel.',n:'Not enough power! Turn the panel more toward the Sun.'},
+ ctl:()=>slider('ti','Panel: flat to standing up',0,90,0,5)+'<button class="big" id="go">Drive!</button>',
+ step(n){z={two:n,t:-1,f:0,a:n?30:0,e:n?28:50,s:0};$('ti').value=n?30:0},
+ init(){z={};this.step(0);$('ti').oninput=()=>{if(z.t>=1){z.t=-1;z.f=0}};$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.f=0;z.p=Math.max(0,Math.cos((90-V('ti')-z.e)*Math.PI/180));z.d=z.p>=.95?1:z.p*.86;tone(180,.5,.05,'sawtooth')}},
+ draw(dt){const m=this.cm;ease('a',V('ti'),9,dt);const e=z.e*Math.PI/180,p=Math.max(0,Math.cos((90-V('ti')-z.e)*Math.PI/180));
+  if(z.two)sky('#f0894f','#ffdf9a');else sky('#58bdf0','#dff5ff');cloud(120,70,.7,z.two?'#ffc9a0':'#fff');
+  const HX=q=>90+q*570,HY=q=>430-250*(q<.12?0:(q-.12)/.88)**1.15,x0=z.t<0?0:z.t<.75||z.d===1?Math.min(z.d,z.d*(z.t/(z.d===1?1:.75))):z.d-(z.t-.75)*.5*z.d;
+  if(z.t>=0&&z.t<1){z.t=Math.min(1,z.t+dt/3);z.s+=dt*9*z.p;if(z.t>=1){z.f=z.d===1?1:-1;if(z.f>0)win(z.two);else tell(z.p>.6?m.n:m.f)}}
+  shape([[0,500],[0,430],...Array.from({length:21},(_,i)=>[HX(i/20),HY(i/20)]),[800,180],[800,500]],z.two?'#8a9a4a':'#6fbf62');line([[0,430],...Array.from({length:21},(_,i)=>[HX(i/20),HY(i/20)]),[800,180]],'#5b5470',14);
+  const cx=HX(x0),cy=HY(x0)-6,sl=Math.atan2(HY(Math.min(1,x0+.02))-HY(Math.max(0,x0-.02)),HX(Math.min(1,x0+.02))-HX(Math.max(0,x0-.02)));
+  /* sunlight comes in straight lines, all in one direction */
+  const sx=z.two?690:480,sy=z.two?74:54;lay(sx,sy,1,()=>glow(z.two?40:36,'#ffd23d'));
+  c.save();c.globalAlpha=.55;for(let i=-2;i<=2;i++){const ux=Math.cos(e),uy=-Math.sin(e),bx=cx-uy*i*20,by=cy-92+ux*i*20,o=calm?0:time*60%36;for(let q=0;q<4;q++){const s=70+q*36-o;line([[bx+ux*s,by+uy*s],[bx+ux*(s-18),by+uy*(s-18)]],'#fff3a0',5)}}c.restore();
+  const fxx=HX(1)+36;line([[fxx,HY(1)-4],[fxx,HY(1)-66]],'#2b1240',6);shape([[fxx,HY(1)-68],[fxx+50,HY(1)-52],[fxx,HY(1)-36]],'#e5301c');
+  lay(cx,cy,1,()=>{c.save();c.rotate(sl);suncar(z.s,1.02);c.restore()});
+  /* the panel keeps its tilt to the sky, not to the hill */
+  const px=cx+Math.sin(sl)*76,py=cy-Math.cos(sl)*76;lay(px,py,1,()=>{rect(-50,-9,100,14,'#1d3f86',3);for(let i=1;i<5;i++)line([[-50+i*20,-8],[-50+i*20,3]],'#8fc4ff',2.5);rect(-50,-12,100,5,'#8fc4ff',2)},z.a*Math.PI/180);
+  pip(c,60,492,1,z.f>0);rect(24,130,170,86,'#2b1240',16);text('Power',109,162,'#fff',22);rect(42,174,134,24,'#4a2f66',12);rect(42,174,Math.max(24,134*p),24,p>=.95?'#35b883':'#ffcb2e',12);
+  read(z.f>0?'At the flag!':z.f<0?'The car rolled back':`Power: ${Math.round(p*100)} of 100`)}},
+{id:'fling',name:'Launch it',title:'Launch a catapult',ic:'<path d="M5 34h26M10 34l8-13 8 13" fill="none" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 27L28 13" stroke="#c9803a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="7" r="5" fill="#8f5fd0" stroke="#2b1240" stroke-width="3"/>',
+ goals:["Land the beanbag in the basket.", "Throw the beanbag over the wall, into the basket."],point:["pu", "an"],
+ intro:"Engineers build something, test it, and then make it better. Today we will test a catapult, just like engineers do.",
+ say:["The basket is 6 meters away. Choose how far to pull the arm back, then launch. Watch where the beanbag lands, and try again.", "Oh no, now there is a wall! You can change the pull and the angle. Change one thing at a time, so you know what made the difference."],
+ hint:["Too short? Pull back more. Too far? Pull back less. The last throw leaves a trail to help you.", "Choose the high angle to get over the wall. A high throw also needs a stronger pull."],
+ done:["In the basket! You tested, looked, and tested again. That is how engineers work.", "Over the wall, and in! You changed one thing at a time, and found what works."],
+ wrong:"Not quite. If you change two things together, how can you tell which one made the difference?",
+ recap:"So remember: to test something fairly, change one thing at a time, and keep the rest the same. Then you know what made the difference.",
+ q:'You want to know if a bigger pull throws farther. What should you do?',o:['Change the pull, the angle and the beanbag','Change only the pull','Throw once and guess'],a:1,why:'When only the pull changes, you know that the pull made the difference.',
+ home:'Rest a plastic spoon on a pencil, and flick a pom-pom into a bowl. Move the pencil a little, and try again. Change only one thing each time! Never aim at a face.',
+ gu:'Launch it: testing fairly and improving a design. The flight follows the real rules of motion, but leaves out air resistance.',
+ cm:{s:'Too short! It landed before the basket.',l:'Too far! It flew past the basket.',w:'Bonk! It hit the wall. How could it fly higher?'},
+ ctl:()=>slider('pu','Pull: a little to a lot',1,10,3)+'<div class="set">'+pick('an',['Low angle','Middle angle','High angle'],1)+'<button class="big" id="go">Launch!</button></div>',
+ step(n){z={two:n,an:1,t:-1,f:0,q:null,p:3,tr:null};$('an').hidden=n<1;setPick('an',1);$('pu').value=n?7:3},
+ init(){this.step(0);const off=()=>{if(z.t>=9){z.t=-1;z.f=0}};$('pu').oninput=off;onpick('an',i=>{z.an=i;off()});$('go').onclick=()=>{if(z.t>=0&&z.t<9)return;const v=V('pu')*1.07,a=[25,45,70][z.an]*Math.PI/180;z.q={v,a,r:v*v*Math.sin(2*a)/9.8,n:V('pu'),an:z.an};z.t=0;z.f=0;z.hit=0;z.tr=[];tone(120,.25,.09)}},
+ draw(dt){const m=this.cm,S=86,X=112,G=430,A=[25,45,70][z.an]*Math.PI/180,B=X+6*S;ease('p',V('pu'),10,dt);
+  sky('#8fd8f5','#effaf0');cloud(200,60,.9);cloud(560,90,.7);rect(0,G,W,70,'#7cc168');for(let i=1;i<9;i++){const x=X+i*S;line([[x,G],[x,G+(i%2?12:18)]],'#2b1240',4);if(i%2===0&&x<790)text(i+' m',x,G+46,'#2b1240',22)}
+  if(z.two){for(let i=0;i<9;i++)for(let j=0;j<2;j++)rect(X+4*S-24+j*24,G-26-i*25,23,24,(i+j)%2?'#a7a0b8':'#8f88a4',3);rect(X+4*S-28,G-240,14,16,'#8f88a4');rect(X+4*S-4,G-240,14,16,'#8f88a4');rect(X+4*S+16,G-240,12,16,'#8f88a4')}
+  const fl=z.t>=0&&z.t<9,q=z.q,Y=(x)=>x*Math.tan(q.a)-9.8*x*x/(2*(q.v*Math.cos(q.a))**2);let bx=0,by=0;
+  if(fl){z.t+=dt*.85;const f=Math.max(0,z.t-.18);bx=q.v*Math.cos(q.a)*f;by=Y(bx);if(z.hit){z.hy-=dt*4;bx=z.hit;by=Math.max(0,z.hy)}else if(z.two&&bx>3.62&&bx<4.4&&by<2.75){z.hit=3.6;z.hy=by;tone(110,.15,.1)}if(!z.hit&&f>0&&bx<9)z.tr.push([X+bx*S,G-14-Math.max(0,by)*S]);
+   if(by<=0&&f>.05){const r=z.hit||q.r;z.t=9;z.e=r;const ok=!z.hit&&Math.abs(r-6)<.42;z.f=ok?1:-1;if(ok)win(z.two);else tell(z.hit?m.w:r<6?m.s:m.l);tone(ok?660:140,.15,.06)}}
+  if(z.tr?.length>1){c.setLineDash([2,14]);line(z.tr,z.f>0?'#1f8a5c':'#8f5fd0',6);c.setLineDash([])}
+  const show=z.f<0;if(show)lay(Math.min(780,X+z.e*S),G-14,1,()=>beanbag(14));if(z.f>0)lay(B,G-36,1,()=>beanbag(14));
+  shape([[B-40,G-46],[B+40,G-46],[B+30,G],[B-30,G]],'#e0a050');for(let i=0;i<3;i++)line([[B-37+i*2.6,G-34+i*13],[B+37-i*2.6,G-34+i*13]],'#a8642a',4);rect(B-43,G-52,86,11,'#a8642a',5);
+  const rel=fl?clamp(z.t/.18,0,1):0,back=A+Math.PI/2+.25+z.p*.085,an=fl||z.t>=9?back+(A+Math.PI/2-.12-back)*(fl?rel:1):back;lay(X,G,1,()=>slinger(an));if(z.t<.18)lay(X+Math.cos(an)*78,G-52-Math.sin(an)*78,1,()=>beanbag(14));else if(fl)lay(X+bx*S,G-14-Math.max(0,by)*S,1,()=>beanbag(14));
+  pip(c,X+76,498,.9,z.f>0);read(z.t>=9?z.f>0?'In the basket!':z.hit?'It hit the wall':`It landed at ${z.e.toFixed(1)} meters`:`Pull ${V('pu')} of 10${z.two?', '+['low','middle','high'][z.an]+' angle':''}`)}},
 {id:'coaster',name:'Ride it',title:'Roller coaster',ic:'<path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#2b1240" stroke-width="7" stroke-linecap="round"/><path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#ff5a3d" stroke-width="3" stroke-linecap="round"/>',
  goals:["Get Pip's car over the second hill.", "Go 20 meters a second at the bottom."],point:["h1", "h1"],
  intro:"High on a hill, I have stored energy, just from being up here. It is called potential energy. When I roll down, it turns into moving energy, called kinetic energy.",
@@ -1980,6 +2131,21 @@ bat:{am:bar((w,u,v,x)=>{groove(w,'#1d1c4a',34);for(let i=0;i<9;i++)dot(26+i*(w-5
 bees:{fl:[()=>{room('#8fd8f2');dot(-34,-6,44,'#5fae5a');lay(8,0,1,()=>bloom(24))},()=>{room('#8fd8f2');line([[0,0],[0,40]],'#3f9a57',5);lay(0,-2,1,()=>bloom(25,1))},()=>{room('#8fd8f2');dot(34,-6,44,'#5fae5a');lay(-8,0,1,()=>bloom(24))}],
  be:row((i,s)=>lay(-2*s,5,.6*s,()=>bee(1)),{lit:'#8fd8f2'}),go:()=>{lay(-2,6,.8,()=>bee(1))},
  tap:()=>z.two?[]:[190,400,610].map((x,i)=>[x,i===1?318:226,60,()=>$('fl').children[i].click()])},
+ramp:{ra:bar((w,u,v,x)=>{shape([[16,46],[x,46],[x,14]],'#ffcb2e');line([[16,46],[w-16,46]],'#22123a',5);for(let i=0;i<6;i++){const X=40+i*(w-80)/5;line([[X,46],[X,52]],'#fff',2.5)}},(u,v)=>{const w=7+u*8;shape([[-w,11],[w,11],[w,-15+u*18]],'#e0a030');line([[-w,11],[w,-15+u*18]],'#b9791a',3)},{bg:'#eef9ff'}),
+ drag:()=>z.t>=0&&z.t<1?[]:[{x:600-Math.sqrt(V('ra')**2-1)*84,y:440,g:[600-Math.sqrt(V('ra')**2-1)*84,468],d:0,move(x){put('ra',Math.round(Math.hypot(1,Math.max(0,600-x)/84)))}}],
+ go:()=>{lay(8,18,1,()=>crate(26,'#26113b','#ff8a70'));arrow(-21,5,-8,5,'#26113b',5)}},
+wheel:{wh:bar(w=>shape([[18,33],[w-18,14],[w-18,46],[18,38]],'#c9803a'),u=>wheel(6+u*12,3,0)),
+ ax:[7,4.5,2.5].map(q=>()=>{room('#a5e0f5');rect(-10,-q*2.2,80,q*4.4,'#8d97a6',4);rect(-10,-q*2.2,80,q*1.4,'#c9d2dc',3);for(let i=0;i<4;i++)line([[14+i*7,-q*2.2],[16+i*7,q*2.2]],'#f0cf9a',4);lay(-14,0,1,()=>wheel(24,q*2.2,0))}),
+ drag:()=>z.two||z.t>=0&&z.t<1?[]:[{x:260+V('wh')*2.05,y:196-V('wh')*2.05,g:[260+V('wh')*2.05,196-V('wh')*2.05],d:2,move(x,y){put('wh',Math.round(Math.hypot(x-260,y-196)/2.9/5)*5)}}],
+ go:()=>wheelTurn(),gp:()=>wheelTurn()},
+screw:{sc:[8,4,2].map(p=>()=>{room('#ffecc8');lay(0,-21,1,()=>screw(50,p*1.9,0,1.05))}),go:()=>{c.strokeStyle='#26113b';c.lineWidth=5;c.lineCap='round';c.beginPath();c.arc(0,0,14,-2.6,1.6);c.stroke();shape([[-10,16],[2,7],[3,22]],'#26113b')}},
+solar:{ti:bar(w=>groove(w,fade(w,'#1d3f86','#4b96f0'),16),(u,v)=>{lay(0,0,1,()=>{rect(-17,-4,34,8,'#1d3f86',2);rect(-17,-6,34,3.5,'#8fc4ff',1)},v*Math.PI/180)},{bg:'#fff0c4'}),
+ go:()=>{rect(-20,-6,40,12,'#26113b',5);line([[-14,-17],[10,-11]],'#26113b',6);line([[-2,-13],[-2,-5]],'#26113b',4);for(const x of[-11,11])dot(x,9,6,'#26113b')},
+ drag:()=>{if(z.t>=0&&z.t<1)return[];const q=V('ti')*Math.PI/180;const cx=z.t>=1&&z.f?null:90;if(cx===null)return[];return[{x:cx-Math.cos(q)*62,y:348-Math.sin(q)*62,g:[cx+Math.cos(q)*66,348+Math.sin(q)*66],d:2,move(x,y){put('ti',clamp(Math.round(Math.atan2(y-348,Math.max(1,x-cx))*36/Math.PI)*5,0,90))}}]}},
+fling:{pu:bar((w,u,v,x)=>{groove(w,'#22123a',14);const p=[];for(let i=0;i<=14;i++)p.push([18+i*(x-18)/14,30+(i%2?8:-8)]);line(p,'#ff8a3d',4)},u=>lay(3,16,.36,()=>{slinger(2.2+u*.9);lay(Math.cos(2.2+u*.9)*78,-42-Math.sin(2.2+u*.9)*78,1,()=>beanbag(14))}),{bg:'#effaf0'}),
+ an:[25,45,70].map(q=>()=>{room('#bfe8f8');rect(-200,22,400,40,'#7cc168');const a=q*Math.PI/180;c.setLineDash([5,6]);c.strokeStyle='#8f5fd0';c.lineWidth=4;const r=Math.tan(a);c.beginPath();c.moveTo(-38,20);c.quadraticCurveTo(0,20-Math.min(76,38*r),38,20);c.stroke();c.setLineDash([]);lay(-38,20,1,()=>beanbag(6))}),
+ go:()=>{line([[-18,18],[14,18]],'#26113b',5);line([[-10,16],[-2,2],[6,16]],'#26113b',5);line([[-16,8],[8,-6]],'#26113b',5);dot(14,-13,6.5,'#26113b')},
+ drag:()=>z.t<0?[{x:112-40-z.p*5,y:340+z.p*4,g:[112-52-V('pu')*3,330+V('pu')*7],d:1,move(x,y){put('pu',Math.round((y-330)/7))}}]:[]},
 coaster:{h1:bar((w,u,v,x)=>{groove(w,'#22123a',42);const Y=q=>47-Math.sin((q-18)/(w-36)*Math.PI*5)**2*(5+(q-18)/(w-36)*28);const p=[];for(let q=18;q<=w-18;q+=4)p.push([q,Y(q)]);for(let q=26;q<w-20;q+=14)line([[q,Y(q)],[q,49]],'#ffffff50',2.5);line(p,'#ff5a3d',5)},()=>lay(0,17,.46,cart),{bg:'#d8f1ff'}),
  go:()=>{const p=[];for(let q=-18;q<=18;q+=3)p.push([q,Math.sin(q/36*Math.PI)*13+2]);line(p,'#26113b',5);arrow(-6,-13,13,2,'#26113b',4.5)},
  drag:()=>z.run?[]:[{x:62,y:hillY(z.h1)-30,g:[128,hillY(z.h1)-26],r:64,d:1,move(x,y,dx,dy,o){o.v??=V('h1');put('h1',o.v-dy/HILL)}}],
@@ -2085,7 +2251,7 @@ const COURSE=[
  {name:'Space',ids:['spin','year','season','launch','star','far','sign','eclipse','lineup','crater'],soon:[]},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:['ear','react','bones','sweat','teeth']},
  {name:'Animals',ids:['hide','beak','warm','grow','fly'],soon:['herd','pups','homes','bat','bees']},
- {name:'Machines',ids:['bridge','gears','pulley','wind','chute'],soon:[]}
+ {name:'Machines',ids:['bridge','gears','pulley','wind','chute'],soon:['ramp','wheel','screw','solar','fling']}
 ].map(s=>({...s,ids:preview?[...s.ids,...s.soon]:s.ids})).filter(s=>s.ids.length).map(s=>({...s,levels:[s.ids.filter(i=>!s.two?.includes(i)),s.ids.filter(i=>s.two?.includes(i))]}));
 /* soon: chapters waiting for the owner's approval. They show only with ?preview. To release one, move its id from soon to ids.
    two: which chapters of the subject are Level 2. They open when every Level 1 chapter of the subject is finished, and stay open once one is started */

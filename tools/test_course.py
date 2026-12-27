@@ -214,7 +214,29 @@ with sync_playwright() as p:
         pick('fl', 3); step('Challenge 2'); slide(be=3); click('#go'); g.wait_for_timeout(3400); assert g.inner_text('#read').startswith('6 apples'), 'three bees do not make 6 apples'
         slide(be=5); click('#go')
 
-    PLAY = dict(herd=(herd, 1), pups=(pups, 0), homes=(homes, 1), bat=(bat, 2), bees=(bees, 0),
+    def ramp():
+        slide(ra=2); click('#go'); g.wait_for_timeout(2000); assert now() == 'Challenge 1', 'a steep ramp works'
+        slide(ra=3); click('#go'); step('Challenge 2'); slide(ra=5); click('#go'); g.wait_for_timeout(2000); assert now() == 'Challenge 2', 'the heavy box goes up a short ramp'
+        slide(ra=6); click('#go')
+    def wheel():
+        slide(wh=20); click('#go'); g.wait_for_timeout(2000); assert now() == 'Challenge 1', 'a small wheel works'
+        slide(wh=25); click('#go'); step('Challenge 2'); pick('ax', 2); click('#gp'); g.wait_for_timeout(2000); assert now() == 'Challenge 2', 'the medium axle works'
+        pick('ax', 3); click('#gp')
+    def screw():
+        pick('sc', 2); click('#go'); g.wait_for_timeout(3300); assert '10 turns' in g.inner_text('#read'), 'the medium screw does not take 10 turns'
+        pick('sc', 1); click('#go'); step('Challenge 2'); click('#go'); g.wait_for_timeout(2300); assert 'Stuck' in g.inner_text('#read'), 'wide threads go into hard wood'
+        pick('sc', 3); click('#go')
+    def solar():
+        slide(ti=0); click('#go'); g.wait_for_timeout(3500); assert 'rolled back' in g.inner_text('#read'), 'a flat panel reaches the flag'
+        slide(ti=30); click('#go'); step('Challenge 2'); slide(ti=30); click('#go'); g.wait_for_timeout(3500); assert now() == 'Challenge 2', 'the midday tilt works in the evening'
+        slide(ti=70); click('#go')
+    def fling():
+        slide(pu=4); click('#go'); g.wait_for_timeout(2500); assert 'It landed at' in g.inner_text('#read'), 'a weak pull does not land short'
+        slide(pu=7); click('#go'); step('Challenge 2'); click('#go'); g.wait_for_timeout(2800); assert 'wall' in g.inner_text('#read'), 'the wall does nothing'
+        pick('an', 3); slide(pu=9); click('#go')
+
+    PLAY = dict(ramp=(ramp, 0), wheel=(wheel, 1), screw=(screw, 1), solar=(solar, 2), fling=(fling, 1),
+                herd=(herd, 1), pups=(pups, 0), homes=(homes, 1), bat=(bat, 2), bees=(bees, 0),
                 ear=(ear, 0), react=(react, 2), bones=(bones, 1), sweat=(two(dict(wa=4), dict(wa=4, br=100)), 1), teeth=(teeth, 2),
                 far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
                 erode=(erode, 1), quake=(quake, 0), static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
