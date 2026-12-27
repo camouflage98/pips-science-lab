@@ -205,7 +205,7 @@ main>div:has(#stage){display:contents}
 #ctl,.set{grid-template-columns:minmax(0,1fr) 124px}#ctl>*,.set>*{grid-column:1/-1}
 #ctl label:has(+.big){grid-column:1}#ctl label+.big{grid-column:2;align-self:end;height:60px;min-height:0;padding:0 6px;font-size:15px;gap:5px;line-height:1.05;margin-bottom:4px}
 #ctl label+.big canvas,#ctl .pick+.big canvas{width:30px;height:30px}
-#ctl .n2:has(+.big),#ctl .n3:has(+.big){grid-column:1}#ctl .pick+.big{grid-column:2;padding:0 6px;font-size:15px;gap:5px;line-height:1.05;margin-bottom:4px}
+#ctl .n2:has(+.big),#ctl .n3:has(+.big){grid-column:1}#ctl .pick+.big{grid-column:2;padding:0 6px;font-size:15px;gap:5px;line-height:1.05;margin-bottom:4px}#ctl .pick[hidden]+.big{grid-column:1/-1;height:56px;min-height:0}
 .n6 canvas{height:38px}
 main{gap:6px;padding:6px}.card{padding-block:6px 7px;row-gap:3px}.say{min-height:62px;padding-block:4px;font-size:14px;line-height:1.25}#read{margin-bottom:5px;line-height:1.15}#ctl,.set{row-gap:7px}
 }
@@ -841,8 +841,8 @@ const M=[
  home:'Stretch plastic wrap tightly over a bowl, and put a few grains of rice on top. Bang a pan nearby. What does the rice do? Never put anything inside your ear.',
  gu:'Listen to it: how the ear turns shaking air into a message for the brain. The drawing is simplified. Damage from loud sound can last for life, so ear protectors are a good idea at concerts and fireworks.',
  cm:{s:'That beat was too soft. It faded away before it reached the brain.',h:'Ouch! That was too loud. The tiny hairs bent too far.',l:'The ear is safe. Now play the loudest drum.',k:'The brain heard it!'},
- ctl:()=>slider('lo','Drum: soft to loud',1,10,1)+'<div class="set"><div id="c1" hidden>'+pick('co',['Nothing','Hat','Ear protectors'],0)+'</div><button class="big" id="go">Hit the drum</button></div>',
- step(n){z={two:n,co:0,t:-1,l:0,b:0};$('c1').hidden=n<1;setPick('co',0);$('lo').value=n?7:1},
+ ctl:()=>slider('lo','Drum: soft to loud',1,10,1)+'<div class="set">'+pick('co',['Nothing','Hat','Ear protectors'],0)+'<button class="big" id="go">Hit the drum</button></div>',
+ step(n){z={two:n,co:0,t:-1,l:0,b:0};$('co').hidden=n<1;setPick('co',0);$('lo').value=n?7:1},
  init(){this.step(0);onpick('co',i=>{z.co=i;z.t=-1});$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.l=V('lo');z.i=z.l*[1,.9,.38][z.co];tone(95,.25,.03+z.l*.013,'sine')}},
  draw(dt){const m=this.cm,P=[[165,330],[300,240],[446,240],[520,236],[610,246],[664,190],[700,120]],go=z.t>=0&&z.t<1,end=z.i<3?.42:1;
   if(go){const o=z.t;z.t+=dt/2.6;if(z.i<3&&z.t>.5){z.t=1;tell(m.s)}else if(z.t>=1){z.t=1;tone(620,.12,.05);if(!z.two)win(0);else if(z.i>6)tell(m.h);else{if(z.l===10)win(1);tell(z.l===10?m.k:m.l)}}}
