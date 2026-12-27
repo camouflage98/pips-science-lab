@@ -9,7 +9,7 @@ A free interactive science game for ages 8 to 10. 46 guided chapters in six subj
 - Animals: camouflage, beaks, keeping warm, life cycles, migration
 - Machines: bridges, gears, pulleys, wind power, parachutes
 
-Pip the octopus teaches each chapter aloud. Finishing two challenges and a quiz opens the next chapter.
+Pip the octopus teaches each chapter aloud. Finishing two challenges and a quiz opens the next chapter. Below the lesson, "Meet Pip" tells how Pip became a scientist.
 
 - `index.html` is the whole game.
 - `CLAUDE.md` explains how the course is built and how to add chapters.

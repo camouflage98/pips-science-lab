@@ -35,6 +35,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - The progress page for parents opens from "For grown-ups" or from "Who is playing?". It asks the multiplication question every time. Rename, clear and remove are only there.
 - Visitor counter: `COUNTER` in `index.html` is the owner's GoatCounter code. Empty means off. When on, the page sends only a visit and chapter events such as `gravity/1-started`, `gravity/4-finished` and `gravity/quiz-missed`. Never send nicknames or anything about a player. The note for parents appears by itself when it is on. It does not count in preview, on a local copy, or when the browser asks not to be tracked.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button above the lesson. It does not read or save progress.
+- **Meet Pip** is Pip's own story, in a sea-colored band below the lesson. It opens from "Meet Pip" in the Chapters menu and from Pip at the top. The one thing to do: move the goggles over three specks in the water, then onto Pip. `TALE` and `FACTS` hold its wording. Its lines have no voice yet. The page says the story is made up. The test part `meet` checks it.
 - `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pip explains a success.
 
 ## Adding a chapter

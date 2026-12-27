@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
+    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2'], ['meet']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -321,6 +321,25 @@ with sync_playwright() as p:
                 if n == 1: v.evaluate("for(const _ of[1,2])document.getElementById('pass').click()")
         v.close(); assert not errors, errors
         print('Pictures and moving things by hand pass.'); sys.exit()
+    if part == 'meet':
+        # Pip's story: the goggles find three specks, then go onto Pip, by hand and with the button
+        words = lambda: g.inner_text('#mt') + ' ' + g.inner_text('#mg')
+        for w, h in ((360, 740), (1280, 900)):
+            g.set_viewport_size({'width': w, 'height': h}); g.reload(wait_until='domcontentloaded')
+            click('#open'); click('#about'); g.wait_for_function("document.activeElement.id==='mh'"); g.wait_for_timeout(1200)
+            assert g.evaluate('document.documentElement.scrollWidth') <= w, f'Meet Pip is too wide at {w}'
+            def to(x, y): b = g.locator('#pool').bounding_box(); g.mouse.move(b['x'] + x * b['width'] / 800, b['y'] + y * b['height'] / 500, steps=12)
+            def at(x, y): to(x, y); g.wait_for_timeout(60)
+            at(165, 370); g.mouse.down(); at(590, 200); g.mouse.up(); assert '3 shining' in words(), 'Pip moved the goggles'
+            at(590, 405); g.mouse.down(); at(416, 120); assert '1 of 3' in words() and 'baby crab' in words()
+            at(594, 215); assert '2 of 3' in words() and 'copepod' in words(); at(466, 340); assert 'diatom' in words() and 'on Pip' in words()
+            at(165, 373); g.mouse.up(); g.wait_for_timeout(200); assert 'science lab' in words(), 'the goggles do not fit Pip'
+            click('#mr'); assert '3 shining' in words()
+            for n in range(1, 4): click('#mb'); g.wait_for_function("n=>n<3?document.getElementById('mg').textContent.startsWith(n):document.getElementById('mg').textContent.includes('on Pip')", arg=n); g.wait_for_timeout(1500)
+            click('#mb'); g.wait_for_function("document.getElementById('mt').textContent.includes('science lab')")
+            click('#mb'); g.wait_for_function('scrollY<5'); assert g.evaluate("document.activeElement.dataset.a") == 'start'
+        assert not outside and not errors, (outside, errors)
+        print('Meet Pip passes.'); sys.exit()
     if part.startswith('subject'):
         # a child plays one subject in order, with every earlier subject finished
         n = int(part[7:]); title, ids = SUBJECTS[n]; two = re.findall(r'\w+', ''.join(re.findall(r"two:\[([^\]]*)\]", SRC)))
