@@ -18,6 +18,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 | `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
 | `fonts/` | Fredoka and Nunito with their licenses. The page loads nothing from other sites |
 | `apple-touch-icon.png`, `icon.svg` | Pip's icon for the phone Home Screen (180 px, square corners, because the phone rounds them) and for the browser tab |
+| `ticket/` | Two open-source helpers for the progress ticket, loaded only when needed: `make-code.js` draws a QR code (MIT), `read-code.js` reads one from a picture (Apache 2.0) |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
 
@@ -33,6 +34,9 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`, plus `last` (chapter), `day` (last played) and `tries` (quiz tries per chapter). Keep this format and the chapter ids, or returning children lose progress.
 - Players: `pip-players` holds `{list: [{id, name, hue}], on, asked}`, up to 6. Player 0 uses `pip-lab`, so progress from before there were players goes to the first player. Others use `pip-lab-<id>`. Nothing leaves the device.
 - "Who is playing?" shows on a first visit, and on every visit when there are two or more players. The player button at the top opens it any time. "Play without a name" is always possible.
+- **Progress ticket:** "Get my ticket" in the Chapters menu makes a picture with a QR code and a typed code. "Use a ticket" is on that page and on "Who is playing?". A ticket holds only which chapters are finished: no name, no quiz tries, no half-finished chapters. The link is `pipssciencelab.com/#t-CODE`, and the part after # never reaches the web host. A ticket adds chapters to a player and never removes any.
+- `ORDER` in `index.html` is part of every ticket already printed. Add each new chapter id at its end, and never move or remove one. The test checks this.
+- On an iPhone, a picture reaches Photos only through the share sheet ("Save Image"). A scanned link opens in Safari, which does not share progress with the Home Screen app, so the app needs "Use a ticket".
 - The progress page for parents opens from "For grown-ups" or from "Who is playing?". It asks the multiplication question every time. Rename, clear and remove are only there.
 - Visitor counter: `COUNTER` in `index.html` is the owner's GoatCounter code. Empty means off. When on, the page sends only a visit and chapter events such as `gravity/1-started`, `gravity/4-finished` and `gravity/quiz-missed`. Never send nicknames or anything about a player. The note for parents appears by itself when it is on. It does not count in preview, on a local copy, or when the browser asks not to be tracked.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button above the lesson. It does not read or save progress.
@@ -54,7 +58,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
    - Drawing helpers: `rect dot oval line shape text sky cloud stars arrow pip thing fossil`, and `ease(key, target, rate, dt)` to move a value in `z` smoothly
    - Canvas text never gets smaller than 13 px on screen, so on a phone it takes more room. Check labels at 360 px
 3. Give every control a picture in `LOOK`, under the chapter id. See "Controls that look like the real thing".
-4. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice. A subject's first Level 2 chapter needs "You finished Level 1 of NAME! Level 2 is open now. You can try it, or pick another subject." and, once for all subjects, "Level 2 opens when you finish every Level 1 chapter."
+4. Add the id to `soon` in `COURSE`, and to the end of `ORDER`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice. A subject's first Level 2 chapter needs "You finished Level 1 of NAME! Level 2 is open now. You can try it, or pick another subject." and, once for all subjects, "Level 2 opens when you finish every Level 1 chapter."
 5. Record the voice lines once the owner approves the wording. The test lets a waiting chapter pass without them, but not a public one. Then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
 
 ## Controls that look like the real thing

@@ -8,7 +8,7 @@
 Voice lines are shortened so the run is quick. When you add a chapter, add its steps
 and the index of its right answer to PLAY.
 """
-import functools, http.server, json, re, subprocess, sys, threading
+import functools, http.server, json, re, subprocess, sys, tempfile, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
+    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2'], ['ticket']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -268,6 +268,50 @@ with sync_playwright() as p:
         assert not outside, outside
         assert not errors, errors
         print('Players, the progress page and the counter pass.'); sys.exit()
+    if part == 'ticket':
+        # a ticket carries finished chapters, and nothing else, to another device
+        order = re.search(r"const ORDER='([^']+)'", SRC).group(1).split()
+        assert len(set(order)) == len(order) and set(PUBLIC + SOON) <= set(order), f'add these to the end of ORDER: {set(PUBLIC + SOON) - set(order)}'
+        assert order[:47] == 'meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute'.split(), 'tickets already printed would open the wrong chapters'
+        full = {**{c: [1, 1, 1] for c in PUBLIC[:9]}, PUBLIC[9]: [1, 0, 0], 'last': PUBLIC[9]}
+        def device(progress=None, players=None, at='', **k):
+            v = g.context.browser.new_context(accept_downloads=True, **{'viewport': {'width': 390, 'height': 760}, **k}).new_page(); v.set_default_timeout(15000)
+            v.on('pageerror', lambda e: errors.append(str(e))); v.on('request', lambda q: outside.append(q.url) if not q.url.startswith((URL, 'data:', 'blob:')) else None)
+            if progress is not None: v.add_init_script(f"if(!localStorage.getItem('pip-players')){{localStorage.setItem('pip-lab',{json.dumps(json.dumps(progress))});localStorage.setItem('pip-players',{json.dumps(json.dumps(players or {'asked': True}))})}}")
+            v.goto(URL + at, wait_until='domcontentloaded'); return v
+        saved = lambda v, k='pip-lab': json.loads(v.evaluate('k=>localStorage.getItem(k)', k) or '{}')
+        finished = lambda s: {c for c in PUBLIC if s.get(c) == [1, 1, 1]}
+        def ask(v): v.click('#open'); v.wait_for_timeout(350); v.click('#tk')
+        v = device({}); ask(v); assert 'No ticket yet' in v.inner_text('#tbox'); v.click('[data-t=shut]'); v.context.close()
+        v = device(full, {'list': [{'id': 0, 'name': 'Secret', 'hue': 3}], 'on': 0, 'asked': True}); ask(v); v.wait_for_selector('.feed img')
+        code = re.search(r'Code (\S+)', v.get_attribute('.feed img', 'alt')).group(1); assert '9 chapters done' in v.get_attribute('.feed img', 'alt')
+        with v.expect_download() as d: v.click('[data-t=save]')
+        shot = Path(tempfile.mkdtemp()) / 'ticket.png'; d.value.save_as(shot); v.wait_for_timeout(1700); screen = shot.with_name('screen.png'); v.screenshot(path=screen)
+        v.click('[data-t=send]'); assert code in v.inner_text('.mail') and 'Secret' not in v.inner_text('.mail') and v.get_attribute('#mailbox a', 'href').startswith('mailto:?subject=')
+        assert v.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('tix'))"), 'the ticket page is too wide'
+        v.context.close()
+        # the saved picture, a screenshot and the typed code all work on a new device
+        for way in (shot, screen, code.lower().replace('0', 'o').replace('-', ' ')):
+            v = device(); v.click('[data-w=ticket]')
+            if isinstance(way, str): v.fill('#tcode', code[:-1] + ('0' if code[-1] != '0' else '2')); v.click('#tform .go2'); assert 'not quite right' in v.inner_text('#tmsg'); v.fill('#tcode', way); v.click('#tform .go2')
+            else: v.set_input_files('#tfile', way)
+            v.click('[data-t=add]'); s = saved(v); assert finished(s) == set(PUBLIC[:9]) and PUBLIC[9] not in s and '9 chapters are back' in v.inner_text('#say'), (way, s)
+            v.reload(wait_until='domcontentloaded'); assert v.locator('.path .fin').count() == 9 and not v.is_visible('#hello'), 'the chapters did not stay'
+            v.context.close()
+        # a picture that is not a ticket
+        v = device(); v.click('[data-w=ticket]'); v.set_input_files('#tfile', ROOT / 'apple-touch-icon.png'); v.wait_for_function("document.getElementById('tmsg').textContent.startsWith('No ticket')"); v.context.close()
+        # the scanned link asks which player it is for, keeps what that player had, and leaves the address clean
+        two = {'list': [{'id': 0, 'name': 'Mina', 'hue': 1}, {'id': 1, 'name': 'Leo', 'hue': 2}], 'on': 0, 'asked': True}
+        v = device({PUBLIC[20]: [1, 1, 1], 'last': PUBLIC[20]}, two, '#t-' + code); assert v.is_visible('#tix') and '#' not in v.url and v.locator('#tbox .kid').count() == 2
+        v.click('#tbox .kid[data-p="1"]'); assert finished(saved(v, 'pip-lab-1')) == set(PUBLIC[:9]) and finished(saved(v)) == {PUBLIC[20]} and 'Leo' in v.text_content('#who')
+        v.evaluate("h=>location.hash=h", '#t-' + code); v.click('#tbox .kid[data-p="0"]'); assert finished(saved(v)) == {PUBLIC[20], *PUBLIC[:9]}, 'a ticket removed progress'
+        v.evaluate("h=>location.hash=h", '#t-' + code); v.click('[data-t=new]'); v.fill('#nick', 'Ada'); v.click('#nform .go2'); assert finished(saved(v, 'pip-lab-2')) == set(PUBLIC[:9]); v.context.close()
+        # saying no changes nothing, and a broken link says so
+        v = device(at='#t-' + code); v.click('[data-t=shut]'); assert v.is_visible('#hello') and not finished(saved(v)); v.context.close()
+        v = device(at='#t-ABCD'); assert 'not a whole ticket' in v.inner_text('#tmsg'); v.context.close()
+        assert not outside, outside
+        assert not errors, errors
+        print('Progress tickets pass.'); sys.exit()
     if part == 'iphone':
         v = g.context.browser.new_page()  # an iPhone's silent switch
         v.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});localStorage.setItem('pip-players',JSON.stringify({asked:true}))")
