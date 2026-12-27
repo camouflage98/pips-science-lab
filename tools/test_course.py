@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
+    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -158,7 +158,18 @@ with sync_playwright() as p:
         for n in (1, 3): pick('ft', n); click('#go'); g.wait_for_timeout(4300); assert 'it fell' in g.inner_text('#read'), f'base {n} survives'
         pick('ft', 2); click('#go')
 
-    PLAY = dict(erode=(erode, 1), quake=(quake, 0), static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
+    def crater():
+        click('#go'); g.wait_for_timeout(2200); assert now() == 'Challenge 1', 'a small rock is enough'
+        slide(rs=10); click('#go'); step('Challenge 2'); slide(rs=5, rv=20); click('#go'); g.wait_for_timeout(2200); assert now() == 'Challenge 2', 'a slow small rock is enough'
+        slide(rv=40); click('#go')
+    def lineup():
+        pick('po', 1)
+        for n in (3, 4, 2, 1): pick('po', n)
+        step('Challenge 2'); slide(ne=11); g.wait_for_timeout(1000); assert now() == 'Challenge 2', 'the wrong planet counts'
+        pick('gi', 3)
+
+    PLAY = dict(far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
+                erode=(erode, 1), quake=(quake, 0), static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
                 moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),

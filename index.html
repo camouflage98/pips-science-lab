@@ -434,6 +434,23 @@ const balloon=(q=0)=>{line([[0,-15],[0,-24]],'#8a6aa8',2.5);oval(0,0,13,15.5,'#e
 const treePic=(a=0)=>{for(const[x,y]of[[-34,26],[-17,42],[0,50],[17,42],[34,26]])line([[0,-2],[x*.45,y*.5],[x,y]],'#f0cf9a',4);lay(0,0,1,()=>{line([[0,2],[0,-34]],'#7a4a22',9);dot(-15,-42,17,'#2f9e66');dot(15,-42,17,'#2f9e66');dot(0,-58,20,'#3fb878')},a)};
 /* a wooden frame, with or without crossed braces */
 const frame=x=>{rect(-24,-22,48,44,'#ffcb2e');if(x){line([[-22,-20],[22,20]],'#7a3d14',5);line([[22,-20],[-22,20]],'#7a3d14',5)}line([[-24,-22],[24,-22],[24,22],[-24,22],[-24,-22]],'#2b1240',5)};
+/* a glowing star, and the eight planets, as small round pictures */
+const glow=(r,f,a=.3)=>{c.save();for(const q of[2.1,1.5]){c.globalAlpha=a;dot(0,0,r*q,f)}c.restore();dot(0,0,r,f);dot(0,0,r*.55,'#ffffffc0')};
+const PLA=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
+const globe=(i,r)=>{if(i===2)return earth(r);const f=['#a9a4a0','#f0cf8a','','#d0603a','#f0d2a4','#eccf8c','#a5e3ea','#4672dc'][i],ring=u=>{c.strokeStyle='#c9a565';c.lineWidth=r*.3;c.beginPath();c.ellipse(0,0,r*1.9,r*.42,-.12,u?0:Math.PI,u?Math.PI:T);c.stroke()};if(i===5)ring(0);dot(0,0,r,f);c.save();c.beginPath();c.arc(0,0,r,0,T);c.clip();
+ if(i===0)for(const[x,y,q]of[[-.4,-.3,.24],[.35,.1,.3],[-.25,.5,.18],[.3,-.6,.15]])dot(x*r,y*r,q*r,'#87827f');
+ if(i===1)for(const[y,h]of[[-.6,.16],[-.1,.2],[.45,.18]])oval(r*.1,y*r,r*.9,h*r,'#ddb25f',.2);
+ if(i===3){oval(-r*.3,r*.15,r*.7,r*.2,'#a8472a',.2);oval(r*.4,-r*.35,r*.42,r*.14,'#a8472a');oval(0,-r,r*.4,r*.2,'#fff')}
+ if(i===4||i===5)for(const[y,h,q]of[[-.72,.2,1],[-.34,.24,0],[.12,.18,1],[.42,.24,0],[.8,.2,1]])rect(-r,y*r,r*2,h*r,i===4?q?'#dcb07c':'#b5764a':q?'#dfbb70':'#cfa65a');
+ if(i===4){oval(r*.38,r*.3,r*.3,r*.17,'#d9482b');oval(r*.38,r*.3,r*.17,r*.08,'#f08a5c')}
+ if(i===7){oval(-r*.25,-r*.1,r*.3,r*.13,'#2c4fae');oval(r*.3,r*.4,r*.34,r*.06,'#a9c2ff')}
+ c.restore();if(i===5)ring(1)};
+/* four star pictures: the stars, then the lines that join them. The brightest star comes first */
+const PICS=[['Hunter',[[-22,-32],[20,-36],[-9,3],[0,0],[9,-3],[-20,38],[24,34]],[[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[0,1]]],['Lion',[[28,-6],[22,-26],[32,-38],[44,-34],[-18,-14],[-46,2],[-20,12]],[[3,2],[2,1],[1,0],[1,4],[4,5],[5,6],[6,0]]],['Scorpion',[[22,-16],[40,-36],[46,-20],[42,-4],[12,2],[8,20],[-4,34],[-22,34],[-32,22],[-24,12]],[[0,1],[0,2],[0,3],[0,4],[4,5],[5,6],[6,7],[7,8],[8,9]]],['Flying horse',[[-22,-24],[20,-24],[20,16],[-22,16],[36,26],[48,14],[40,-38]],[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[1,6]]]];
+const starPic=(i,s=1,a=1)=>{const[,p,l]=PICS[i];c.save();c.globalAlpha=a;for(const[u,v]of l)line([p[u],p[v]],'#8fb4ff',2/s**.5);p.forEach((q,j)=>dot(...q,(j?3.4:5)/s**.4,j?'#fff':'#ffe9a8'));c.restore()};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+/* a space rock */
+const rock=r=>{const p=[];for(let i=0;i<9;i++){const a=i*T/9,q=r*(.86+.16*Math.sin(i*2.7));p.push([Math.cos(a)*q,Math.sin(a)*q])}shape(p,'#8d7f78');dot(-r*.25,-r*.2,r*.24,'#6f625c');dot(r*.35,r*.2,r*.17,'#6f625c');dot(r*.1,-r*.5,r*.12,'#6f625c')};
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
 const M=[
@@ -680,6 +697,124 @@ const M=[
   pip(c,72,454,1.15,!z.fell);c.fillStyle='#ffcb2e';c.beginPath();c.ellipse(72,384,46,34,0,Math.PI,0);c.fill();rect(19,378,106,11,'#e0a818',5);rect(65,348,14,34,'#ffe27a',5);
   text(z.two?'Big earthquake':'Small earthquake',400,40,'#2b1240',26);
   read(`${n} ${n===1?'floor':'floors'}, ${z.two?['hard ground','rubber pads','stilts'][z.ft]:z.fr?'crossed braces':'plain walls'}${z.fell?': it fell':z.run===2?': still standing':''}`)}},
+{id:'far',name:'Compare it',title:'Near and far stars',ic:'<rect x="3" y="3" width="34" height="34" rx="9" fill="#1d1c4a" stroke="#2b1240" stroke-width="3"/><path d="M14 9l3 8 8 1-6 5 2 8-7-4-7 4 2-8-5-5 8-1z" fill="#ffcb2e"/><circle cx="30" cy="11" r="3" fill="#8fb4ff"/>',
+ goals:["Make the small star look brighter than the giant star.", "Make both stars look just as bright."],point:["ds", "dg"],
+ intro:"Some stars in the night sky look bright, and some look faint. Is a bright star always a bigger star? Let's find out.",
+ say:["Here is a small star and a giant star. The giant really shines 4 times as much. Move the stars, and look at our sky. Can the small star look brighter?", "Now make them look the same. Remember, the giant star really gives out 4 times as much light. Where must it go?"],
+ hint:["Bring the small star very close to us, or send the giant star far away.", "The giant must be farther away than the small star. Try 2 times as far."],
+ done:["The small star looks brighter, because it is much closer. So you can't tell how big a star is just by looking.", "They match! When a star is 2 times as far away, it looks only one quarter as bright. So the giant looks just like the small star."],
+ wrong:"Not quite. Think about the small star. What made it look brighter?",
+ recap:"So remember: how bright a star looks depends on its real light, and on how far away it is. Our Sun looks so bright because it is so close.",
+ q:'Why does our Sun look so much brighter than the other stars?',o:['It is the biggest star of all','It is much closer to us','The other stars are switched off'],a:1,why:'The Sun is a medium star. The other stars are very, very far away.',
+ home:'Ask a grown-up to hold a flashlight in a dark hallway. Look at the wall it lights up, not into the light. What happens to the light on the wall as they step back?',
+ gu:'Compare it: how bright a star looks depends on its real light and its distance. Two times as far means one quarter as bright. The stars here are made up. After the Sun, the nearest star is about 4 light-years away.',
+ cm:{g:'The giant star looks brighter now.',s:'The small star looks brighter now!',e:'They look the same from here.'},
+ ctl:()=>slider('ds','Small star: near to far',1,10,6,.5)+slider('dg','Giant star: near to far',1,10,4,.5),
+ step(n){z={two:n,x:z.x||6,X:z.X||4};$('ds').value=n?4:6;$('dg').value=n?3:4},
+ init(){z={};this.step(0)},
+ draw(dt){const m=this.cm,s=V('ds'),g=V('dg'),q=4*s*s/g/g,same=Math.abs(q-1)<.05;ease('x',s,10,dt);ease('X',g,10,dt);sky('#0d1030','#1d1c4a');stars();
+  const px=d=>200+d*54;for(const y of[82,212]){line([[px(1),y],[px(10),y]],'#ffffff30',3);for(let i=1;i<=10;i++)line([[px(i),y-6],[px(i),y+6]],'#ffffff50',3)}
+  lay(px(z.X),82,1,()=>glow(27,'#8fb4ff'));lay(px(z.x),212,1,()=>glow(14,'#ffd23d'));text('Giant star',px(z.X),140,'#c9d8ff',21);text('Small star',px(z.x),252,'#ffe9a8',21);
+  lay(70,300,1,()=>earth(130));pip(c,96,186,1,q<1.05);
+  rect(230,286,540,194,'#4a3f7a',22);rect(238,294,524,178,'#05061a',16);text('What we see in our sky',500,324,'#fff',22);const r=(L,d)=>4+27*Math.sqrt(L)/d;
+  lay(372,398,1,()=>glow(r(4,z.X),'#8fb4ff',.25));lay(628,398,1,()=>glow(r(1,z.x),'#ffd23d',.25));text('Giant',372,462,'#c9d8ff',20);text('Small',628,462,'#ffe9a8',20);
+  if(same)say(m.e);else say(q>1?m.g:m.s);hold(z.two,z.two?same:q<.95,dt);read(same?'Both look the same':q>1?'The giant star looks brighter':'The small star looks brighter')}},
+{id:'sign',name:'Find it',title:'Star pictures',ic:'<rect x="3" y="3" width="34" height="34" rx="9" fill="#1d1c4a" stroke="#2b1240" stroke-width="3"/><path d="M10 28l6-10 9 2 6-10" fill="none" stroke="#8fb4ff" stroke-width="2.5"/><g fill="#ffe9a8"><circle cx="10" cy="28" r="3.2"/><circle cx="16" cy="18" r="2.6"/><circle cx="25" cy="20" r="2.6"/><circle cx="31" cy="10" r="3.2"/></g>',
+ goals:["Find the month when the Scorpion shines at midnight.", "Find the month when the Lion hides behind the Sun."],point:["mn", "mn"],
+ intro:"Long ago, people joined the stars with lines and saw pictures. We call them constellations. You can't see every one of them all year long.",
+ say:["On the left is Earth on its trip around the Sun. On the right is our sky at midnight. Slide through the year, and find the Scorpion.", "Now look for the Lion. In one month it is on the far side of the Sun, up in the daytime sky. Which month is that?"],
+ hint:["At midnight we look away from the Sun. Move Earth until it is next to the Scorpion.", "The Sun must be between Earth and the Lion. Move Earth to the side opposite the Lion."],
+ done:["You found it! In June, the night side of Earth faces the Scorpion. So it is a summer star picture.", "The Lion is still there, but the Sun is in the way. It is up in the daytime, when the sky is too bright to see stars."],
+ wrong:"Not quite. Think about what moves in the picture on the left.",
+ recap:"So remember: as Earth travels around the Sun, our night side faces different stars. That is why each season has its own star pictures.",
+ q:'Why do we see different star pictures in summer and in winter?',o:['The stars turn off in summer','The wind blows the stars away','Earth moves around the Sun, so we look out in a new direction'],a:2,why:'At night we look away from the Sun, and that direction changes all year.',
+ home:'On a clear night, go outside with a grown-up and find a group of bright stars. Draw it, and write the date. Look for it again at the same time next month. Has it moved?',
+ gu:'Find it: how the stars we see at midnight change with the seasons. The Hunter is Orion, and the Flying horse is Pegasus. Sizes and distances are not to scale, and the months are for the middle of the night.',
+ cm:{v:['Hello, Hunter! Look for the three stars in a row. They are his belt.','There is the Lion! He shines in spring.','There is the Scorpion, with its curly tail!','There is the Flying horse! Its body is a big square.'],n:'We are between two star pictures. Keep going.'},
+ ctl:()=>slider('mn','Month: January to December',0,11,0),
+ step(n){z.two=n},
+ init(){z={a:1,two:0}},
+ draw(dt){const m=this.cm,v=V('mn'),D=(x=>x-T*Math.round(x/T)),to=(v+1)/12*T;z.a+=D(to-z.a)*Math.min(1,dt*7);const X=222,Y=262,at=(a,r)=>[X-Math.sin(a)*r,Y-Math.cos(a)*r];sky('#0d1030','#1d1c4a');stars();
+  c.strokeStyle='#ffffff44';c.lineWidth=3;c.setLineDash([4,10]);c.beginPath();c.arc(X,Y,104,0,T);c.stroke();c.setLineDash([]);
+  const[ex,ey]=at(z.a,104),k1=at(z.a-.34,225),k2=at(z.a+.34,225);shape([[ex,ey],k1,k2],'#8fb4ff38');lay(X,Y,1,()=>sun(27));
+  PICS.forEach((q,i)=>{const[x,y]=at(i*T/4,184),near=Math.abs(D(i*T/4-z.a))<.4;lay(x,y,.62,()=>starPic(i,.62,near?1:.55))});
+  lay(ex,ey,1,()=>{earth(20);c.fillStyle='#05061ab0';c.beginPath();c.arc(0,0,20.5,-z.a-Math.PI,-z.a);c.fill()});
+  rect(462,40,322,420,'#4a3f7a',24);c.save();c.beginPath();c.roundRect(471,49,304,402,17);c.clip();rect(471,49,304,402,'#05061a');for(let i=0;i<40;i++)dot(471+((i*71+z.a*96)%304+304)%304,60+i*47%300,1.4,'#ffffff90');
+  let sees=-1;PICS.forEach((q,i)=>{const d=D(z.a-i*T/4);if(Math.abs(d)<1.1){lay(623+d*210,218,1.7,()=>starPic(i,1.7));text(q[0],623+d*210,330,'#ffe9a8',24)}if(Math.abs(d)<.3)sees=i});
+  oval(623,470,220,72,'#1c3a2c');c.restore();pip(c,623,446,.9,sees>=0);text('Midnight in '+MON[v],623,84,'#fff',24);
+  if(z.two&&phase==='task'){const[x,y]=at(T/4,184);text('Lion',x,y+48,'#ffe9a8',22)}else if(phase==='task'){const[x,y]=at(T/2,184);text('Scorpion',x+92,y+16,'#ffe9a8',22)}
+  say(sees<0?m.n:m.v[sees]);hold(z.two,v===(z.two?8:5),dt);read(`${MON[v]}: ${sees<0?'between pictures':PICS[sees][0]}`)}},
+{id:'eclipse',name:'Block it',title:'Hide the Sun',ic:'<circle cx="20" cy="20" r="16" fill="#ffcb2e" stroke="#2b1240" stroke-width="3"/><circle cx="23" cy="20" r="11.5" fill="#2b1240"/>',
+ goals:["Move the Moon so its shadow lands on Earth.", "Move the Moon into Earth's shadow."],point:["an", "hi"],
+ intro:"Sometimes, for a few minutes, the day turns dark. The Moon has moved in front of the Sun! We call it an eclipse.",
+ say:["Sunlight comes from the left. The Moon goes around Earth, but its path is a little tilted. So it can be too high or too low. Can you put its shadow on Earth?", "Earth makes a long shadow too, on its night side. Can you hide the Moon in it?"],
+ hint:["Put the Moon between the Sun and Earth. Then slide its height to the middle.", "Move the Moon to the side away from the Sun. Then slide its height to the middle."],
+ done:["That is a solar eclipse! In the Moon's small shadow, the day goes dark. Never look at the Sun without special eclipse glasses.", "That is a lunar eclipse! The Moon turns dark red, because a little sunlight bends through Earth's air and reaches it."],
+ wrong:"Not quite. Remember our three balls in a line. Which one was in the middle?",
+ recap:"So remember: an eclipse happens when the Sun, Earth and Moon line up, and one of them is in the other's shadow.",
+ q:'What happens in a solar eclipse?',o:['The Moon blocks the light of the Sun','The Sun goes out for a while','A cloud covers the Sun'],a:0,why:'The Moon passes between us and the Sun, and its shadow falls on Earth.',
+ home:'In a dark room, use a lamp as the Sun and hold a ball at arm\'s length as the Moon. Turn slowly on the spot. When does the ball hide the lamp? When is it in the shadow of your head?',
+ gu:'Block it: solar and lunar eclipses, and why they do not happen every month. The tilt of the Moon\'s path is really about 5 degrees. Sizes and distances are not to scale. Look at a solar eclipse only through certified eclipse glasses.',
+ cm:{hi:'So close! The Moon is too high, so the shadow misses.',lo:'So close! The Moon is too low, so the shadow misses.',side:'No eclipse here. The Moon is off to the side.'},
+ ctl:()=>slider('an','Moon: once around Earth',0,360,90,3)+slider('hi','Height: low to high',-4,4,3),
+ step(n){z.two=n;$('an').value=90;$('hi').value=n?-3:3},
+ init(){z={two:0,a:90,h:3};this.step(0)},
+ draw(dt){const m=this.cm,a=V('an'),h=V('hi');ease('a',a,12,dt);ease('h',h,12,dt);const q=z.a*T/360,X=570,Y=190,mx=X+Math.cos(q)*170,my=Y+Math.sin(q)*38-z.h*17,E=46,off=a>180?a-360:a,S=Math.abs(a-180)<=9,L=Math.abs(off)<=9,sol=S&&h===0,lun=L&&Math.abs(h)<=1;sky('#0d1030','#1d1c4a');stars();
+  c.save();c.globalAlpha=.16;shape([[0,60],[X,Y-E],[X,Y+E],[0,320]],'#ffe27a');c.restore();lay(0,Y,1,()=>glow(84,'#ffd23d',.18));
+  shape([[X,Y-E],[800,Y-30],[800,Y+30],[X,Y+E]],'#000000b0');text('Shadow',738,Y+60,'#c9b8ee',20);
+  c.strokeStyle='#ffffff50';c.lineWidth=3;c.setLineDash([4,10]);c.beginPath();c.ellipse(X,Y-z.h*17,170,38,0,0,T);c.stroke();c.setLineDash([]);
+  const luna=()=>{if(Math.cos(q)<-.5)shape([[mx,my-14],[mx+150,my-5],[mx+150,my+5],[mx,my+14]],'#000000a0');dot(mx,my,16,'#4a4678');c.fillStyle=lun?'#c2512f':'#fff3d1';c.beginPath();c.arc(mx,my,16,lun?0:Math.PI/2,lun?T:Math.PI*1.5);c.fill()},back=Math.sin(q)<-.02;if(back)luna();
+  lay(X,Y,1,()=>{earth(E);c.fillStyle='#05061a99';c.beginPath();c.arc(0,0,E+.5,-Math.PI/2,Math.PI/2);c.fill()});if(sol)oval(X-E+7,Y,6,12,'#120a20');if(!back)luna();
+  /* the view from Earth */
+  rect(232,322,336,164,'#4a3f7a',22);c.save();c.beginPath();c.roundRect(240,330,320,148,15);c.clip();if(Math.abs(a-180)<=48){const dx=(z.a-180)*2.2,dy=-z.h*24,cov=clamp(1-Math.hypot(dx,dy)/60,0,1);rect(240,330,320,148,mix([110,190,240],[16,14,48],cov**2));if(cov>.9)lay(400,404,1,()=>glow(38,'#fff3d1',.35));else lay(400,404,1,()=>glow(38,'#ffd23d',.15));dot(400+dx,404+dy,39,mix([84,150,200],[8,6,26],cov))}
+  else{rect(240,330,320,148,'#05061a');lay(400,404,1,()=>{phaseOf(40,Math.PI+z.a*T/360);c.beginPath();c.arc(0,0,40.5,0,T);c.clip();const o=z.a>180?z.a-360:z.a;if(Math.abs(o)<40)dot(o*3.4,z.h*34,82,'#7a2412d8')})}c.restore();
+  text(Math.abs(a-180)<=48?'The Sun, from Earth':'The Moon, from Earth',400,352,'#fff',20);pip(c,110,482,1.15,sol||lun);
+  say(S&&!sol||L&&!lun?h>0?m.hi:m.lo:S||L?'':m.side);hold(z.two,z.two?lun:sol,dt);read(sol?'Solar eclipse':lun?'Lunar eclipse':S||L?h>0?'The Moon is too high':'The Moon is too low':'No eclipse')}},
+{id:'lineup',name:'Line it up',title:'Planet line-up',ic:'<circle cx="6" cy="20" r="4" fill="#a9a4a0" stroke="#2b1240" stroke-width="2.5"/><circle cx="17" cy="20" r="5" fill="#3b8fdc" stroke="#2b1240" stroke-width="2.5"/><circle cx="31" cy="20" r="7.5" fill="#f0d2a4" stroke="#2b1240" stroke-width="2.5"/><path d="M24 22h14" stroke="#b5764a" stroke-width="3"/>',
+ goals:["Put the four rocky planets in order from the Sun.", "Line up Earths all the way across Jupiter."],point:["po", "ne"],
+ intro:"Eight planets go around our Sun. The four closest are small and rocky. The other four are giants, made mostly of gas or icy stuff.",
+ say:["Here are the four rocky planets, all mixed up. Press them in order, starting next to the Sun. Which one comes first?", "Now meet the giants. How many Earths would fit in a line across Jupiter? Choose Jupiter, then add Earths until they reach the other side."],
+ hint:["The order is Mercury, Venus, Earth, and then Mars.", "Choose Jupiter first. Then add more than 10 Earths."],
+ done:["Mercury, Venus, Earth, Mars! We live on the third planet from the Sun.", "It takes about 11 Earths to reach across Jupiter! It is the biggest planet that goes around our Sun."],
+ wrong:"Not quite. Think about the four small planets close to the Sun. What are they made of?",
+ recap:"So remember: Mercury, Venus, Earth and Mars are small and rocky. Jupiter, Saturn, Uranus and Neptune are giants, far from the Sun.",
+ q:'Which planets are closest to the Sun?',o:['The giant planets','The small, rocky planets','The planets with the biggest rings'],a:1,why:'Mercury, Venus, Earth and Mars are the closest, and all four are rocky.',
+ home:'Make Earth from a ball of clay as big as a grape. Now find something round that is about 11 grapes wide. That is how big Jupiter would be!',
+ gu:'Line it up: the order of the planets and their real sizes. In the first picture, sizes and distances are not to scale. In the second one, the widths of the planets are to scale.',
+ cm:{n:'Hmm, another planet is closer to the Sun than that one.',p:['Mercury is the smallest planet, and the closest to the Sun.','Venus is the hottest planet. Thick air keeps its heat in.','That is our home, Earth!'],j:'That is one giant planet! Now try Jupiter.',few:'There is still room for more Earths.',many:'Too many! Some Earths are sticking out.'},
+ ctl:()=>'<div id="c0">'+pick('po',['Mars','Earth','Mercury','Venus'],-1)+'</div><div class="set" id="c1" hidden>'+pick('gi',['Neptune','Saturn','Jupiter'],0)+slider('ne','Earths: 0 to 14',0,14,0)+'</div>',
+ step(n){z={two:n,n:0,pop:0,g:0,r:70,e:0};$('c0').hidden=n>0;$('c1').hidden=n<1;setPick('po',-1);setPick('gi',0);$('ne').value=0},
+ init(){const m=this.cm;this.step(0);onpick('po',i=>{const at=[2,3,1,0].indexOf(i);if(at<z.n){setPick('po',-1);return}if(at===z.n){z.n++;z.pop=1;if(z.n===4)win(0);else tell(m.p[at])}else{setPick('po',-1);tone(200,.12,.05);tell(m.n)}});onpick('gi',i=>{z.g=i;if(i<2)tell(m.j)})},
+ draw(dt){const m=this.cm;sky('#0d1030','#1d1c4a');stars();z.pop=Math.max(0,z.pop-dt*3);
+  if(!z.two){lay(0,220,1,()=>glow(112,'#ffd23d',.16));for(let i=0;i<4;i++){const x=248+i*146,r=[24,37,39,29][i],on=i<z.n;c.strokeStyle='#ffffff30';c.lineWidth=3;c.beginPath();c.arc(0,220,x,-.75,.75);c.stroke();if(on)lay(x,220,1+(i===z.n-1?z.pop*.25:0),()=>globe(i,r));else{dot(x,220,38,'#2a2860');c.strokeStyle='#ffffff90';c.stroke();text(i+1,x,232,'#fff',34)}if(on)text(PLA[i],x,298,'#fff',24)}
+   pip(c,100,480,1.2,z.n===4);read(z.n?`${z.n} of 4 in order`:'Which one is closest to the Sun?');return}
+  const N=V('ne'),R0=17,k1=[3.9,9.1,11][z.g];ease('r',R0*k1,8,dt);ease('e',N,14,dt);const X=400,Y=235,G=[7,5,4][z.g];lay(X,Y,1,()=>globe(G,z.r));
+  const l=X-R0*k1;line([[l,Y-30],[l,Y+30]],'#ffe14d',5);line([[X+R0*k1,Y-30],[X+R0*k1,Y+30]],'#ffe14d',5);for(let i=0;i<Math.ceil(z.e-.02);i++)lay(l+R0*(2*i+1),Y,Math.min(1,z.e-i),()=>{dot(0,0,R0,'#0d1030');earth(R0-1)});
+  text(PLA[G],X,474,'#fff',28);pip(c,70,484,.95,z.g===2&&N===11);if(z.g===2&&N)say(N<11?m.few:N>11?m.many:'');hold(1,z.g===2&&N===11,dt);read(`${N} ${N===1?'Earth':'Earths'} across ${PLA[G]}`)}},
+{id:'crater',name:'Crash it',title:'Make a crater',ic:'<path d="M3 28c6 0 5 7 17 7s11-7 17-7v9H3z" fill="#9a9cb0" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="19" r="6" fill="#8d7f78" stroke="#2b1240" stroke-width="3"/><path d="M26 13l7-9M20 11l4-7" stroke="#ff8a3d" stroke-width="3.5" stroke-linecap="round"/>',
+ goals:["Make a crater more than 100 meters wide.", "Do it again, with a rock only 5 meters wide."],point:["rs", "rv"],
+ intro:"Look at the Moon, and you can see round marks all over it. They are craters. Rocks from space made them, by crashing into the ground.",
+ say:["Let's aim a space rock at an empty part of the Moon. Choose how big it is, then let it crash. Can you make a crater more than 100 meters wide?", "Now use a small rock, 5 meters wide or less. How else could you make a big crater?"],
+ hint:["A bigger rock makes a bigger crater. Slide the rock nearly all the way up.", "Keep the rock at 5 meters, and make it fly much faster."],
+ done:["Boom! A big rock carries a lot of energy, so it throws out a lot of ground.", "Speed did it! A fast rock carries much more energy than a slow one. The rock itself is smashed to bits."],
+ wrong:"Not quite. Think about the small, fast rock. Where did that big crater come from?",
+ recap:"So remember: big rocks and fast rocks carry more energy, so they make bigger craters. A crater is much wider than the rock that made it.",
+ q:'A small rock hits the Moon very, very fast. What does it make?',o:['A hole just as wide as the rock','No mark at all','A crater much wider than the rock'],a:2,why:'The energy of the crash throws ground out in all directions.',
+ home:'Fill a deep tray with flour, and put a little cocoa on top. Drop a marble from knee height, then from shoulder height. Measure the two craters. Which is wider?',
+ gu:'Crash it: how size and speed change an impact crater. The sizes come from a simplified model of the Moon. Earth has fewer craters to see, because small rocks burn up in the air, and wind, water and moving ground wear old craters away.',
+ cm:{s:'A nice little crater. What would make a bigger one?',b:'Wow, look at the ground fly!',r:'That is a big crater! But this time, use a rock of 5 meters or less.',v:'The rock is small enough. Now give it more speed.'},
+ ctl:()=>slider('rs','Rock: 1 to 10 meters wide',1,10,3)+slider('rv','Speed: slow to fast',10,40,15)+'<button class="big" id="go">Crash!</button>',
+ step(n){z={two:n,t:-1,w:0,to:0};$('rs').value=n?5:3;$('rv').value=15},
+ init(){z={};this.step(0);const f=()=>{if(z.t>=1){z.t=-1;z.w=z.to=0}};$('rs').oninput=$('rv').oninput=f;$('go').onclick=()=>{if(z.t>=0&&z.t<2)return;z.w=0;z.t=0;z.s=V('rs');z.v=V('rv');z.to=Math.round(14*z.s*(z.v/20)**.6);tone(420,.3,.05);tone(300,.3,.05,'triangle',.2)}},
+ draw(dt){const m=this.cm,X=400,Y=352,U=2.1;sky('#05061a','#1d1c4a');stars();lay(690,84,1,()=>earth(36));
+  if(z.t>=0){const o=z.t;z.t+=dt*(z.t<1?1.6+z.v/25:1.4);if(o<1&&z.t>=1){z.t=1;tone(70,.5,.14);tone(48,.6,.12,'triangle',.05)}if(z.t>=1)z.w=z.to*Math.min(1,(z.t-1)*3);if(o<2&&z.t>=2){const d=z.to;if(!z.two){if(d>100)win(0);tell(d>100?m.b:m.s)}else{if(d>100&&z.s<=5)win(1);tell(d>100?z.s>5?m.r:m.b:m.v)}}}
+  const sh=z.t>=1&&z.t<1.6&&!calm?Math.sin(time*60)*4*(1.6-z.t):0;c.save();c.translate(0,sh);rect(-10,222,820,300,'#a9abbd');oval(150,226,220,26,'#a9abbd');oval(640,228,260,30,'#a9abbd');oval(400,232,240,22,'#a9abbd');for(const[x,y,r]of[[90,300,44],[720,300,38],[250,268,22],[590,262,18],[60,430,30],[748,436,40]]){oval(x,y,r*1.14,r*.4,'#c3c5d4');oval(x,y+2,r,r*.31,'#83859b')}
+  const w=z.w*U/2;if(w>1){for(let i=0;i<14;i++){const a=i*T/14;shape([[X+Math.cos(a-.09)*w,Y+Math.sin(a-.09)*w*.36],[X+Math.cos(a)*w*(1.5+i%3*.16),Y+Math.sin(a)*w*.36*(1.5+i%3*.16)],[X+Math.cos(a+.09)*w,Y+Math.sin(a+.09)*w*.36]],'#cfd1de')}oval(X,Y,w*1.13,w*.42,'#d6d8e4');oval(X,Y+2,w,w*.35,'#6d6f86');oval(X,Y+w*.07+2,w*.82,w*.26,'#54566c')}
+  c.restore();if(z.t>=1&&z.t<2.2)for(let i=0;i<26;i++){const q=z.t-1,a=-Math.PI*(.12+.76*(i*.618%1)),v=(120+i*37%150)*(.5+z.to/160);const x=X+Math.cos(a)*v*q*1.5,y=Y+Math.sin(a)*v*q*2+q*q*260;if(y<Y+40)dot(x,y,3+i%4,'#d6d8e4')}
+  /* how wide 100 meters is */
+  const g=50*U;line([[X-g,452],[X+g,452]],'#2b1240',5);line([[X-g,440],[X-g,464]],'#2b1240',5);line([[X+g,440],[X+g,464]],'#2b1240',5);text('100 meters',X,486,'#2b1240',22);
+  const s=z.t>=0&&z.t<2?z.s:V('rs'),r=8+s*2.2;if(z.t<1){const u=Math.max(0,z.t)**1.4,x=190+u*(X-190),y=92+u*(Y-92),f=z.t>=0?z.v:V('rv');for(const q of[-1,0,1])line([[x-r*1.1-q*r*.35,y-r*1.3+q*r*.5],[x-r*1.1-q*r*.35-f*1.6,y-r*1.3+q*r*.5-f*1.7]],'#ffb13d',5);lay(x,y,1,()=>rock(r),z.t*3)}
+  pip(c,64,398,.95,z.w>100);read(z.t>=1?`Crater: ${Math.round(z.w)} meters wide`:`${s} ${s===1?'meter':'meters'} wide, ${z.t>=0?z.v:V('rv')} km each second`)}},
 {id:'coaster',name:'Ride it',title:'Roller coaster',ic:'<path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#2b1240" stroke-width="7" stroke-linecap="round"/><path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#ff5a3d" stroke-width="3" stroke-linecap="round"/>',
  goals:["Get Pip's car over the second hill.", "Go 20 meters a second at the bottom."],point:["h1", "h1"],
  intro:"High on a hill, I have stored energy, just from being up here. It is called potential energy. When I roll down, it turns into moving energy, called kinetic energy.",
@@ -1496,6 +1631,17 @@ quake:{fr:[0,1].map(i=>()=>{room('#ffeccf');lay(0,2,1,()=>frame(i))}),
  fl:row((i,s)=>{const r=Math.min(1,s);rect(-17*r,-13*r,34*r,27*r,['#ff8a3d','#ffcb2e','#2fb37c','#4b96f0','#a77be0'][i-1],3);for(const q of[-8,8])rect((q-4.5)*r,-6*r,9*r,12*r,'#dff4ff',1.5)}),
  go:()=>{rect(-15,8,30,8,'#26113b',3);rect(-9,-13,18,20,'#ffcb2e',1);for(const s of[-1,1])for(const q of[0,1])line([[s*(15+q*5),-9+q*2],[s*(18+q*5),-3],[s*(15+q*5),3-q*2]],'#26113b',3)},
  tap:()=>z.run===1?[]:[[400,430,200,()=>$('go').click(),18],[400,414-z.h-V('fl')*28,92,()=>{put('fl',V('fl')%5+1);tone(420,.09,.05)},V('fl')*28]]},
+far:{ds:bar((w,u)=>{groove(w,fade(w,'#6a5a2a','#0d1030'),30);for(let i=0;i<10;i++)dot(26+i*(w-52)/9,30,1.8,'#ffffff90')},u=>glow(15-u*11,'#ffd23d',.3),{bg:'#0d1030'}),dg:bar((w,u)=>{groove(w,fade(w,'#3f57a0','#0d1030'),30);for(let i=0;i<10;i++)dot(26+i*(w-52)/9,30,1.8,'#ffffff90')},u=>glow(20-u*13,'#8fb4ff',.3),{bg:'#0d1030'}),
+ drag:()=>[{x:200+V('ds')*54,y:212,g:[200+V('ds')*54,178],d:0,move(x){put('ds',(x-200)/54)}},{x:200+V('dg')*54,y:82,g:[200+V('dg')*54,38],d:0,move(x){put('dg',(x-200)/54)}}]},
+sign:{mn:bar(w=>{groove(w,fade(w,'#9fc6ff','#a8e6a0','#ffe07a','#ffb06a','#9fc6ff'),24)},(u,v)=>{sun(6);const a=(v+1)/12*T;lay(-Math.sin(a)*14,-Math.cos(a)*14,1,()=>earth(5.5))},{bg:'#1d1c4a'}),
+ drag:()=>{const a=(V('mn')+1)/12*T;return[{x:222-Math.sin(a)*104,y:262-Math.cos(a)*104,g:[222-Math.sin(a)*66,262-Math.cos(a)*66],d:2,move(x,y){let q=Math.atan2(222-x,262-y)/T*12-1;put('mn',(Math.round(q)+24)%12)}}]}},
+eclipse:{an:bar((w,u)=>{groove(w,fade(w,'#0d1030','#ffd23d','#0d1030'),26)},(u,v)=>{earth(8);const a=v*T/360;dot(Math.cos(a)*15,Math.sin(a)*8,4.5,'#fff3d1')},{bg:'#1d1c4a'}),
+ hi:bar(w=>{groove(w,'#0d1030',30);line([[w/2,17],[w/2,43]],'#ffe14d',4);line([[24,38],[w-24,22]],'#ffffff70',3)},(u,v)=>{line([[-19,0],[19,0]],'#ffffff80',2);dot(0,-v*3,7,'#fff3d1');if(v){const s=Math.sign(v);arrow(13,s*8,13,-s*8,'#ffcb2e',3)}},{bg:'#1d1c4a'}),
+ drag:()=>{const a=V('an')*T/360,h=V('hi');return[{x:570+Math.cos(a)*170,y:190+Math.sin(a)*38-h*17,g:[570+Math.cos(a)*170,190+Math.sin(a)*38-h*17-34],d:2,move(x,y,dx,dy,o){o.p??=[570+Math.cos(a)*170,190+Math.sin(a)*38-h*17];const f=o.s??=Math.sin(a)>=0?1:-1,q=clamp((o.p[0]+dx-570)/170,-1,1);let d=Math.acos(q)/T*360;if(f<0)d=360-d;put('an',d);const s=Math.sin(d*T/360)*38;put('hi',Math.round((190+s-o.p[1]-dy)/17))}}]}},
+lineup:{po:[3,2,0,1].map(i=>()=>{night();globe(i,[16,23,24,18][i])}),gi:[7,5,4].map(i=>()=>{night();globe(i,[0,0,0,0,29,18,0,16][i])}),ne:row((i,s)=>earth(12*Math.min(1,s*1.5)),{lit:'#1d1c4a'})},
+crater:{rs:bar((w,u,v,x)=>shape([[18,36],[w-18,14],[w-18,46],[18,42]],'#6f625c'),u=>rock(6+u*12),{bg:'#1d1c4a'}),rv:bar((w,u,v,x)=>{groove(w,'#0d1030',34);for(let q=0;q<9;q++){const X=30+q*(w-60)/8;if(X<x-20)line([[X-5,22],[X+4,30],[X-5,38]],['#ffe14d','#ffb13d','#ff7a3d'][q/3|0],5)}},u=>{for(const q of[-6,0,6])line([[-3-Math.abs(q)*.4,q],[-9-u*9,q]],'#ffb13d',3);lay(7,0,1,()=>rock(8))},{bg:'#1d1c4a'}),
+ go:()=>{for(const[x,y]of[[-15,-15],[-7,-19],[-19,-7]])line([[x,y],[x+10,y+10]],'#26113b',4);dot(3,3,8,'#26113b');line([[-18,17],[-8,17],[-3,20],[9,20],[14,17],[20,17]],'#26113b',4)},
+ tap:()=>z.t>=0&&z.t<2?[]:[[190,92,60,()=>$('go').click()],[400,352,150,()=>$('go').click(),70]]},
 coaster:{h1:bar((w,u,v,x)=>{groove(w,'#22123a',42);const Y=q=>47-Math.sin((q-18)/(w-36)*Math.PI*5)**2*(5+(q-18)/(w-36)*28);const p=[];for(let q=18;q<=w-18;q+=4)p.push([q,Y(q)]);for(let q=26;q<w-20;q+=14)line([[q,Y(q)],[q,49]],'#ffffff50',2.5);line(p,'#ff5a3d',5)},()=>lay(0,17,.46,cart),{bg:'#d8f1ff'}),
  go:()=>{const p=[];for(let q=-18;q<=18;q+=3)p.push([q,Math.sin(q/36*Math.PI)*13+2]);line(p,'#26113b',5);arrow(-6,-13,13,2,'#26113b',4.5)},
  drag:()=>z.run?[]:[{x:62,y:hillY(z.h1)-30,g:[128,hillY(z.h1)-26],r:64,d:1,move(x,y,dx,dy,o){o.v??=V('h1');put('h1',o.v-dy/HILL)}}],
@@ -1598,7 +1744,7 @@ const starCo=h=>{let i=1;while(i<5&&h>STAR[i][0])i++;return mix(STAR[i-1][1],STA
 const COURSE=[
  {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color','static','heat','coaster'],soon:[],two:['coaster']},
  {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig'],soon:['erode','quake']},
- {name:'Space',ids:['spin','year','season','launch','star'],soon:[]},
+ {name:'Space',ids:['spin','year','season','launch','star'],soon:['far','sign','eclipse','lineup','crater']},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:[]},
  {name:'Animals',ids:['hide','beak','warm','grow','fly'],soon:[]},
  {name:'Machines',ids:['bridge','gears','pulley','wind','chute'],soon:[]}
