@@ -217,8 +217,8 @@ with sync_playwright() as p:
         # the progress page waits for the adult question every time
         click('[data-w=parent]'); assert not g.locator('.rep').count(); adult(False); assert not g.locator('.rep').count(), 'a wrong sum opened the progress page'
         adult(); reps = g.locator('.rep'); assert reps.count() == 2
-        assert '2 of 36' in reps.nth(0).inner_text() and 'Working on: Shape a sound' in reps.nth(0).inner_text()
-        assert '1 of 36' in reps.nth(1).inner_text() and 'more than one try: Jump on other worlds' in reps.nth(1).inner_text() and 'today' in reps.nth(1).inner_text()
+        assert f'2 of {len(PUBLIC)}' in reps.nth(0).inner_text() and 'Working on: Shape a sound' in reps.nth(0).inner_text()
+        assert f'1 of {len(PUBLIC)}' in reps.nth(1).inner_text() and 'more than one try: Jump on other worlds' in reps.nth(1).inner_text() and 'today' in reps.nth(1).inner_text()
         for w in (360, 1280):
             g.set_viewport_size({'width': w, 'height': 800}); assert g.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('parent'))"), f'the progress page is too wide at {w}'
         reps.nth(1).locator('[data-d=name]').click(); g.fill('.rep input', 'Leo'); g.keyboard.press('Enter'); assert get('pip-players')['list'][1]['name'] == 'Leo'
@@ -302,7 +302,7 @@ with sync_playwright() as p:
         print('Pictures and moving things by hand pass.'); sys.exit()
     if part.startswith('subject'):
         # a child plays one subject in order, with every earlier subject finished
-        n = int(part[7:]); title, ids = SUBJECTS[n]
+        n = int(part[7:]); title, ids = SUBJECTS[n]; two = re.findall(r'\w+', ''.join(re.findall(r"two:\[([^\]]*)\]", SRC)))
         before = [c for _, i in SUBJECTS[:n] for c in i]
         g.evaluate("s=>localStorage.setItem('pip-lab',s)", done(before)); g.reload(wait_until='domcontentloaded')
         choose(ids[1]); g.wait_for_timeout(200)
@@ -312,7 +312,7 @@ with sync_playwright() as p:
         for i, name in enumerate(ids):
             assert g.locator('.path [aria-current=step]').get_attribute('data-id') == name, f'{name} did not open next'
             lesson(name)
-            if i < len(ids) - 1: click('[data-a=next]')
+            if i < len(ids) - 1: click('[data-a=up]' if ids[i + 1] in two and name not in two else '[data-a=next]')
         if n < len(SUBJECTS) - 1:
             assert any(f'You finished every {title} chapter! Pick another subject next.' in c for c in clips.values()), f'{title} has no closing line'
             click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[n + 1][1][0], 'the next subject did not open'
