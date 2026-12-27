@@ -422,6 +422,14 @@ const magnetBar=(same,s=1)=>lay(0,0,s,()=>{rect(-22,-8,22,16,same?'#2f7fd6':'#e5
 /* clay from a ball (0) to a wide boat (1), as wide as 2*(12+s*14) */
 const clay=(s,q=1)=>{const rx=(11+s*26)*q,d=(12+s*4)*q,lid=(11*Math.max(0,1-s*3))*q;c.fillStyle='#d9713f';c.beginPath();c.moveTo(-rx,0);c.ellipse(0,0,rx,d,0,Math.PI,0,true);c.ellipse(0,0,rx,Math.max(.1,lid),0,0,Math.PI,true);c.fill();if(s>.25)oval(0,0,rx*.8,d*.28,'#a84f26')};
 const roundArrow=(r,f)=>{c.strokeStyle=f;c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(0,0,r,-2.6,-.5);c.stroke();lay(Math.cos(-.5)*r,Math.sin(-.5)*r,1,()=>shape([[-7,-3],[7,-3],[1,8]],f))};
+/* the three cups, cut open to show the cocoa, 160 wide and 170 high, standing on 0,0. hot is 1 for hot cocoa and 0 for room temperature */
+const cup=(i,hot=1)=>{const w=[11,16,24][i],f=['#93a2b5','#e5604a','#fffdf5'][i],e=['#66758a','#b8402e','#d8cfe0'][i],s=[0,0,10][i];if(i===1){c.strokeStyle=e;c.lineWidth=18;c.beginPath();c.arc(82,-88,38,-1.4,1.4);c.stroke();c.strokeStyle=f;c.lineWidth=11;c.beginPath();c.arc(82,-88,38,-1.4,1.4);c.stroke()}
+ shape([[-82,-172],[82,-172],[82-s,0],[-82+s,0]],e);shape([[-78,-168],[78,-168],[78-s,-4],[-78+s,-4]],f);shape([[-80+w,-172],[80-w,-172],[80-w-s*.9,-w],[-80+w+s*.9,-w]],'#fbeede');shape([[-80+w,-146],[80-w,-146],[80-w-s*.9,-w],[-80+w+s*.9,-w]],mix([112,84,74],[122,62,30],hot));oval(0,-146,80-w,5,'#a8683f');
+ if(i===2)for(let q=0;q<9;q++)for(const d of[-1,1])dot(d*(69-q%2*5-s*(1-q/9)*.7),-14-q*17,2.6,'#d8cfe0');if(i===0)line([[-77,-150],[-77,-20]],'#fff',2)};
+const cupLid=()=>{rect(-90,-12,180,14,'#5b3a86',7);rect(-72,-22,144,12,'#7a52ad',6);rect(-16,-34,32,14,'#5b3a86',6)};
+/* a spoon with its bowl on 0,0 and its handle straight up. f is how far the heat has climbed */
+const spoon=(i,f=0)=>{const a=['#c9d3dc','#b98147','#2fb3a2'][i],e=['#8593a5','#8a5a34','#1f8577'][i];oval(0,0,20,28,e);line([[0,-20],[0,-290]],e,17);oval(0,0,16,24,a);line([[0,-20],[0,-290]],a,11);if(f>0){const g=c.createLinearGradient(0,20,0,-290*f-14);g.addColorStop(0,'#ff5a1c');g.addColorStop(.75,'#ff8a3d');g.addColorStop(1,'#ff8a3d00');line([[0,-4],[0,-290*f]],g,11);oval(0,0,16,24,'#ff5a1c')}};
+const balloon=(q=0)=>{line([[0,-15],[0,-24]],'#8a6aa8',2.5);oval(0,0,13,15.5,'#e5301c');oval(-5,-6,2.4,4,'#ffffff90',.5);for(let i=0;i<q;i++)line([[-5+i%2*9-1,-1+Math.floor(i/2)*6],[-1+i%2*9,-1+Math.floor(i/2)*6]],'#fff',2)};
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
 const M=[
@@ -514,6 +522,85 @@ const M=[
   if(peak)line([[330,G-peak*m],[530,G-peak*m]],'#ff5a3d',5);
   c.fillStyle='#0004';c.beginPath();c.ellipse(430,G+8,46-Math.min(y*8,26),9,0,0,T);c.fill();{/* Pip stands, squashes just before leaping or while pulled down, and stretches back in the air. More power, deeper squash */ease('q',(jump?jump.t<0:drag)?.35+(V('pow')-10)/25*.65:0,jump&&jump.t>=0?30:14,dt);const q=z.q;c.save();c.translate(430,G-y*m);c.scale(1+q*.2,1-q*.34);pip(c,0,0,.95,y>0);c.restore()}
   read(`${w[0]}, jump height ${peak.toFixed(2)} m`)}},
+{id:'static',name:'Rub it',title:'Balloon magic',ic:'<ellipse cx="22" cy="16" rx="12" ry="14" fill="#e5301c" stroke="#2b1240" stroke-width="3"/><path d="M16 16h4M24 11h4M23 21h4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M5 34l7-5 3 6zM24 37l9-3-1 5z" fill="#ffcb2e" stroke="#2b1240" stroke-width="2.5" stroke-linejoin="round"/>',
+ goals:["Lift 8 pieces of paper with the balloon.", "Bend the water into the flower pot."],point:["go", "go"],
+ intro:"Everything is full of tiny charges. When I rub a balloon on wool, some of them move from the wool to the balloon. That is called static electricity.",
+ say:["Here is a balloon, and I am wearing my wool hat. Rub the balloon on the hat, then bring it close to the paper. Can you lift 8 pieces?", "Next, a thin stream of water. Rub the balloon, then move it closer. Can you bend the water into the flower pot?"],
+ hint:["One rub moves only a little charge. Rub a few more times, then bring the balloon very close to the paper.", "Rub until the balloon is full of charge. Then move it closer, a little at a time, without touching the water."],
+ done:["The balloon has extra charge now, and it pulls on the paper. It even pulls across the gap, before they touch.", "The charge pulled the water sideways without touching it. More charge or a smaller gap makes a stronger pull."],
+ wrong:"Not quite. Before you rubbed the balloon, the paper stayed still. What did the rubbing change?",
+ recap:"So remember: rubbing can move charge from one thing to another. A charged balloon pulls on light things, and the pull is stronger up close.",
+ q:'Why does a rubbed balloon pick up paper?',o:['Rubbing made it sticky','It blows air at the paper','Its extra charge pulls on the paper'],a:2,why:'Rubbing gave the balloon extra charge, and charge can pull without touching.',
+ home:'Run a plastic comb through dry hair about 20 times. Hold it close to tiny bits of paper, then beside a thin stream of tap water. What happens? It works best on a dry day.',
+ gu:'Rub it: static electricity. The wool gives the balloon extra negative charge, shown as minus signs, and is left positive. The strength of the pull is simplified. Balloons are a choking risk for young children, so the home experiment uses a comb.',
+ cm:{none:'The balloon has no extra charge yet, so nothing happens. Rub it on my hat first.',far:'The balloon has extra charge now. Bring it closer to the paper.',some:'Some pieces jumped up! What would make the pull stronger?',full:'The balloon is full of charge now.',bend:'The water bends toward the balloon! It needs a stronger pull to reach the pot.',over:'That is too much bend. Move the balloon a little farther away.',wet:'The water touched the balloon, and carried the charge away. Rub the balloon again.'},
+ ctl:()=>slider('ds','Balloon: 2 to 20 cm away',2,20,14)+'<button class="big" id="go">Rub the balloon</button>',
+ step(n){z={two:n,q:0,r:0,d:14,bx:n?354:520,by:n?210:192,up:[],n:0,D:0,grow:0};z.p=Array.from({length:10},(_,i)=>({x:520+(i-4.5)*27,y:414,a:i*1.7%.8-.4}));$('ds').value=14},
+ init(){this.step(0);$('go').onclick=()=>{if(z.r>0)return;if(z.q>=4)return tell(this.cm.full);z.r=1.1;for(let i=0;i<3;i++)tone(180+i*50,.1,.04,'triangle',i*.25)}},
+ /* where the balloon hangs when it is not being rubbed: above the paper, or beside the water */
+ home2(d){return z.two?[508-d*11,210]:[520,346-d*11]},
+ draw(dt){const m=this.cm;ease('d',V('ds'),12,dt);
+  if(z.r>0){z.r-=dt;if(z.r<=0){z.r=0;z.q++;tone(620,.09,.05);if(z.q===4)tell(m.full)}}
+  const[hx,hy]=this.home2(z.d),tx=z.r>0?196+(calm?0:Math.sin(time*16)*20):hx,ty=z.r>0?252:hy;ease('bx',tx,z.r>0?16:9,dt);ease('by',ty,z.r>0?16:9,dt);
+  const there=z.r<=0&&Math.hypot(z.bx-hx,z.by-hy)<24,Q=there?z.q*2.5:0;
+  sky('#ffd9ec','#fff1df');for(let i=0;i<9;i++)rect(i*96-20,0,34,424,'#ffffff40');rect(0,424,W,76,'#b97a45');rect(0,424,W,12,'#dba468');
+  /* the water, its pot and the tap */
+  if(z.two){ease('D',Math.min(210,90*Q/(z.d+2)),7,dt);if(there&&z.q&&z.d<2.4){z.q=0;tone(140,.18,.07);tell(m.wet)}
+   const ok=z.D>=88&&z.D<=148,X=y=>560-z.D*(Math.max(0,y-140)/270)**1.4,p=[];rect(350,430,330,22,'#c5d2de',10);rect(362,430,306,10,'#8fd3f2',5);
+   hold(1,ok&&there,dt);ease('grow',ok?1:.25,2.5,dt);
+   line([[442,408],[442,372-z.grow*20]],'#2f9e66',7);oval(456,384,13,6,'#2f9e66',-.5);lay(442,366-z.grow*20,.5+z.grow*.5,()=>{for(let i=0;i<6;i++)oval(Math.cos(i*T/6)*14,Math.sin(i*T/6)*14,10,10,'#8f5fd0');dot(0,0,9,'#ffcb2e')});
+   for(let y=112;y<=(ok?406:434);y+=8)p.push([X(y),y]);line(p,'#4db5e8',12);line(p,'#c9efff',4);
+   shape([[402,404],[482,404],[472,444],[412,444]],'#d9713f');rect(396,396,92,14,'#ef8a55',5);
+   rect(548,70,24,44,'#9aa7b8',6);rect(548,50,252,30,'#b8c4d2',12);rect(640,18,14,36,'#9aa7b8',4);rect(616,12,62,14,'#e5301c',7)}
+  else{const F=Q/z.d**1.5,b=z.r>0;let n=0;z.p.forEach((p,i)=>{const w=.15+(i*7%10)*.15;if(b)z.up[i]=0;else if(F>=w&&!z.up[i]){z.up[i]=1;tone(500+i*40,.06,.04)}const a=.5+i/9*2.14,on=z.up[i];if(on)n++;const gx=on?z.bx+Math.cos(a)*54:520+(i-4.5)*27,gy=on?z.by+Math.sin(a)*65:414;p.x+=(gx-p.x)*Math.min(1,dt*(on?14:6));p.y+=(gy-p.y)*Math.min(1,dt*(on?14:6))});z.n=n;hold(0,n>=8,dt)}
+  /* Pip in the wool hat, which is left with the opposite charge */
+  pip(c,120,428,1.25,z.q>0);rect(66,336,108,24,'#3b6fc4',12);c.fillStyle='#5b93ec';c.beginPath();c.moveTo(74,340);c.bezierCurveTo(74,262,166,262,166,340);c.fill();for(let i=0;i<5;i++)line([[84+i*18,341],[84+i*18,355]],'#8fb8ff',4);dot(120,276,17,'#ffcb2e');
+  for(let i=0;i<z.q*2;i++){const x=88+i%4*21,y=i<4?324:300;line([[x-6,y],[x+6,y]],'#fff',4);line([[x,y-6],[x,y+6]],'#fff',4)}
+  /* the balloon on its string */
+  line([[z.r>0?z.bx+30:z.bx,0],[z.bx,z.by-66]],'#8a6aa8',3);shape([[z.bx-9,z.by-72],[z.bx+9,z.by-72],[z.bx,z.by-58]],'#b32414');oval(z.bx,z.by,52,62,'#e5301c');oval(z.bx-22,z.by-40,7,11,'#ffffff80',.6);
+  for(let i=0;i<z.q*3;i++){const x=z.bx-25+i%3*25,y=z.by-20+Math.floor(i/3)*19;line([[x-5.5,y],[x+5.5,y]],'#fff',5)}
+  if(!z.two)z.p.forEach((p,i)=>lay(p.x,p.y,1,()=>rect(-12,-7.5,24,15,['#ffcb2e','#2fb37c','#4b96f0','#8f5fd0','#fff'][i%5],2),p.a));
+  if(!z.two){if(z.n<8)say(!z.q?m.none:!z.n?m.far:m.some)}else if(z.q&&there){if(z.D>148)say(m.over);else if(z.D<88)say(m.bend)}else if(!z.q&&z.d<9)say(m.none);
+  read(`${z.q?z.q===4?'Full of charge':`Rubbed ${z.q===1?'once':z.q+' times'}`:'No extra charge'}, ${V('ds')} cm away${z.two?'':`, ${z.n} lifted`}`)}},
+{id:'heat',name:'Keep it hot',title:'Keep the cocoa hot',ic:'<path d="M7 15h20v13a7 7 0 0 1-7 7h-6a7 7 0 0 1-7-7z" fill="#ff8a3d" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M27 19h4a4 4 0 0 1 0 9h-4" fill="none" stroke="#2b1240" stroke-width="3"/><path d="M13 10q-3-3 0-6M21 10q-3-3 0-6" fill="none" stroke="#d9301a" stroke-width="3" stroke-linecap="round"/>',
+ goals:["Keep the cocoa above 55 degrees for 20 minutes.", "Find the spoon that melts the butter."],point:["cu", "sp"],
+ intro:"Heat moves from hot things to cooler things. This cocoa is hot and the room is cool, so heat keeps escaping from the cup.",
+ say:["I want to drink my cocoa in 20 minutes. Choose a cup, and decide if it needs a lid. Then start the clock. Can you keep it above 55 degrees?", "Next, look at the butter at the top of the spoon. Which spoon will carry heat up from the cocoa, and melt the butter?"],
+ hint:["The orange arrows show the heat that escapes. Try to make every arrow as small as you can.", "Think of a pan on the stove. Which gets hot faster, the metal pan or its wooden handle?"],
+ done:["Foam slows heat down, so we call it an insulator. The lid helped too, because it stopped the warm steam from floating away.", "Heat moves quickly through metal, so it climbed the spoon and melted the butter. We call metal a conductor."],
+ wrong:"Not quite. Think about the wooden spoon. Did its handle get hot, or did it stay cool?",
+ recap:"So remember: heat moves from hot to cool. Conductors like metal let it through quickly, and insulators like foam and wood slow it down.",
+ q:'Why do many pans have a wooden or plastic handle?',o:['It makes the food cook faster','Heat moves through it slowly','It makes the pan lighter'],a:1,why:'Wood and plastic are insulators, so the handle stays cool enough to hold.',
+ home:'Fill two cups with warm tap water, not hot. Cover both, and wrap one in a wool sock. Wait 20 minutes, then dip a finger in each. Which one stayed warmer?',
+ gu:'Keep it hot: how heat travels, conductors and insulators. Temperatures are in Celsius, so 55 degrees is about 130 Fahrenheit. The cooling follows typical rates for these cups, and real cups and spoons vary. Cocoa this hot can burn, so let it cool before drinking.',
+ cm:{cu:['Metal lets heat through quickly. Look at the big arrows on its sides.','A clay mug slows the heat down a little.','Foam slows the heat down a lot. Look how small the side arrows are.'],lid:['With no lid, lots of heat escapes from the top.','The lid keeps the warm steam inside.'],cold:'It cooled down too much. Where did most of the heat escape?',hot:'Mmm! It is still nice and hot.',sp:['Metal. Will the heat climb up to the butter?','Wood. Will the heat climb up to the butter?','Plastic. Will the heat climb up to the butter?'],cool:'The butter is still hard. This spoon does not let the heat climb quickly.',melt:'There goes the butter!'},
+ ctl:()=>'<div class="set" id="c0">'+pick('cu',['Metal cup','Clay mug','Foam cup'],0)+'<button class="big" id="ld">Put the lid on</button></div><div id="c1" hidden>'+pick('sp',['Metal','Wood','Plastic'],1)+'</div><button class="big" id="go">Start the clock</button>',
+ fresh(){z.run=0;z.t=0;z.T=70;z.f=0;z.m=0;z.end=0},
+ lid(on){z.lid=on;const e=$('ld');(e.querySelector('span')||e).textContent=on?'Take the lid off':'Put the lid on'},
+ step(n){z={two:n,cu:n?1:0,sp:1,lid:0,ly:0};this.fresh();$('c0').hidden=n>0;$('c1').hidden=n<1;this.lid(0);setPick('cu',z.cu);setPick('sp',1)},
+ init(){const m=this.cm;this.step(0);onpick('cu',i=>{z.cu=i;this.fresh();say(m.cu[i])});onpick('sp',i=>{z.sp=i;this.fresh();say(m.sp[i])});
+  $('ld').onclick=()=>{this.lid(z.lid?0:1);this.fresh();tone(z.lid?300:420,.09,.05);say(m.lid[z.lid])};
+  $('go').onclick=()=>{if(z.run===1)return;this.fresh();z.run=1;tone(500,.08,.05)}},
+ draw(dt){const m=this.cm,side=[.03,.022,.008][z.cu],top=z.lid?.005:.022;ease('ly',z.lid,10,dt);
+  if(z.run===1){if(!z.two){const d=Math.min(20-z.t,dt*5);z.t+=d;z.T=20+(z.T-20)*Math.exp(-(side+top)*d);if(z.t>=20){z.run=2;tone(660,.15,.07);if(z.T>55)win(0);tell(z.T>55?m.hot:m.cold)}}
+   else{z.t=Math.min(5,z.t+dt*1.2);z.f=Math.min([1,.2,.16][z.sp],z.t/[3.4,9,11][z.sp]);if(z.f>=1){z.run=2;win(1);tell(m.melt)}else if(z.t>=5){z.run=2;tone(200,.15,.07);tell(m.cool)}}}
+  if(z.f>=1)ease('m',1,1.6,dt);
+  sky('#8a6bb5','#c9a9dd');rect(0,420,W,80,'#8a5a34');rect(0,420,W,12,'#b97a45');
+  /* a snowy window and the clock */
+  rect(40,40,190,170,'#fff',12);rect(52,52,166,146,'#9fc8e8',6);for(let i=0;i<16;i++)dot(60+i*47%150,60+((i*31+(calm?0:time*18))%132),3.5,'#fff');rect(131,52,8,146,'#fff');rect(52,184,166,14,'#fff',6);
+  dot(670,100,68,'#2b1240');dot(670,100,59,'#fff');for(let i=0;i<12;i++){const a=i*T/12;line([[670+Math.sin(a)*49,100-Math.cos(a)*49],[670+Math.sin(a)*54,100-Math.cos(a)*54]],'#2b1240',i%3?3:6)}
+  {const a=(z.two?5:20)/60*T,b=z.t/60*T;c.fillStyle='#ffcb2e90';c.beginPath();c.moveTo(670,100);c.arc(670,100,46,-Math.PI/2,a-Math.PI/2);c.fill();line([[670,100],[670+Math.sin(b)*44,100-Math.cos(b)*44]],'#e5301c',7);dot(670,100,7,'#2b1240')}
+  pip(c,130,424,1.15,z.T>55);
+  const hot=(z.T-20)/50,X=400;lay(X,420,1,()=>cup(z.cu,hot));
+  if(z.two){lay(X-20,388,1,()=>spoon(z.sp,z.f),.32);const u=z.m,q=1-u*.42,bx=X-20+Math.sin(.32)*290*q,by=388-Math.cos(.32)*290*q;lay(bx,by-6,1,()=>{rect(-20-u*3,-20+u*13,40+u*6,22-u*13,'#ffe27a',5+u);if(!u||u<.6)rect(-20,-20+u*13,40,7-u*4,'#fff3b8',4)},.32*u);if(u>.05)line([[bx,by],[X-20+Math.sin(.32)*290,388-Math.cos(.32)*290]],'#ffe27aa0',7)}
+  else{/* the lid waits on the table, or sits on the cup */
+   const u=z.ly;lay(570+(X-570)*u,418+(246-418)*u-Math.sin(u*Math.PI)*60,1,cupLid);
+   const g=(x,y,a,b,r)=>{const l=(r*2300+4)*hot;if(l>5)arrow(x,y,x+a*l,y+b*l,'#ff7a1c',5+r*220)},w=calm?0:Math.sin(time*4)*4;
+   for(const y of[290,345]){g(X-92-w,y,-1,0,side);g(X+92+w,y,1,0,side)}for(const x of z.lid?[X-40,X+40]:[X-50,X,X+50])g(x,(z.lid?216:236)-w,0,-1,top)}
+  if(!z.lid&&!calm)for(let i=0;i<3;i++){const x=X-44+i*44,p=[];for(let q=0;q<7;q++)p.push([x+Math.sin(time*2+q*.8+i)*7,258-q*9]);line(p,`rgba(255,255,255,${.35*hot})`,8)}
+  /* the thermometer, with the goal marked */
+  if(!z.two){const Y=t=>400-(t-20)*3.6;rect(708,212,34,196,'#fff',17);dot(725,404,24,'#fff');dot(725,404,16,'#e5301c');rect(718,Y(z.T),14,404-Y(z.T),'#e5301c',7);line([[700,Y(55)],[750,Y(55)]],'#2b1240',6);text('55°',698,Y(55)+9,'#2b1240',26,'right')}
+  read(z.two?`${z.t.toFixed(0)} min, ${['metal','wood','plastic'][z.sp]} spoon, ${z.f>=1?'the butter melts':'the butter is hard'}`:`${z.t.toFixed(0)} min, ${Math.round(z.T)} degrees`)}},
 {id:'coaster',name:'Ride it',title:'Roller coaster',ic:'<path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#2b1240" stroke-width="7" stroke-linecap="round"/><path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#ff5a3d" stroke-width="3" stroke-linecap="round"/>',
  goals:["Get Pip's car over the second hill.", "Go 20 meters a second at the bottom."],point:["h1", "h1"],
  intro:"High on a hill, I have stored energy, just from being up here. It is called potential energy. When I roll down, it turns into moving energy, called kinetic energy.",
@@ -1312,6 +1399,15 @@ gravity:{wo:planets,
  go:()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)},
  drag:()=>jump?[]:[{x:430,y:392,r:62,g:[512,404],d:1,move(x,y,dx,dy,o){o.v??=V('pow');o.d=dy;put('pow',o.v+dy/130*25)},drop(o){if(o.d>14)$('go').click()}}],
  tap:()=>jump?[]:[[430,392,62,()=>$('go').click()]]},
+static:{ds:bar(w=>{groove(w,'#22123a',30);for(let i=0;i<=9;i++)line([[40+i*(w-80)/9,i%3?39:34],[40+i*(w-80)/9,44]],'#ffffff70',2.5);if(z.two){line([[21,17],[21,43]],'#4db5e8',7);line([[21,17],[21,43]],'#c9efff',2.5)}else for(let i=0;i<3;i++)lay(22,21+i*9,1,()=>rect(-6,-3.5,12,7,['#ffcb2e','#2fb37c','#fff'][i],1.5),i-.8)},()=>lay(0,2,1.05,()=>balloon(z.q)),{bg:'#ffe6f1',live:1}),
+ go:()=>{rect(-21,9,30,8,'#2b5cab',4);c.fillStyle='#3b6fc4';c.beginPath();c.moveTo(-19,10);c.bezierCurveTo(-19,-14,7,-14,7,10);c.fill();dot(-6,-10,4.5,'#ffcb2e');lay(10,-3,.72,balloon);for(const d of[0,1])line([[16+d*5,11-d*3],[20+d*3,5-d*4]],'#26113b',3)},
+ drag:()=>z.r>0?[]:[{x:z.bx,y:z.by,r:66,g:z.two?[z.bx-2,z.by+44]:[z.bx+46,z.by-34],d:z.two?0:1,move(x,y,dx,dy,o){o.v??=V('ds');put('ds',o.v-(z.two?dx:dy)/11)}}],
+ tap:()=>[[120,320,62,()=>$('go').click()]]},
+heat:{cu:[0,1,2].map(i=>()=>{room('#d9c4ea');lay(-4*(i===1),28,.32,()=>cup(i))}),sp:[0,1,2].map(i=>()=>{room('#d9c4ea');lay(-26,12,.46,()=>spoon(i),1.05)}),
+ ld:()=>{lay(0,18,.21,()=>cup(1));lay(0,z.lid?-18:-8,.22,cupLid)},live:['ld'],
+ go:()=>{dot(0,0,18,'#26113b');dot(0,0,14,'#fff');line([[0,0],[0,-9]],'#d9301a',3.5);line([[0,0],[6,3]],'#26113b',3.5)},
+ drag:()=>z.two||z.run===1?[]:[{x:570+(400-570)*z.ly,y:418+(246-418)*z.ly-8,r:60,g:[570+(400-570)*z.ly+76,418+(246-418)*z.ly-6],d:2,move(x,y,dx,dy,o){const on=Math.hypot(x-400,y-240)<120?1:0;if(on!==z.lid&&!o.did){o.did=1;$('ld').click()}}}],
+ tap:()=>[[670,100,68,()=>$('go').click()],...(z.two?[[470,170,60,()=>$('sp').children[(z.sp+1)%3].click(),80]]:[])]},
 coaster:{h1:bar((w,u,v,x)=>{groove(w,'#22123a',42);const Y=q=>47-Math.sin((q-18)/(w-36)*Math.PI*5)**2*(5+(q-18)/(w-36)*28);const p=[];for(let q=18;q<=w-18;q+=4)p.push([q,Y(q)]);for(let q=26;q<w-20;q+=14)line([[q,Y(q)],[q,49]],'#ffffff50',2.5);line(p,'#ff5a3d',5)},()=>lay(0,17,.46,cart),{bg:'#d8f1ff'}),
  go:()=>{const p=[];for(let q=-18;q<=18;q+=3)p.push([q,Math.sin(q/36*Math.PI)*13+2]);line(p,'#26113b',5);arrow(-6,-13,13,2,'#26113b',4.5)},
  drag:()=>z.run?[]:[{x:62,y:hillY(z.h1)-30,g:[128,hillY(z.h1)-26],r:64,d:1,move(x,y,dx,dy,o){o.v??=V('h1');put('h1',o.v-dy/HILL)}}],
@@ -1412,7 +1508,7 @@ const STAR=[[2500,[255,70,30]],[3800,[255,140,50]],[5500,[255,236,170]],[7500,[2
 const starCo=h=>{let i=1;while(i<5&&h>STAR[i][0])i++;return mix(STAR[i-1][1],STAR[i][1],(h-STAR[i-1][0])/(STAR[i][0]-STAR[i-1][0]))};
 /* the course: subjects, each with chapters in order */
 const COURSE=[
- {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color'],soon:['coaster'],two:['coaster']},
+ {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color'],soon:['static','heat','coaster'],two:['coaster']},
  {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig'],soon:[]},
  {name:'Space',ids:['spin','year','season','launch','star'],soon:[]},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:[]},

@@ -135,7 +135,20 @@ with sync_playwright() as p:
         ride(10); rest(); assert '14 m/s' in g.inner_text('#read') and now() == 'Challenge 2' and not g.locator('[data-a=skip]').count()
         ride(20)
 
-    PLAY = dict(coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
+    def static():
+        slide(ds=2); g.wait_for_timeout(1500); assert '0 lifted' in g.inner_text('#read'), 'a balloon without charge lifts paper'
+        for _ in range(4): click('#go'); g.wait_for_timeout(1400)
+        step('Challenge 2')
+        for _ in range(4): click('#go'); g.wait_for_timeout(1400)
+        slide(ds=6)
+    def heat():
+        g.wait_for_timeout(300); pick('cu', 3); click('#go'); g.wait_for_timeout(5200)
+        assert '20 min' in g.inner_text('#read') and now() == 'Challenge 1', 'the cocoa stays hot without a lid'
+        click('#ld'); click('#go'); step('Challenge 2'); click('#go'); g.wait_for_timeout(5500)
+        assert now() == 'Challenge 2', 'the wooden spoon melts the butter'
+        pick('sp', 1); click('#go')
+
+    PLAY = dict(static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
                 moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),
@@ -309,7 +322,7 @@ with sync_playwright() as p:
         sys.exit()
     if part == 'level2':
         # Level 2 as children will see it: waiting Physics chapters are released for this check only
-        name, ids, soon = COURSE[0]; two = re.findall(r'\w+', re.search(r"two:\[([^\]]*)\]", SRC).group(1)); one = [i for i in ids if i not in two]
+        name, ids, soon = COURSE[0]; two = re.findall(r'\w+', re.search(r"two:\[([^\]]*)\]", SRC).group(1)); one = [i for i in ids + soon if i not in two]
         quote = lambda a: ','.join(f"'{i}'" for i in a)
         html = SRC.replace(f"ids:[{quote(ids)}],soon:[{quote(soon)}]", f"ids:[{quote(ids + soon)}],soon:[]"); assert html != SRC or not soon
         g.route(URL, lambda r: r.fulfill(body=html, content_type='text/html'))
