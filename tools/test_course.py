@@ -168,7 +168,29 @@ with sync_playwright() as p:
         step('Challenge 2'); slide(ne=11); g.wait_for_timeout(1000); assert now() == 'Challenge 2', 'the wrong planet counts'
         pick('gi', 3)
 
-    PLAY = dict(far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
+    def ear():
+        click('#go'); g.wait_for_timeout(1700); assert 'Too soft' in g.inner_text('#read'), 'a soft beat arrives'
+        slide(lo=6); click('#go'); step('Challenge 2'); slide(lo=10); pick('co', 2); click('#go'); g.wait_for_timeout(3000); assert 'Too loud' in g.inner_text('#read'), 'a hat protects the ear'
+        pick('co', 3); click('#go')
+    def react():
+        pick('pa', 1)
+        for n in (3, 4, 2, 1): pick('pa', n)
+        step('Challenge 2'); slide(di=6); click('#go'); g.wait_for_timeout(2300); assert g.inner_text('#read') == 'Missed', 'caught without looking'
+        pick('lk', 2); slide(di=2); click('#go'); g.wait_for_timeout(1000); assert g.inner_text('#read') == 'Missed', 'caught from too close'
+        slide(di=5); click('#go')
+    def bones():
+        for n in (1, 2, 3, 4): pick('bo', n)
+        step('Challenge 2')
+        for n in (1, 3): pick('jo', n); click('#go'); g.wait_for_timeout(2000); assert now() == 'Challenge 2', 'a leg without a joint climbs'
+        pick('jo', 2); click('#go')
+    def teeth():
+        pick('tt', 1); g.wait_for_timeout(900)
+        for n in (2, 3, 1): pick('tt', n); g.wait_for_timeout(1500)
+        step('Challenge 2')
+        for n in (1, 2, 3): pick('bs', n); g.wait_for_timeout(2100)
+
+    PLAY = dict(ear=(ear, 0), react=(react, 2), bones=(bones, 1), sweat=(two(dict(wa=4), dict(wa=4, br=100)), 1), teeth=(teeth, 2),
+                far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
                 erode=(erode, 1), quake=(quake, 0), static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),

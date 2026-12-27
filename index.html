@@ -451,6 +451,20 @@ const starPic=(i,s=1,a=1)=>{const[,p,l]=PICS[i];c.save();c.globalAlpha=a;for(con
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 /* a space rock */
 const rock=r=>{const p=[];for(let i=0;i<9;i++){const a=i*T/9,q=r*(.86+.16*Math.sin(i*2.7));p.push([Math.cos(a)*q,Math.sin(a)*q])}shape(p,'#8d7f78');dot(-r*.25,-r*.2,r*.24,'#6f625c');dot(r*.35,r*.2,r*.17,'#6f625c');dot(r*.1,-r*.5,r*.12,'#6f625c')};
+/* my friend, a child, standing with feet on 0,0 and 250 tall. s: how far the legs and arms swing, o.look: -1 looks left, 1 right */
+const SKIN='#b9774a',HAIR='#2b1a12';
+const kidHead=(x,y,r,d=0,hot=0,sad=0)=>{dot(x,y-r*.16,r*1.1,HAIR);dot(x,y,r,mix([185,119,74],[226,92,70],hot));curve([[x-r*1.04,y-r*.1],[x-r*.8,y-r*1.25,x,y-r*1.2],[x+r*.8,y-r*1.25,x+r*1.04,y-r*.1],[x+r*.5,y-r*.75,x,y-r*.6],[x-r*.5,y-r*.75,x-r*1.04,y-r*.1]],HAIR);for(const e of[-.38,.38]){dot(x+(e+d*.22)*r,y,r*.17,'#fff');dot(x+(e+d*.3)*r,y,r*.1,'#2b1240')}c.strokeStyle='#2b1240';c.lineWidth=r*.1;c.lineCap='round';c.beginPath();if(sad)c.arc(x+d*r*.2,y+r*.72,r*.26,Math.PI+.4,-.4);else c.arc(x+d*r*.2,y+r*.3,r*.34,.35,Math.PI-.35);c.stroke()};
+const kid=(s=0,o={})=>{const d=o.look||0;for(const q of[-1,1]){const k1=[q*15+Math.max(0,s*q)*26,-62-Math.max(0,s*q)*10],f=[q*16+s*q*34,-6-Math.max(0,-s*q)*26];line([[q*14,-108],k1,f],SKIN,19);line([[q*14,-112],[(q*14+k1[0])/2,-84]],'#2f64ac',28);line([[f[0]-4,f[1]],[f[0]+(d||q)*9,f[1]+1]],'#e5301c',13);line([[q*26,-176],[q*40-s*q*14,-146],[q*42+s*-q*36,-124-Math.abs(s)*16]],SKIN,15)}rect(-30,-188,60,84,o.shirt||'#2fb37c',18);line([[0,-196],[0,-186]],SKIN,16);kidHead(0,-220,34,d,o.hot||0,o.sad)};
+const brainPic=(s=1,f='#ff9fb8')=>lay(0,0,s,()=>{for(const[x,y,r]of[[-17,-3,15],[-7,-14,15],[9,-14,15],[19,-2,14],[4,2,17],[-10,6,12]])dot(x,y,r,f);line([[0,-26],[-2,-12],[4,-2]],'#d9688a',3);line([[-24,-4],[-13,-6],[-10,4]],'#d9688a',3);line([[24,-6],[14,-8],[14,4]],'#d9688a',3)});
+/* a tooth that hangs from its gum at 0,0. t: 0 front tooth, 1 pointed tooth, 2 back tooth */
+const tooth=(t,f='#fff')=>{if(t===0)rect(-17,-4,34,48,f,8);if(t===1)curve([[-15,-4],[-16,24,0,56],[16,24,15,-4]],f);if(t===2){rect(-24,-4,48,36,f,8);for(const q of[-12,12])dot(q,31,11,f)}};
+const TEETH=[2,2,1,0,0,0,0,1,2,2],TX=[-216,-164,-120,-82,-45,-8,29,67,111,163].map(x=>x+27);
+const boom=(r=1)=>lay(0,0,r,()=>{rect(-24,-10,48,30,'#e5301c',7);for(const q of[-16,0,16])line([[q-8,-6],[q,16],[q+8,-6]],'#ffcb2e',2.5);oval(0,-10,24,8,'#fff3d1');line([[8,-14],[26,-32]],'#8a5a34',4);dot(8,-14,5,'#8a5a34')});
+const bone=(x,y,X,Y,w=10)=>{line([[x,y],[X,Y]],'#fffdf2',w);const a=Math.atan2(Y-y,X-x)+Math.PI/2;for(const[p,q]of[[x,y],[X,Y]])for(const s of[-1,1])dot(p+Math.cos(a)*w*.5*s,q+Math.sin(a)*w*.5*s,w*.68,'#fffdf2')};
+const skull=r=>{dot(0,0,r,'#fffdf2');rect(-r*.55,r*.4,r*1.1,r*.75,'#fffdf2',r*.25);for(const q of[-.4,.4])dot(q*r,r*.05,r*.25,'#5b3a86');shape([[0,r*.3],[-r*.12,r*.52],[r*.12,r*.52]],'#5b3a86');for(const q of[-.25,0,.25])line([[q*r,r*.8],[q*r,r*1.05]],'#c9b8a0',r*.06)};
+const ribs=s=>lay(0,0,s,()=>{for(let i=0;i<4;i++){c.strokeStyle='#fffdf2';c.lineWidth=6;c.lineCap='round';c.beginPath();c.ellipse(0,-20+i*14,30-Math.abs(i-1.4)*3,9,0,-.3,Math.PI+.3);c.stroke()}line([[0,-24],[0,24]],'#fffdf2',7)});
+const spine=(h,n)=>{for(let i=0;i<n;i++)rect(-7,-h/2+i*h/n,14,h/n-3,'#fffdf2',4)};
+const FOODS=[()=>{dot(-11,3,24,'#e5301c');dot(11,3,24,'#e5301c');line([[0,-16],[4,-32]],'#7a4a24',5);oval(14,-28,11,6,'#5cb85c',-.4);oval(-17,-6,6,9,'#ff8a70',.4)},()=>{curve([[-34,14],[-40,-22,0,-24],[40,-22,34,14],[0,24,-34,14]],'#a8642a');curve([[-26,8],[-30,-14,0,-15],[30,-14,26,8],[0,15,-26,8]],'#f3d3a0')},()=>{lay(0,0,1,()=>{curve([[-38,0],[-20,-17,26,-15],[36,-8,36,8],[24,16,-38,0]],'#ff8a2a');for(const q of[-12,4,18])line([[q,-11],[q+3,-3]],'#d9691a',3);for(const q of[-1,0,1])line([[34,q*4],[52,q*12]],'#4cae4e',6)},-.2)}];
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
 const M=[
@@ -815,6 +829,150 @@ const M=[
   const g=50*U;line([[X-g,452],[X+g,452]],'#2b1240',5);line([[X-g,440],[X-g,464]],'#2b1240',5);line([[X+g,440],[X+g,464]],'#2b1240',5);text('100 meters',X,486,'#2b1240',22);
   const s=z.t>=0&&z.t<2?z.s:V('rs'),r=8+s*2.2;if(z.t<1){const u=Math.max(0,z.t)**1.4,x=190+u*(X-190),y=92+u*(Y-92),f=z.t>=0?z.v:V('rv');for(const q of[-1,0,1])line([[x-r*1.1-q*r*.35,y-r*1.3+q*r*.5],[x-r*1.1-q*r*.35-f*1.6,y-r*1.3+q*r*.5-f*1.7]],'#ffb13d',5);lay(x,y,1,()=>rock(r),z.t*3)}
   pip(c,64,398,.95,z.w>100);read(z.t>=1?`Crater: ${Math.round(z.w)} meters wide`:`${s} ${s===1?'meter':'meters'} wide, ${z.t>=0?z.v:V('rv')} km each second`)}},
+{id:'ear',name:'Listen to it',title:'How ears hear',ic:'<path d="M12 17c0-7 4-13 11-13s11 6 11 12c0 8-7 9-8 15-1 5-9 6-11 1" fill="#ffc99c" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/><path d="M18 17c0-4 2-7 5-7s5 3 5 6-4 4-5 8" fill="none" stroke="#2b1240" stroke-width="2.5" stroke-linecap="round"/><path d="M7 11l-4-3M6 18H2M8 25l-4 3" stroke="#e5301c" stroke-width="3" stroke-linecap="round"/>',
+ goals:["Send a drum beat all the way to the brain.", "Play the loudest drum, and keep the ear safe."],point:["lo", "co"],
+ intro:"A sound is a tiny shake that travels through the air. But how does it get inside your head? Let's follow it through an ear.",
+ say:["This is the inside of an ear. Hit the drum, and watch the shake travel. Can you make it strong enough to reach the brain?", "Very loud sounds can harm the tiny hairs inside the ear. Turn the drum all the way up. What should my friend wear?"],
+ hint:["A very soft beat fades away in the ear. Play the drum a little louder.", "A hat does not cover the ear. Try the ear protectors, and play at the loudest."],
+ done:["Boom! The eardrum shook, and three tiny bones passed it on. Then little hairs sent a message to the brain.", "The ear protectors soaked up most of the shaking. The hairs are safe, and the brain still hears the drum."],
+ wrong:"Not quite. Think about the thin skin inside the ear. What did it do when the beat arrived?",
+ recap:"So remember: sound shakes your eardrum, the shake travels deeper, and your brain hears it. Loud sounds can harm your ears, so protect them.",
+ q:'What does your eardrum do when a sound hits it?',o:['It shakes','It gets bigger','It makes light'],a:0,why:'The eardrum is thin like the skin of a drum, so sound makes it shake.',
+ home:'Stretch plastic wrap tightly over a bowl, and put a few grains of rice on top. Bang a pan nearby. What does the rice do? Never put anything inside your ear.',
+ gu:'Listen to it: how the ear turns shaking air into a message for the brain. The drawing is simplified. Damage from loud sound can last for life, so ear protectors are a good idea at concerts and fireworks.',
+ cm:{s:'That beat was too soft. It faded away before it reached the brain.',h:'Ouch! That was too loud. The tiny hairs bent too far.',l:'The ear is safe. Now play the loudest drum.',k:'The brain heard it!'},
+ ctl:()=>slider('lo','Drum: soft to loud',1,10,1)+'<div class="set"><div id="c1" hidden>'+pick('co',['Nothing','Hat','Ear protectors'],0)+'</div><button class="big" id="go">Hit the drum</button></div>',
+ step(n){z={two:n,co:0,t:-1,l:0,b:0};$('c1').hidden=n<1;setPick('co',0);$('lo').value=n?7:1},
+ init(){this.step(0);onpick('co',i=>{z.co=i;z.t=-1});$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.l=V('lo');z.i=z.l*[1,.9,.38][z.co];tone(95,.25,.03+z.l*.013,'sine')}},
+ draw(dt){const m=this.cm,P=[[165,330],[300,240],[446,240],[520,236],[610,246],[664,190],[700,120]],go=z.t>=0&&z.t<1,end=z.i<3?.42:1;
+  if(go){const o=z.t;z.t+=dt/2.6;if(z.i<3&&z.t>.5){z.t=1;tell(m.s)}else if(z.t>=1){z.t=1;tone(620,.12,.05);if(!z.two)win(0);else if(z.i>6)tell(m.h);else{if(z.l===10)win(1);tell(z.l===10?m.k:m.l)}}}
+  sky('#ffe3a3','#fff4d6');c.fillStyle='#e9a878';c.beginPath();c.moveTo(330,0);c.bezierCurveTo(300,120,310,380,350,500);c.lineTo(800,500);c.lineTo(800,0);c.fill();
+  curve([[336,150],[250,110,236,210],[228,300,280,322],[330,330,340,300]],'#e9a878');curve([[334,180],[280,150,268,215],[266,280,336,290]],'#cf8a5c');
+  c.save();c.beginPath();c.moveTo(300,212);c.lineTo(446,204);c.lineTo(446,280);c.lineTo(300,268);c.fillStyle='#8d4a36';c.fill();c.restore();rect(446,186,104,108,'#8d4a36',20);
+  const sh=(i)=>go&&!calm&&z.t>i&&z.t<Math.min(end,i+.4)?Math.sin(time*50)*Math.min(9,1+z.i*.8):0,d=sh(.33);curve([[444,198],[444+d*2+8,240,444,284],[450,284],[450+d*2+8,240,450,198]],'#ffd9c2');line([[446,198],[452+d,240],[446,284]],'#ffd9c2',7);
+  for(const[a,b,w]of[[[456,232],[484,214],13],[[484,214],[508,238],11],[[508,238],[546,240],8]])line([[a[0]+d,a[1]],[b[0]+d,b[1]]],'#fffdf2',w);
+  /* the snail tube, with its tiny hairs */
+  const e=sh(.55),hurt=z.t>=.62&&z.i>6;c.strokeStyle='#c78ae0';c.lineWidth=30;c.lineCap='round';c.beginPath();for(let q=0;q<=50;q++){const a=q/50*T*1.7+Math.PI,r=62-q*.98;c[q?'lineTo':'moveTo'](612+Math.cos(a)*r,246+Math.sin(a)*r)}c.stroke();for(let q=2;q<46;q+=3){const a=q/50*T*1.7+Math.PI,r=62-q*.98,x=612+Math.cos(a)*r,y=246+Math.sin(a)*r,b=(hurt?1.3:0)+e*.06;line([[x-Math.cos(a)*8,y-Math.sin(a)*8],[x-Math.cos(a)*8+Math.cos(a+b)*15,y-Math.sin(a)*8+Math.sin(a+b)*15]],hurt?'#e5301c':'#fff',3)}
+  line([[640,196],[668,176],[694,130]],'#ffd23d',12);lay(704,92,1.55+(z.t>=1&&z.i>=3?Math.sin(time*6)*.04:0),()=>brainPic(1,z.t>=.95&&z.i>=3?'#ff7fa2':'#ff9fb8'));
+  text('Eardrum',446,330,'#2b1240',21);text('Tiny bones',506,172,'#2b1240',21);text('Tiny hairs',616,348,'#2b1240',21);text('Brain',628,54,'#2b1240',21);
+  /* what my friend wears */
+  if(z.co===1){curve([[250,96],[330,10,470,30],[470,96]],'#4b96f0');rect(210,86,280,22,'#2f64ac',11)}if(z.co===2){line([[262,140],[300,20],[420,-20]],'#4a4160',16);rect(222,126,64,220,'#e5301c',30);rect(250,140,44,192,'#4a4160',22)}
+  /* the drum and the travelling beat */
+  const u=go?z.t:-1;pip(c,112,318,1.05,z.t<1||z.i>=3&&z.i<7);lay(118,392,2.1+(u>=0&&u<.08&&!calm?.1:0),()=>boom());const L=z.t>=0?z.l:V('lo');if(go&&u<.3)for(let i=0;i<3;i++){const q=clamp(u/.3-i*.14,0,1);if(q>0){c.strokeStyle=`rgba(229,48,28,${(1-q*.5)*Math.min(1,.3+L*.08)})`;c.lineWidth=3+L*.8;c.beginPath();c.arc(120,350,40+q*150,-.95,.15);c.stroke()}}
+  if(go&&u>=.26&&u<end){const s=clamp((u-.26)/.74,0,1)*5,i=Math.min(4,s|0),f=s-i,A=P[i+1],B=P[i+2],w=z.i<3?1-clamp((u-.26)/.2,0,1):1;if(w>0){dot(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,(5+z.i*1.3)*w+3,'#ffe14d');dot(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,(3+z.i*.7)*w+1,'#ff7a1c')}}
+  read(z.t<1?`Drum: ${L<4?'soft':L<8?'medium':L<10?'loud':'as loud as it goes'}`:z.i<3?'Too soft to hear':z.i>6?'Too loud for the ear':'The brain hears the drum')}},
+{id:'react',name:'Catch it',title:'Quick reactions',ic:'<circle cx="9" cy="10" r="6" fill="#e5301c" stroke="#2b1240" stroke-width="3"/><path d="M14 34c-3-5-3-10 1-12v-8M20 21v-9M26 21v-7M32 23v-6c4 8 1 15-5 18z" fill="#ffc99c" stroke="#2b1240" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+ goals:["Send the message from the eye to the hand.", "Give my friend enough time to catch the ball."],point:["pa", "di"],
+ intro:"When a ball flies toward you, your hand moves almost at once. But a lot happens first! A message races through your body.",
+ say:["My friend sees a ball. Now the body must pass a message along. Press the parts in the right order. Where does it start?", "The whole trip takes about a third of a second. Choose where I stand, and where my friend looks. Then I throw the ball!"],
+ hint:["The eye sees the ball first. The brain decides, the spinal cord carries the message, and the hand moves.", "My friend must watch the ball. And I should stand 4 meters away, or farther."],
+ done:["Eye, brain, spinal cord, hand! The nerves carry the message, a bit like wires.", "Caught it! From far away, the ball takes longer. So the message had time to reach the hand."],
+ wrong:"Not quite. Follow the yellow message again. Who told the hand to move?",
+ recap:"So remember: your senses send messages to your brain, and your brain tells your muscles what to do. It is fast, but it still takes time.",
+ q:'You see a ball coming. What tells your hand to catch it?',o:['The ball','Your eye, all by itself','Your brain'],a:2,why:'The eye sends a message to the brain. The brain decides, and sends a message to the hand.',
+ home:'Ask someone to hold a ruler just above your open fingers, then let go without telling you. Catch it! Which number did you catch it at? Try 5 times. Does practice help?',
+ gu:'Catch it: how the senses, the brain and the muscles work together. The reaction time of 0.35 seconds is a typical value for a child. The ball flies at 10 meters a second, and is shown in slow motion.',
+ cm:{n:'Hmm, the message goes somewhere else before that.',p:['The eye sees the ball.','The brain works out what to do.','The spinal cord runs down the back. It carries the message.'],a:'My friend did not see it! The message never started.',c:'Too close! The ball arrived before the message reached the hand.'},
+ ctl:()=>'<div id="c0">'+pick('pa',['Hand','Spinal cord','Eye','Brain'],-1)+'</div><div class="set" id="c1" hidden>'+slider('di','Throw from: 1 to 8 meters',1,8,2)+pick('lk',['Looking away','Watching the ball'],0)+'<button class="big" id="go">Throw the ball</button></div>',
+ step(n){z={two:n,n:0,lk:0,t:-1,m:n?0:1,x:n?2:3,c:0};$('c0').hidden=n>0;$('c1').hidden=n<1;setPick('pa',-1);setPick('lk',0);$('di').value=2},
+ init(){const m=this.cm;this.step(0);onpick('pa',i=>{const at=[2,3,1,0].indexOf(i);if(at<z.n){setPick('pa',-1);return}if(at===z.n){z.n++;z.m=0;if(z.n===4)win(0);else tell(m.p[at])}else{setPick('pa',-1);tone(200,.12,.05);tell(m.n)}});onpick('lk',i=>{z.lk=i;z.t=-1;z.c=0});$('di').oninput=()=>{z.t=-1;z.c=0};$('go').onclick=()=>{if(z.t>=0&&!z.end)return;z.t=0;z.c=0;z.end=0;z.d=V('di');tone(300,.15,.05)}},
+ draw(dt){const m=this.cm,P=[[436,164],[508,104],[524,330],[352,302]],D=.35;sky('#8fd3f2','#dff5e4');rect(0,440,W,60,'#7cba63');
+  z.m=Math.min(1,z.m+dt*1.6);ease('x',V('di'),10,dt);const px=z.two?250-z.x*24:100,dur=z.two?(z.d||1)/10:1;
+  if(z.t>=0&&!z.end){z.t+=dt/3.2;if(z.t>=dur){z.end=1;z.c=z.lk&&dur>=D?1:-1;if(z.c>0)win(1);else{tone(150,.2,.05);tell(z.lk?m.c:m.a)}}}
+  const sig=z.two?z.t>=0&&z.lk?clamp(z.t/D,0,1)*3:-1:z.n?Math.max(0,z.n-2+z.m):-1,grab=z.two?z.c>0:z.n===4,lx=z.two&&!z.lk?1:-1;
+  /* my friend, seen through */
+  rect(440,236,170,264,'#2fb37c',44);line([[524,220],[524,250]],SKIN,54);const hx=P[3][0],hy=P[3][1];line([[470,276],[430,372],[hx+14,hy+16]],SKIN,38);line([[466,272],[446,322]],'#2fb37c',50);dot(hx,hy,27,SKIN);for(let i=0;i<4;i++){const a=grab?-2.7+i*.5:-2.3+i*.42;line([[hx,hy],[hx+Math.cos(a)*(grab?30:46),hy+Math.sin(a)*(grab?30:46)]],SKIN,12)}
+  dot(516,136,96,HAIR);dot(508,148,88,SKIN);curve([[422,132],[440,40,520,48],[610,60,606,140],[560,96,500,96],[450,98,422,132]],HAIR);
+  const ex=lx<0?436:580;dot(ex,164,17,'#fff');dot(ex+lx*5,164,9,'#2b1240');c.strokeStyle='#2b1240';c.lineWidth=5;c.beginPath();c.arc(lx<0?458:556,196,16,.3,Math.PI-.3);c.stroke();lay(512,106,1.35,()=>brainPic());lay(524,326,1,()=>spine(170,9));
+  /* the nerves and the message */
+  const N=[[...P[0]],[470,124],[508,104],[530,150],[524,240],[524,276],[470,290],[430,372],[hx,hy]],S=[0,.5,1,1.25,1.6,2,2.2,2.6,3];line(N,'#8a6a20',9);line(N,'#ffe9a8',5);if(sig>=0){const q=[N[0]];let e=N[0];for(let i=1;i<N.length;i++){if(sig>=S[i]){q.push(N[i]);e=N[i];continue}const f=(sig-S[i-1])/(S[i]-S[i-1]);if(f>0){e=[N[i-1][0]+(N[i][0]-N[i-1][0])*f,N[i-1][1]+(N[i][1]-N[i-1][1])*f];q.push(e)}break}line(q,'#ff7a1c',8);dot(...e,13,'#ff7a1c');dot(...e,8,'#ffe14d')}
+  if(!z.two||z.t<0)[['Eye',378,176],['Brain',640,84],['Spinal cord',664,344],['Hand',330,372]].forEach(([t,x,y],i)=>{if(z.two||i<z.n)text(t,x,y,'#2b1240',23)});
+  const bt=z.two?z.t<0?0:Math.min(1,z.t/dur):.25,sx=px+34,bx=sx+(P[3][0]-18-sx)*bt,by=372+(P[3][1]-372)*bt-Math.sin(bt*Math.PI)*36,miss=z.two&&z.c<0;pip(c,px,470,1.15,z.c>=0);if(z.two)text(`${V('di')} m`,px,494,'#2b1240',20);
+  if(miss){z.f=(z.f||0)+dt;dot(Math.min(400,bx+z.f*60),Math.min(470,by+z.f*260),17,'#e5301c')}else{z.f=0;lay(grab?P[3][0]-10:z.two?bx:210,grab?P[3][1]-16:z.two?by:250,1,()=>{dot(0,0,17,'#e5301c');dot(-5,-6,4,'#ff9a80')})}
+  if(z.two&&z.t>=0){rect(606,392,178,92,'#2b1240',16);text('Ball: '+Math.min(dur,z.t).toFixed(2)+' s',695,428,'#fff',21);text('Body: '+(z.lk?Math.min(D,z.t).toFixed(2)+' s':'asleep').replace('asleep','no message'),695,462,'#ffcb2e',21)}
+  read(z.two?z.c>0?'Caught!':z.c<0?'Missed':`${V('di')} ${V('di')===1?'meter':'meters'} away, ${z.lk?'watching':'looking away'}`:z.n?`${z.n} of 4 in order`:'Where does the message start?')}},
+{id:'bones',name:'Stand it',title:'Build a skeleton',ic:'<path d="M12 28L28 12" stroke="#2b1240" stroke-width="11"/><g fill="#fffdf2" stroke="#2b1240" stroke-width="3"><circle cx="8" cy="27" r="5"/><circle cx="13" cy="32" r="5"/><circle cx="27" cy="8" r="5"/><circle cx="32" cy="13" r="5"/></g><path d="M11 29L29 11" stroke="#fffdf2" stroke-width="6"/>',
+ goals:["Put in the bones, so my friend can stand up.", "Give the leg a joint, so it can climb the step."],point:["bo", "jo"],
+ intro:"Under your skin, you have a frame made of bones. It is called a skeleton. What would happen if you had no bones at all?",
+ say:["Oh dear! Without bones, my friend is as floppy as jelly. Press each kind of bone to put it in. What does each one do?", "Now my friend wants to climb a step. Bones can't bend. So how can a leg bend? Choose the inside of the leg, then step up."],
+ hint:["Put in all four: the skull, the backbone, the ribs and the leg bones.", "Look at your own knee. It opens and closes like a door. Try the hinge."],
+ done:["Hooray! The skeleton holds the body up, and it protects the soft parts inside.", "Up you go! The knee is a hinge joint. It lets two stiff bones bend at the place where they meet."],
+ wrong:"Not quite. Think about the step. What changed when the leg had a hinge?",
+ recap:"So remember: bones hold you up and protect your insides. Joints are the places where bones meet, and most of them let you bend.",
+ q:'Bones are stiff. So how can your leg bend?',o:['The bones turn soft','Two bones meet at a joint','Your skin pulls the bone into a curve'],a:1,why:'Your knee is a joint. The two bones stay stiff, and they fold where they meet.',
+ home:'Bend your finger slowly, and count the places where it can fold. Now tape a craft stick along it, and try to pick up a coin. What do your joints do for you?',
+ gu:'Stand it: what the skeleton does, and why we need joints. A grown-up has 206 bones, and babies have more, because some bones grow together. The skeleton here is simplified.',
+ cm:{b:['The skull is a hard helmet for your brain.','The backbone holds up your back. It is made of many small bones.','The ribs make a cage around your heart and lungs.','Leg bones are long and strong. They carry your weight.'],s:'The leg is as stiff as a stick. It bumps into the step!',f:'With no bones, the leg just folds up.'},
+ ctl:()=>'<div id="c0">'+pick('bo',['Skull','Backbone','Ribs','Leg bones'],-1)+'</div><div class="set" id="c1" hidden>'+pick('jo',['One long bone','Hinge','No bones'],0)+'<button class="big" id="go">Step up</button></div>',
+ step(n){z={two:n,b:[0,0,0,0],g:[0,0,0,0],p:0,jo:0,t:0,run:0,hop:0};$('c0').hidden=n>0;$('c1').hidden=n<1;setPick('bo',-1);setPick('jo',0)},
+ init(){const m=this.cm;this.step(0);$('bo').onclick=e=>{const b=e.target.closest('button');if(!b||z.two)return;const i=+b.dataset.i;z.b[i]=1-z.b[i];b.setAttribute('aria-pressed',!!z.b[i]);tone(z.b[i]?460+i*60:240,.1,.05);if(z.b[i])tell(m.b[i]);if(z.b.every(Boolean))win(0)};onpick('jo',i=>{z.jo=i;z.run=0;z.t=0});$('go').onclick=()=>{if(z.run===1)return;z.run=1;z.t=0;tone(260,.12,.05)}},
+ draw(dt){const m=this.cm;
+  if(!z.two){sky('#7a5bb0','#b79be0');rect(0,440,W,60,'#5b3a86');for(let i=0;i<4;i++)z.g[i]+=(z.b[i]-z.g[i])*Math.min(1,dt*7);ease('p',.3+z.b[3]*.33+z.b[1]*.37,4,dt);const p=z.p,w=1+(1-p)*.75,fl=calm?0:Math.sin(time*3)*(1-p)*5,X=430,F=444,y=q=>F-q*p,x=q=>X+q*w+fl;
+   const skin='#c98a5e';for(const s of[-1,1]){line([[x(s*26),y(170)],[x(s*(30+(1-p)*30)),y(86)],[x(s*28),y(12)]],skin,44);line([[x(s*52),y(290)],[x(s*(82+(1-p)*30)),y(230)],[x(s*88),y(170)]],skin,30)}curve([[x(-62),y(300)],[x(0),y(330),x(62),y(300)],[x(56),y(220),x(50),y(160)],[x(0),y(140),x(-50),y(160)],[x(-56),y(220),x(-62),y(300)]],skin);line([[x(0),y(330)],[x(0),y(300)]],skin,34);const hy=y(368);oval(x(0),hy,50*(z.b[0]?1:1.18),50*(z.b[0]?1:.8),skin);curve([[x(-50),hy-8],[x(-30),hy-58,x(0),hy-56],[x(34),hy-58,x(50),hy-8],[x(0),hy-40,x(-50),hy-8]],HAIR);
+   const G=(i,f)=>{if(z.g[i]>.03){c.save();c.globalAlpha=z.g[i];f();c.restore()}};G(3,()=>{for(const s of[-1,1]){bone(x(s*26),y(160),x(s*(29+(1-p)*30)),y(92),13);bone(x(s*(29+(1-p)*30)),y(78),x(s*28),y(18),11)}});G(1,()=>lay(x(0),y(238),1,()=>spine(170*p,10)));G(2,()=>lay(x(0),y(256),1.45,()=>c.scale(1,p)||ribs(1)));G(0,()=>lay(x(0),hy+2,1,()=>skull(36)));
+   if(!z.b[0]){for(const s of[-1,1]){dot(x(s*18),hy,6,'#2b1240')}c.strokeStyle='#2b1240';c.lineWidth=4;c.beginPath();c.arc(x(0),hy+26,10,Math.PI+.4,-.4);c.stroke()}
+   pip(c,120,470,1.25,z.b.every(Boolean));read(`${z.b.reduce((a,b)=>a+b,0)} of 4 kinds of bones`);return}
+  sky('#a9dcf0','#e9f7ee');const F=430,sx=440,sh=92;rect(0,F,W,70,'#c98a4b');rect(sx,F-sh,W,sh+70,'#a8642a');rect(sx,F-sh,W,14,'#c98a4b');
+  if(z.run===1){z.t+=dt/1.7;if(z.t>=1){z.t=1;z.run=2;if(z.jo===1)win(1);else{tone(150,.2,.06);tell(z.jo?m.f:m.s)}}}
+  const u=z.t,A=94,se=q=>q*q*(3-2*q),lift=z.jo===1?se(clamp(u*2,0,1)):0,up=z.jo===1?se(clamp(u*2-1,0,1)):0,sag=z.jo===2&&z.run?se(clamp(u*2,0,1)):0,st=z.jo===0&&z.run===1?Math.sin(Math.min(1,u*1.4)*Math.PI):0,hx=350+up*130+(z.jo===0?0:0),hy=F-2*A-8+4-up*sh+sag*96;
+  const ik=(H,Q)=>{const dx=Q[0]-H[0],dy=Q[1]-H[1],d=Math.min(2*A-1,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),b=Math.acos(d/2/A);return[H[0]+Math.cos(a-b)*A,H[1]+Math.sin(a-b)*A]};
+  const leg=(Q,col,front)=>{const K=ik([hx,hy],Q);line([[hx,hy],K,Q],col,50);if(front){bone(hx,hy+4,K[0],K[1]-5,14);bone(K[0]-1,K[1]+7,Q[0],Q[1]-6,12);dot(...K,11,'#ffcb2e');dot(...K,5,'#2b1240')}line([[Q[0]-6,Q[1]+16],[Q[0]+30,Q[1]+16]],front?'#e5301c':'#a8231a',22)};
+  const back=[336+up*160,F-22-up*sh-Math.sin(up*Math.PI)*30],f=[362+lift*140,F-22-Math.min(1,lift*1.5)*(sh+(lift<1?Math.sin(lift*Math.PI)*26:0))];
+  if(z.jo===2&&sag){for(const s of[0,26])line([[hx,hy],[hx+60+s,hy+40+(1-sag)*70],[hx-40+s,hy+70+(1-sag)*90],[hx+20+s,F-20]],s?SKIN:'#96603a',44)}else{leg(back,'#96603a',0);if(z.jo===1)leg(f,SKIN,1);else{const a=Math.PI/2-st*.36-.02,Q=[hx+Math.cos(a)*2*A,Math.min(F-22,hy+Math.sin(a)*2*A)];line([[hx,hy],Q],SKIN,50);if(z.jo===0)bone(hx,hy+4,Q[0],Q[1]-6,14);line([[Q[0]-6,Q[1]+16],[Q[0]+30,Q[1]+16]],'#e5301c',22);if(st>.8)for(const s of[-1,0,1])line([[Q[0]+42,Q[1]+s*16],[Q[0]+58,Q[1]+s*26]],'#e5301c',5)}}
+  rect(hx-44,hy-128,88,146,'#2fb37c',34);line([[hx,hy-104],[hx+34,hy-60],[hx+58,hy-86]],SKIN,24);kidHead(hx+4,hy-168,44,1,0,z.run===2&&z.jo!==1);
+  pip(c,110,474,1.15,z.run!==2||z.jo===1);read(z.run===2?z.jo===1?'Up the step!':z.jo?'The leg folded up':'Bump! The leg is too stiff':['One long bone','Two bones and a hinge','No bones'][z.jo])}},
+{id:'sweat',name:'Cool it',title:'Cool down',ic:'<path d="M20 3c8 11 12 16 12 22a12 12 0 0 1-24 0c0-6 4-11 12-22z" fill="#6fc1f0" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M14 25c0 4 3 7 6 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+ goals:["Cool the runner down to 37 degrees.", "Cool the runner down on a hot, sticky day."],point:["wa", "br"],
+ intro:"Your body likes to stay at about 37 degrees. When you run, your muscles make lots of heat. So why don't you get hotter and hotter?",
+ say:["My friend is running on a hot, dry day. The body needs water to make sweat. Give my friend some water, and watch the temperature.", "This is a damp, sticky day. The air is already full of water, so sweat dries slowly. What else could help?"],
+ hint:["Sweat is mostly water. Give the runner 3 cups or more.", "A breeze blows the damp air away, so sweat dries faster. Use lots of water, and a strong breeze."],
+ done:["Ahh! As sweat dries, it takes heat away from the skin. The body made its own cooling system!", "The breeze did it! Moving air helps sweat to dry, and it is the drying that cools you."],
+ wrong:"Not quite. Think about the sticky day. The runner was wet, but still hot. What had to happen to the sweat?",
+ recap:"So remember: sweat cools you when it dries, because it takes heat with it. So drink water when you play in the heat.",
+ q:'How does sweat cool you down?',o:['It is as cold as ice','It takes heat away as it dries','It stops your muscles'],a:1,why:'Turning water into vapor takes heat, and that heat comes from your skin.',
+ home:'Wet the back of one hand, and keep the other one dry. Blow on both. Which feels cooler? That is how sweat works.',
+ gu:'Cool it: how sweat keeps the body near 37 degrees Celsius, which is 98.6 degrees Fahrenheit. The temperatures come from a simplified model. On hot days, children need shade, rest and plenty of water.',
+ cm:{n:'The runner is too hot, and there is not enough water to make sweat.',h:'Much better, but still a little hot.',g:'Just right. The sweat is doing its job.',w:'The sweat just drips off. It is not drying in this damp air.'},
+ ctl:()=>slider('wa','Water: 0 to 4 cups',0,4,0)+slider('br','Breeze: still to windy',0,100,20),
+ step(n){z={two:n,T:39.4,w:0,b:20,s:0};$('wa').value=n?3:0;$('br').value=n?0:20},
+ init(){this.step(0)},
+ draw(dt){const m=this.cm,w=V('wa'),b=V('br')/100,dry=z.two?.2+.8*b:.9+.1*b,cool=2.4*Math.min(1,w/3)*dry,to=39.4-cool;ease('T',to,1.6,dt);z.s+=dt*(calm?0:1);const hot=clamp((z.T-37.1)/2.2,0,1);
+  if(z.two){sky('#b9c9b0','#e3e8cf');for(let i=0;i<5;i++)cloud(i*190+(calm?0:time*(4+b*40))%190-40,70+i%2*26,1.1,'#f3f5ea');rect(0,300,W,200,'#4f9e55');for(let i=0;i<9;i++)oval(i*100,306,64,44+i%3*14,'#3d8547')}
+  else{sky('#7ccdf4','#fff0c4');lay(660,84,1,()=>sun(38));rect(0,300,W,200,'#e8c27a');for(let i=0;i<4;i++)oval(i*240,306,150,30,'#d9ad5c')}
+  rect(0,410,W,90,'#d0603a');for(const y of[426,478])line([[0,y],[W,y]],'#ffe9dc',4);
+  if(b>.05)for(let i=0;i<7;i++){const x=(i*137+z.s*(80+b*420))%960-100,y=130+i*37;c.globalAlpha=Math.min(1,.25+b);line([[x,y],[x+50+b*70,y]],'#fff',5);c.globalAlpha=1}
+  const X=400,Y=446,s=Math.sin(z.s*7)*.9*(calm?.5:1);lay(X,Y,1.45,()=>kid(s,{look:-1,hot,sad:z.T>38.2,shirt:'#ffcb2e'}));
+  /* sweat, and the heat it takes away */
+  const n=w*4;for(let i=0;i<n;i++){const wet=z.two&&dry<.6,u=(z.s*(wet?.5:.25)+i*.37)%1,x=X+(i*53%90-45),y=Y-330+(i*71%190)+(wet?u*70:0);lay(x,y,1,()=>{c.globalAlpha=wet?1:1-u*.7;drop(5.5-(wet?0:u*2),'#4aa8dd');c.globalAlpha=1})}
+  const k1=Math.round(cool*4);for(let i=0;i<k1;i++){const u=((calm?.4:z.s*.6)+i/k1)%1,x=X-90+i*190/k1+u*b*120,y=Y-300+i%3*50-u*76;line([[x,y],[x+8,y-11],[x,y-22],[x+8,y-33]],`rgba(229,48,28,${(1-u)*.85})`,5)}
+  /* the thermometer */
+  rect(56,60,44,250,'#fff',22);const q=clamp((z.T-36)/4,0,1)*196,f=z.T>37.5?'#e5301c':'#2fb37c';rect(69,276-q,18,q+12,f,9);dot(78,292,30,'#fff');dot(78,292,22,f);line([[100,276-49],[122,276-49]],'#2b1240',5);text('37°',154,236,'#2b1240',26);
+  pip(c,690,478,1.15,z.T<37.6);say(!w?m.n:to<37.4?m.g:dry<.6?m.w:m.h);hold(z.two,z.T<37.35,dt);read(`Body heat ${z.T.toFixed(1)} °C`)}},
+{id:'teeth',name:'Bite it',title:'Terrific teeth',ic:'<path d="M8 8c4-5 9-2 12-2s8-3 12 2c4 6 0 13-1 18-1 4-2 9-5 9-4 0-2-10-6-10s-2 10-6 10c-3 0-4-5-5-9-1-5-5-12-1-18z" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/>',
+ goals:["Use the right teeth for 3 foods.", "Brush every side of the teeth, for 2 minutes."],point:["tt", "bs"],
+ intro:"Run your tongue over your teeth. Can you feel that they are not all the same? Each shape has its own job.",
+ say:["Lunch time! First, my friend wants to bite into an apple. Which teeth work best?", "After lunch, a sticky layer grows on the teeth. It is called plaque. Brush the fronts, the backs and the tops to clean it all away."],
+ hint:["Front teeth cut like a knife. Pointed teeth grip and tear. Wide back teeth grind.", "Press all three sides, one after another. Each one takes 40 seconds."],
+ done:["Bite, tear, grind! Your teeth are a set of tools, and each food needs a different one.", "Sparkling! Germs in plaque turn sugar into acid, and acid makes holes in teeth. Brush for 2 minutes, two times a day."],
+ wrong:"Not quite. Think about the shape of each tooth. Which one is wide and bumpy?",
+ recap:"So remember: front teeth cut, pointed teeth tear, and back teeth grind. Look after them, because your grown-up teeth must last your whole life.",
+ q:'Which teeth are best for grinding a crunchy carrot?',o:['The front teeth','The pointed teeth','The wide back teeth'],a:2,why:'Back teeth are wide and bumpy, so they crush food into small pieces.',
+ home:'Wash your hands, and look at your teeth in a mirror. Count the flat ones, the pointed ones and the wide ones. Then eat a slice of apple slowly. Which teeth do you use first?',
+ gu:'Bite it: the shapes of teeth and their jobs, called incisors, canines and molars. Children have 20 baby teeth. Dentists suggest brushing for 2 minutes, two times a day, with fluoride toothpaste.',
+ cm:{f:['Crunch! The front teeth cut off a piece. Next is a chewy crust of bread. Which teeth can grip it and tear it?','Rip! The pointed teeth tore it. Last is a crunchy carrot. Which teeth can grind it up?'],n:['Those teeth can\'t cut a clean bite. Look for a flat, sharp edge.','Those teeth slip on the chewy crust. Look for a sharp point.','Those teeth can\'t crush it. Look for a wide, bumpy top.'],b:['The fronts are clean!','The backs are clean!','The tops are clean!'],a:'That side is clean already. Try another one.'},
+ ctl:()=>'<div id="c0">'+pick('tt',['Back teeth','Front teeth','Pointed teeth'],-1)+'</div><div id="c1" hidden>'+pick('bs',['Fronts','Backs','Tops'],-1)+'</div>',
+ step(n){z={two:n,n:0,ch:0,p:-1,d:[1,1,1],b:-1,o:1};$('c0').hidden=n>0;$('c1').hidden=n<1;setPick('tt',-1);setPick('bs',-1)},
+ init(){const m=this.cm;this.step(0);onpick('tt',i=>{if(z.ch>0||z.n>2)return;z.p=[2,0,1][i];if(z.p===z.n){z.ch=1;z.ok=1;tone(180,.08,.09);tone(150,.08,.09,'triangle',.18)}else{z.ch=.6;z.ok=0;tone(200,.12,.05);tell(m.n[z.n])}});onpick('bs',i=>{if(z.b>=0){setPick('bs',z.b);return}if(z.d[i]<=0){tell(m.a);return}z.b=i;tone(500,.1,.04)})},
+ draw(dt){const m=this.cm;sky('#ffd9b8','#ffc79c');
+  if(z.ch>0){z.ch=Math.max(0,z.ch-dt/1.1);if(!z.ch&&z.ok){z.n++;setPick('tt',-1);if(z.n===3)win(0);else tell(m.f[z.n-1])}}
+  if(z.b>=0){z.d[z.b]-=dt/1.7;if(z.d[z.b]<=0){z.d[z.b]=0;const b=z.b;z.b=-1;tone(640,.12,.05);if(z.d.every(q=>!q))win(1);else tell(m.b[b])}}
+  const X=400,op=z.two?16:z.ch>0&&!calm?Math.abs(Math.sin(z.ch*9))*46+4:52,Y=232;curve([[X-300,Y-30],[X-150,Y-180,X,Y-140],[X+150,Y-180,X+300,Y-30],[X+230,Y+190,X,Y+196],[X-230,Y+190,X-300,Y-30]],'#d9573f');curve([[X-268,Y-24],[X-140,Y-138,X,Y-112],[X+140,Y-138,X+268,Y-24],[X+200,Y+160,X,Y+164],[X-200,Y+160,X-268,Y-24]],'#5a1626');oval(X,Y+118+op*.3,130,42,'#ff7f8f');
+  const arc=x=>-Math.cos(x/260*1.35)*40,pick1=z.p,film=(x,y,t,s)=>{const A=(q,X1,Y1,a,b)=>{if(z.d[q]>0){c.globalAlpha=Math.min(1,z.d[q]*1.2);oval(X1,Y1,a,b,'#e6c84a');c.globalAlpha=1}};A(1,x-5,y+s*5,11,5);A(0,x+3,y+s*18,9,7);A(2,x-1,y+s*(t===1?40:33),t===2?17:10,5)};
+  for(const s of[1,-1])TEETH.forEach((t,i)=>{const x=TX[i],y=Y+(s>0?-op*.5-38:op*.5+58)+(s>0?arc(x):-arc(x)*.55)*.9;const on=!z.two&&z.ch>0&&t===pick1;dot(X+x,y-s*4,t===2?27:20,'#f0808f');c.save();c.translate(X+x,y);c.scale(1,s);tooth(t,on?z.ok?'#fff6a8':'#ffc2b8':'#fff');c.restore();if(z.two)film(X+x,y,t,s)});
+  if(!z.two&&z.n<3){const at=z.p===2?-150:z.p===1?-93:0,go=z.ch>0?1:0;z.o+=((go?at:0)-z.o)*Math.min(1,dt*9);lay(X+z.o,Y+12,z.ch>0&&z.ok?.5+z.ch*.75:1.25,FOODS[z.n])}
+  if(z.two&&z.b>=0){const u=calm?0:Math.sin(time*13)*26,w=(1-z.d[z.b])*420-210,y=Y-20+[10,-34,26][z.b];lay(X+w+u,y,1.5,()=>{rect(-30,-9,250,18,'#2f7fd6',9);rect(-34,-9,66,18,'#4b96f0',8);for(let i=0;i<6;i++)rect(-30+i*10,-23,7,16,i%2?'#fff':'#bfe3ff',2)},.12);for(let i=0;i<9;i++)dot(X+w+u+(i*37%90-45),y+(i*23%50-34),6+i%3*3,'#ffffffd0')}
+  if(z.two&&z.d.every(q=>!q))for(const[x,y]of[[-120,-60],[20,-90],[140,-40],[-40,80]])lay(X+x,Y+y,1+(calm?0:Math.sin(time*5+x)*.2),()=>shape([[0,-18],[4,-4],[18,0],[4,4],[0,18],[-4,4],[-18,0],[-4,-4]],'#fff'));
+  pip(c,78,486,1.05,true);const sec=Math.round(z.d.reduce((a,q)=>a+(1-q)*40,0));if(!z.two&&z.n<3){rect(560,430,220,52,'#2b1240',18);text(['Bite the apple','Tear the crust','Grind the carrot'][z.n],670,464,'#ffcb2e',23)}read(z.two?`Brushed for ${sec} of 120 seconds`:`${z.n} of 3 foods`)}},
 {id:'coaster',name:'Ride it',title:'Roller coaster',ic:'<path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#2b1240" stroke-width="7" stroke-linecap="round"/><path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#ff5a3d" stroke-width="3" stroke-linecap="round"/>',
  goals:["Get Pip's car over the second hill.", "Go 20 meters a second at the bottom."],point:["h1", "h1"],
  intro:"High on a hill, I have stored energy, just from being up here. It is called potential energy. When I roll down, it turns into moving energy, called kinetic energy.",
@@ -1642,6 +1800,22 @@ lineup:{po:[3,2,0,1].map(i=>()=>{night();globe(i,[16,23,24,18][i])}),gi:[7,5,4].
 crater:{rs:bar((w,u,v,x)=>shape([[18,36],[w-18,14],[w-18,46],[18,42]],'#6f625c'),u=>rock(6+u*12),{bg:'#1d1c4a'}),rv:bar((w,u,v,x)=>{groove(w,'#0d1030',34);for(let q=0;q<9;q++){const X=30+q*(w-60)/8;if(X<x-20)line([[X-5,22],[X+4,30],[X-5,38]],['#ffe14d','#ffb13d','#ff7a3d'][q/3|0],5)}},u=>{for(const q of[-6,0,6])line([[-3-Math.abs(q)*.4,q],[-9-u*9,q]],'#ffb13d',3);lay(7,0,1,()=>rock(8))},{bg:'#1d1c4a'}),
  go:()=>{for(const[x,y]of[[-15,-15],[-7,-19],[-19,-7]])line([[x,y],[x+10,y+10]],'#26113b',4);dot(3,3,8,'#26113b');line([[-18,17],[-8,17],[-3,20],[9,20],[14,17],[20,17]],'#26113b',4)},
  tap:()=>z.t>=0&&z.t<2?[]:[[190,92,60,()=>$('go').click()],[400,352,150,()=>$('go').click(),70]]},
+ear:{lo:bar((w,u,v,x)=>{for(let q=0;q<10;q++){const X=30+q*(w-60)/9,h=5+q*2;rect(X-5,30-h,10,h*2,X<x?'#ff8a3d':'#22123a',5)}},u=>boom(.42+u*.22)),
+ co:[()=>{room('#ffe3a3');kidHead(0,8,22)},()=>{room('#ffe3a3');kidHead(0,10,21);curve([[-23,-2],[-20,-32,0,-30],[20,-32,23,-2]],'#4b96f0');rect(-29,-6,58,7,'#2f64ac',3)},()=>{room('#ffe3a3');kidHead(0,10,21);c.strokeStyle='#4a4160';c.lineWidth=5;c.beginPath();c.arc(0,8,27,Math.PI,0);c.stroke();for(const s of[-1,1])rect(s*26-7,0,14,22,'#e5301c',6)}],
+ go:()=>lay(-1,4,.72,()=>boom()),tap:()=>z.t>=0&&z.t<1?[]:[[120,372,64,()=>$('go').click()]]},
+react:{pa:[()=>{room('#dff5e4');dot(0,10,14,SKIN);for(let i=0;i<4;i++)line([[-9+i*6,6],[-14+i*9,-18+Math.abs(i-1.5)*4]],SKIN,7);line([[-10,14],[-22,4]],SKIN,7);line([[0,16],[0,40]],SKIN,16)},()=>{room('#dff5e4');lay(0,0,.72,()=>spine(74,7))},()=>{room('#dff5e4');lens(.5,1.05)},()=>{room('#dff5e4');lay(0,5,.95,()=>brainPic())}],
+ di:bar((w,u,v,x)=>{groove(w,'#7cba63',20);for(let i=0;i<8;i++)line([[40+i*(w-80)/7,22],[40+i*(w-80)/7,38]],'#ffffffb0',3)},()=>pip(c,0,17,.42,true),{bg:'#8fd3f2'}),
+ lk:[()=>{room('#8fd3f2');kidHead(4,6,22,1);dot(-34,0,8,'#e5301c')},()=>{room('#8fd3f2');kidHead(4,6,22,-1);dot(-34,0,8,'#e5301c')}],
+ go:()=>{for(const q of[-6,2,10])line([[-20,q],[-8,q]],'#26113b',3.5);dot(7,2,11,'#26113b')},
+ drag:()=>z.two&&(z.t<0||z.end)?[{x:250-V('di')*24,y:420,g:[250-V('di')*24,372],d:0,move(x){put('di',Math.round((250-x)/24))}}]:[]},
+bones:{bo:[()=>{room('#7a5bb0');lay(0,-3,1,()=>skull(20))},()=>{room('#7a5bb0');spine(56,7)},()=>{room('#7a5bb0');ribs(.95)},()=>{room('#7a5bb0');for(const s of[-13,13]){bone(s,-23,s,-3,7);bone(s,5,s,24,6)}}],
+ jo:[()=>{room('#a9dcf0');line([[0,-60],[0,60]],SKIN,34);bone(0,-22,0,22,9)},()=>{room('#a9dcf0');line([[-8,-60],[8,0],[-8,60]],SKIN,34);bone(-4,-25,6,-7,9);bone(6,8,-3,25,8);dot(8,0,7,'#ffcb2e');dot(8,0,3,'#2b1240')},()=>{room('#a9dcf0');line([[-6,-60],[8,-14],[-10,10],[4,60]],SKIN,34)}],
+ go:()=>{line([[-20,17],[0,17],[0,4],[20,4]],'#26113b',5);arrow(-12,6,6,-14,'#26113b',5)},
+ tap:()=>z.two?z.run===1?[]:[[380,340,70,()=>$('go').click(),110]]:[[430,444-368*z.p,50,()=>$('bo').children[0].click()],[430,444-256*z.p,62,()=>$('bo').children[z.b[1]&&!z.b[2]?2:1].click(),50],[430,380,60,()=>$('bo').children[3].click(),60]]},
+sweat:{wa:row((i,s)=>{shape([[-13*s,-17*s],[13*s,-17*s],[9*s,17*s],[-9*s,17*s]],'#dff4ff');shape([[-11.5*s,-8*s],[11.5*s,-8*s],[8*s,15*s],[-8*s,15*s]],'#4aa8dd')},{lit:'#fff3d1'}),
+ br:bar((w,u,v,x)=>{groove(w,'#3f7ba6',34);for(let i=0;i<9;i++){const X=26+i*(w-60)/8;if(X<x)line([[X,22+i%3*8],[X+12+i,22+i%3*8]],'#fff',3)}},u=>{c.lineCap='round';for(const[y,l]of[[-7,12],[1,16],[9,9]]){c.strokeStyle='#2f7fd6';c.lineWidth=3.5;c.globalAlpha=.35+u*.65;c.beginPath();c.moveTo(-15,y);c.lineTo(-15+l*(.6+u*.7),y);c.arc(-15+l*(.6+u*.7),y-4,4,Math.PI/2,-Math.PI*.7,true);c.stroke()}c.globalAlpha=1},{bg:'#eaf7ff'})},
+teeth:{tt:[2,0,1].map(t=>()=>{room('#8a2436');c.fillStyle='#f0808f';c.fillRect(-200,-40,400,24);lay(0,-14,.92,()=>tooth(t))}),
+ bs:[0,1,2].map(k1=>()=>{room('#8a2436');c.fillStyle='#f0808f';c.fillRect(-200,-40,400,20);for(const q of[-1,0,1])lay(q*34,-18,.8,()=>tooth(q?0:2,k1===1?'#cfd8e2':'#fff'));if(k1===2)rect(-52,10,104,9,'#ffcb2e',4);else rect(-52,k1?-14:-6,104,9,'#ffcb2e',4);lay(16,k1===2?20:4,.62,()=>{rect(-26,-7,120,14,'#2f7fd6',7);for(let i=0;i<5;i++)rect(-24+i*9,-19,6,13,'#bfe3ff',2)})})},
 coaster:{h1:bar((w,u,v,x)=>{groove(w,'#22123a',42);const Y=q=>47-Math.sin((q-18)/(w-36)*Math.PI*5)**2*(5+(q-18)/(w-36)*28);const p=[];for(let q=18;q<=w-18;q+=4)p.push([q,Y(q)]);for(let q=26;q<w-20;q+=14)line([[q,Y(q)],[q,49]],'#ffffff50',2.5);line(p,'#ff5a3d',5)},()=>lay(0,17,.46,cart),{bg:'#d8f1ff'}),
  go:()=>{const p=[];for(let q=-18;q<=18;q+=3)p.push([q,Math.sin(q/36*Math.PI)*13+2]);line(p,'#26113b',5);arrow(-6,-13,13,2,'#26113b',4.5)},
  drag:()=>z.run?[]:[{x:62,y:hillY(z.h1)-30,g:[128,hillY(z.h1)-26],r:64,d:1,move(x,y,dx,dy,o){o.v??=V('h1');put('h1',o.v-dy/HILL)}}],
@@ -1745,7 +1919,7 @@ const COURSE=[
  {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color','static','heat','coaster'],soon:[],two:['coaster']},
  {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig','erode','quake'],soon:[]},
  {name:'Space',ids:['spin','year','season','launch','star','far','sign','eclipse','lineup','crater'],soon:[]},
- {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:[]},
+ {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:['ear','react','bones','sweat','teeth']},
  {name:'Animals',ids:['hide','beak','warm','grow','fly'],soon:[]},
  {name:'Machines',ids:['bridge','gears','pulley','wind','chute'],soon:[]}
 ].map(s=>({...s,ids:preview?[...s.ids,...s.soon]:s.ids})).filter(s=>s.ids.length).map(s=>({...s,levels:[s.ids.filter(i=>!s.two?.includes(i)),s.ids.filter(i=>s.two?.includes(i))]}));
