@@ -18,13 +18,16 @@ The owner is a designer, not a developer. Write short, plain replies with number
 | `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
 | `fonts/` | Fredoka and Nunito with their licenses. The page loads nothing from other sites |
 | `accounts/` | Prototype of family accounts, with its own README. The live site does not use it |
+| `apple-touch-icon.png`, `icon.svg` | Pip's icon for the phone Home Screen (180 px, square corners, because the phone rounds them) and for the browser tab |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
 
 ## How the course works
 
 - `COURSE` lists the subjects and the chapter order. In each subject, `ids` are the chapters children see and `soon` are chapters waiting for the owner's approval. Waiting chapters show only with `?preview`, marked "new".
-- All 36 chapters are public. Physics: gravity, circuit, sound, magnet, friction, float, lever, color. Earth and life: matter, shadow, plant, rain, moon, food, heart, dig. Space: spin, year, season, launch, star. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute. No chapter is waiting.
+- All 47 chapters are public. Intro: meet. Physics: gravity, circuit, sound, magnet, friction, float, lever, color, static, heat, and coaster in Level 2. Earth and life: matter, shadow, plant, rain, moon, food, heart, dig, erode, quake. Space: spin, year, season, launch, star, far, sign, eclipse, lineup, crater. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute. None are waiting. The owner wants 10 Level 1 chapters in every subject.
+- **Intro** is the first category in the menu and holds one chapter, `meet`, Pip's own made-up story. It runs like any other chapter, and its last button leads to the first unfinished chapter, Physics for a new child. A new visitor starts there. `nextUp()` never sends a child back to it, so a child who started before it existed is not interrupted.
+- **Level 2** teaches new topics from US school standards, never a Level 1 idea again. `two` in a subject lists which of its chapters are Level 2. They show under their own heading in the menu and open when every Level 1 chapter of that subject is finished. Level 2 is optional: the end of Level 1 offers both Level 2 and the next subject. Once a child has started Level 2, a Level 1 chapter added later does not lock it again. The test part `level2` checks this with the waiting chapters released.
 - To release a waiting chapter, move its id from `soon` to `ids`, and update the number of chapters in the page description and `README.md`. The test finds it by itself. A subject with no `ids` stays hidden from children.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
 - The Chapters button opens a menu that slides in from the right. One subject is open at a time, starting with the current one.
@@ -51,8 +54,26 @@ The owner is a designer, not a developer. Write short, plain replies with number
    - Keep running state in the shared object `z`, reset in `init()`. Put the comments in `cm` so all recorded wording is in one place
    - Drawing helpers: `rect dot oval line shape text sky cloud stars arrow pip thing fossil`, and `ease(key, target, rate, dt)` to move a value in `z` smoothly
    - Canvas text never gets smaller than 13 px on screen, so on a phone it takes more room. Check labels at 360 px
-3. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice.
-4. Record the voice lines, then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
+3. Give every control a picture in `LOOK`, under the chapter id. See "Controls that look like the real thing".
+4. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice. A subject's first Level 2 chapter needs "You finished Level 1 of NAME! Level 2 is open now. You can try it, or pick another subject." and, once for all subjects, "Level 2 opens when you finish every Level 1 chapter."
+5. Record the voice lines once the owner approves the wording. The test lets a waiting chapter pass without them, but not a public one. Then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
+
+## Controls that look like the real thing
+
+The owner's rule: every control looks like the thing it stands for, and where it makes sense, children can move that thing in the experiment itself.
+
+- `LOOK` in `index.html` holds this for each chapter, by control id. `ctl()` stays plain, and `dress()` adds the pictures. The test fails if a control has no picture.
+- A `pick()` takes one drawing per button, around 0,0 in a box of 100 by 64. A button takes a drawing in a box of 44 by 44.
+- A slider takes `bar(track, face, options)`, a track with a round knob that carries a picture, or `row(item, options)`, things to count or choose from. The real range input stays underneath for the keyboard and screen readers.
+- `drag()` lists the things that can be moved in the experiment. A yellow handle marks each one. `tap()` lists the things that can be pressed. Both set the same sliders and buttons with `put(id, value)` or `click()`, so a chapter works the same either way.
+- Use one drawing for the button and the experiment, as with `stuff`, `moth`, `life`, `critter` and `pipDo`.
+
+## Phones
+
+- On a phone the goal, the experiment, Pip's words and every control fit one screen. The styles are in the last `<style>` block of `index.html`. The laptop layout is separate.
+- The bar at the top and the experiment stay in view when a smaller phone still has to scroll. `ui()` brings the goal back into view when a step changes. Support Pip sits below the lesson.
+- On a short screen, such as Safari with its bars, an action button sits beside its slider or choices.
+- The test checks that every chapter fits at 414 by 848, an iPhone 11 from the Home Screen. Keep new controls few enough to pass, and look at 390 by 664 too.
 
 ## Voice
 
@@ -77,6 +98,6 @@ The owner is a designer, not a developer. Write short, plain replies with number
 
 ## Ideas and next steps
 
-1. Family accounts: the prototype is built in `accounts/`. Next is connecting it on a private test address. Made-up families only, until a lawyer and a security expert have checked it. When `index.html` changes, run `python3 accounts/test_accounts.py` too.
+1. Family accounts: the prototype is built in `accounts/`. Parents reach the sign-up page from "Who is playing?", or straight from the address plus `?signup`. Next is connecting it on a private test address. Made-up families only, until a lawyer and a security expert have checked it. When `index.html` changes, run `python3 accounts/test_accounts.py` too.
 2. A printable pack: worksheets, home experiments and certificates. Sell it on another site and keep the files out of this repository.
 3. A Korean version.

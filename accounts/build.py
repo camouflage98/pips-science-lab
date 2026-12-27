@@ -39,6 +39,7 @@ def build(out, url='', key=''):
         (out / '_headers').write_text(f"/*\n  Content-Security-Policy: {rule}; frame-ancestors 'none'\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n")
     (out / 'index.html').write_text(page, encoding='utf-8')
     for d in ('voice', 'fonts'): shutil.copytree(ROOT / d, out / d)
+    for f in ('icon.svg', 'apple-touch-icon.png'): shutil.copy(ROOT / f, out / f)
 
 
 if __name__ == '__main__':

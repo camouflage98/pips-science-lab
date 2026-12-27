@@ -77,10 +77,15 @@ function lost(){const q=queue,u=fam&&fam.uid;leave();if(q.length)jar.set(QUEUE,{
 const say2=t=>{const e=box.querySelector('.bad');if(e)e.textContent=t};
 
 /* screens. They live in the page for parents, behind its multiplication question */
-const sheet=(title,html)=>{$('ptitle').textContent=title;box.innerHTML=html;faces(box);$('parent').scrollTop=0;const i=box.querySelector('input:not([type=checkbox])');setTimeout(()=>(i&&i.isConnected?i:$('ptitle')).focus())};
+/* on the sign-up page the title gets the focus, so a phone keyboard does not cover what the page says */
+const sheet=(title,html,calmly)=>{$('ptitle').textContent=title;box.innerHTML=html;faces(box);$('parent').scrollTop=0;const i=!calmly&&box.querySelector('input:not([type=checkbox])');setTimeout(()=>(i&&i.isConnected?i:$('ptitle')).focus())};
 const STORED='<ul class="facts"><li>your email address, so you can sign in</li><li>each child\'s nickname and Pip color</li><li>chapters started and finished, quiz tries, and the last day played</li></ul>';
+const GAINS=[['<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M2 25h15"/><rect x="21" y="12" width="9" height="16" rx="2" fill="var(--panel)"/>','Start on a tablet and carry on from a phone or computer.'],
+ ['<circle cx="10" cy="11" r="4.5"/><circle cx="22" cy="11" r="4.5"/><path d="M2 27c0-6 3-9 8-9s6 2 6 4c0-2 1-4 6-4s8 3 8 9"/>','One account for up to six children, each with their own Pip.'],
+ ['<rect x="6" y="14" width="20" height="14" rx="3"/><path d="M10 14v-4a6 6 0 0 1 12 0v4M16 20v3"/>','Nicknames only. No ads. See or erase everything at any time.']];
 const view={
- sign(){sheet('Family account',`<section class="rep"><h3>Sign up or sign in</h3><p>One free account for the whole family. Each child can carry on from any phone, tablet or computer.</p><form class="wide" data-f="email"><label for="amail">Parent's email</label><input id="amail" type="email" autocomplete="email" maxlength="200" required value="${esc(mail)}" placeholder="parent@example.com"><label class="tick"><input type="checkbox" id="akeep" ${remember?'checked':''}><span>Keep me signed in on this device. Untick this on a shared or school computer.</span></label><p class="bad" role="alert"></p><button class="go2">Email me a code</button></form><p class="why">There is no password to remember or lose. We send a 6-digit code each time you sign in.</p>${BACKEND.url?'':'<p class="why">This is a prototype, so no real email is sent. Try rivera@example.com to see a family with two children, or make up any address to sign up as a new family.</p>'}</section>`)},
+ sign(){sheet('Family account',`<div class="join"><div class="pitch"><div class="crew">${[0,1,2,3].map(face).join('')}</div><h3>Pip remembers your child on every device</h3><ul class="gains">${GAINS.map(([d,t])=>`<li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><span>${t}</span></li>`).join('')}</ul></div>
+  <section class="rep"><h3>Sign up free</h3><form class="wide" data-f="email"><label for="amail">Parent's email</label><input id="amail" type="email" autocomplete="email" maxlength="200" required value="${esc(mail)}" placeholder="parent@example.com"><label class="tick"><input type="checkbox" id="akeep" ${remember?'checked':''}><span>Keep me signed in on this device. Untick this on a shared or school computer.</span></label><p class="bad" role="alert"></p><button class="go2">Email me a code</button></form><p class="why">No password needed. Already have an account? Use the same email to sign in.</p>${BACKEND.url?'':'<p class="why">This is a prototype, so no real email is sent. Make up any address, or try rivera@example.com to see a family with two children.</p>'}</section></div>`,true)},
  code(){sheet('Check your email',`<section class="rep"><p>We sent a 6-digit code to ${esc(mail)}. It works for a few minutes, once.</p>${BACKEND.url?'':`<div class="mail"><span>Pretend email from Pip's science lab</span><span>Your code is</span><b id="fake">${DEMO.code(mail)}</b></div>`}<form class="wide" data-f="code"><label for="acode">Code</label><input id="acode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><p class="bad" role="alert"></p><button class="go2">Continue</button></form><p class="why">Never share this code. We will never ask you for it by phone or message.</p><div class="acts"><button data-f="again">Send a new code</button>${asking?'<button data-f="family">Go back</button>':'<button data-f="sign">Use another email</button>'}</div></section>`)},
  agree(){sheet('Your permission',`<section class="rep"><h3>Before your children use the account</h3><p>We store only:</p>${STORED}<p>We never ask for a child's full name, birthday, photo, school or location. There are no ads, and we never sell or share this.</p><p>You can see, download or erase all of it at any time. Accounts that nobody uses for a year are erased.</p><form class="wide" data-f="agree"><label class="tick"><input type="checkbox" id="aok" required><span>I am 18 or older, and the parent or guardian of the children I add. I agree that Pip's science lab stores this for them.</span></label><p class="bad" role="alert"></p><button class="go2">I agree</button></form><button class="quiet" data-f="refuse">I don't agree. Erase my email</button><p class="why">Draft wording. A lawyer has not checked it yet.</p></section>`)},
  bring(){const l=local();sheet('Bring progress along',`<section class="rep"><h3>We found progress on this device</h3><ul class="facts">${l.map(p=>`<li>${esc(p.name||'Player without a name')}: ${many(doneIn(p.s),'chapter')} done</li>`).join('')}</ul><p>Move it into your family account, so it follows your children to other devices?</p>${l.some(p=>!p.name)?'<form class="wide" data-f="bring"><label for="aname">Nickname for the player without a name</label><input id="aname" maxlength="12" required autocomplete="off"><p class="bad" role="alert"></p><button class="go2">Move it</button></form>':'<form class="wide" data-f="bring"><p class="bad" role="alert"></p><button class="go2">Move it</button></form>'}<button class="quiet" data-f="family">Not now</button></section>`)},
@@ -155,10 +160,12 @@ $('parent').addEventListener('close',()=>{want='';asking=null;$('ptitle').textCo
 
 /* the page for children: signed in, only a parent adds players */
 const hello0=hello;hello=add=>{hello0(add);const b=$('hibox'),q=b.querySelector('[data-w=parent]');
- if(!fam){if(q)q.insertAdjacentHTML('beforebegin','<button class="quiet" data-w="account">Parents: sign up or sign in</button>');return}
+ if(!fam){if(q)q.insertAdjacentHTML('beforebegin','<button class="parents" data-w="account">Parents: sign up or sign in</button>');return}
  b.querySelector('.add')?.remove();b.querySelector('[data-w=play]')?.remove();if(q)q.textContent='For grown-ups: family account';
  if(!P.list.length){const p=b.querySelector('p');if(p)p.textContent='Ask a grown-up to add you to the family account.'}b.querySelector('button').focus()};
-$('hibox').addEventListener('click',e=>{if(e.target.closest('[data-w=account]')){want='sign';parent()}});
+$('hibox').addEventListener('click',e=>{if(e.target.closest('[data-w=account]'))askParent()});
+/* the adult question, on the way to the sign-up page */
+function askParent(){want='sign';parent();$('ptitle').textContent='Family account'}
 $('hello').addEventListener('cancel',e=>{if(fam&&!kid(P.on))e.preventDefault()});
 const parentBtn=$('seep');parentBtn.textContent='Family account and progress';
 
@@ -166,6 +173,7 @@ const parentBtn=$('seep');parentBtn.textContent='Family account and progress';
 resume();
 const guest=()=>{if(P.list.length>1||(!P.list.length&&!P.asked))hello()};
 const ownerPage=new URLSearchParams(location.search).has('owner');   /* the owner's own bookmark: the address with ?owner */
+const signupPage=new URLSearchParams(location.search).has('signup');   /* a link for parents: the address with ?signup */
 const wake=async()=>{waking=true;const b=$('hibox');b.innerHTML='<h2 id="hi">Opening your family account</h2>';if(!$('hello').open)$('hello').showModal();
  try{const d=await call('my_account'),q=jar.get(QUEUE);P.on=0;adopt(d);if(q&&q.uid===fam.uid&&q.queue.length){queue=q.queue;if(await settled())await reload()}S={};chosen=false;
   if(ownerPage||!d.agreed){$('hello').close();return open(ownerPage||d.owner?'owner':'')}
@@ -173,9 +181,9 @@ const wake=async()=>{waking=true;const b=$('hibox');b.innerHTML='<h2 id="hi">Ope
  catch(e){if(e.status===401){leave();$('hello').close();return hello()}
   b.innerHTML=`<h2 id="hi">We can't reach your account</h2><p>${esc(e.message)}</p><button class="go2" data-w="retry">Try again</button><button class="quiet" data-w="guest">Play without saving to the account</button>`;b.querySelector('button').focus()}finally{waking=false}};
 $('hibox').addEventListener('click',e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(w==='retry')wake();if(w==='guest')$('hello').close()});
-if(!preview){if(jar.get(KEY))wake();else{guest();if(ownerPage)open('owner')}}
+if(!preview){if(jar.get(KEY))wake();else if(signupPage)askParent();else{guest();if(ownerPage)open('owner')}}
 /* the prototype's bar, also on the two full-screen pages, which would cover it */
-if(!BACKEND.url)for(const at of[document.body,$('hello'),$('parent')]){const b=document.createElement('div');b.className='proto';b.innerHTML='<span>Prototype. All families are made up, and no email is sent.</span><button data-x="owner">Owner page</button><button data-x="reset">Start over</button>';at.prepend(b);
+if(!BACKEND.url)for(const at of[document.body,$('hello'),$('parent')]){const b=document.createElement('div');b.className='proto';b.innerHTML='<span>Prototype<i>. All families are made up, and no email is sent.</i></span><button data-x="owner">Owner page</button><button data-x="reset">Start over</button>';at.prepend(b);
  b.onclick=async e=>{const x=e.target.dataset.x;if(x==='reset'){for(const k of['pip-demo',KEY,QUEUE,'pip-players',...Array.from({length:MAX},(_,i)=>slot(i))]){jar.del(k);dev.del(k)}location.reload()}
   if(x==='owner'){if(fam)leave();$('hello').close();mail='owner@example.com';asking='owner';stop();if(!$('parent').open)$('parent').showModal();$('pgate').hidden=true;await post('/auth/v1/otp',{email:mail});view.code()}}}
 }

@@ -14,12 +14,12 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = (ROOT / 'index.html').read_text(encoding='utf-8')
-COURSE = [(n, re.findall(r'\w+', i), re.findall(r'\w+', s)) for n, i, s in re.findall(r"\{name:'([^']+)',ids:\[([^\]]*)\],soon:\[([^\]]*)\]\}", SRC)]
+COURSE = [(n, re.findall(r'\w+', i), re.findall(r'\w+', s)) for n, i, s in re.findall(r"\{name:'([^']+)',ids:\[([^\]]*)\],soon:\[([^\]]*)\]", SRC)]
 PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
+    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -126,7 +126,55 @@ with sync_playwright() as p:
     def bridge(): pick('br', 2); slide(tk=3); step('Challenge 2'); pick('br', 3); slide(tk=5)
     def chute(): slide(cs=80); click('#dr'); step('Challenge 2'); slide(cs=100); click('#dr')
 
-    PLAY = dict(gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
+    def coaster():
+        """Try a hill that is too low first. It must not pass."""
+        ride = lambda h: (slide(h1=h), click('#go'), g.wait_for_timeout(300))
+        rest = lambda: g.wait_for_function("()=>document.getElementById('read').textContent.startsWith('First hill')", timeout=25000)
+        ride(12); rest(); assert now() == 'Challenge 1' and not g.locator('[data-a=skip]').count(), 'a hill of the same height passed'
+        ride(13); step('Challenge 2'); rest()
+        ride(10); rest(); assert '14 m/s' in g.inner_text('#read') and now() == 'Challenge 2' and not g.locator('[data-a=skip]').count()
+        ride(20)
+
+    def static():
+        slide(ds=2); g.wait_for_timeout(1500); assert '0 lifted' in g.inner_text('#read'), 'a balloon without charge lifts paper'
+        for _ in range(4): click('#go'); g.wait_for_timeout(1400)
+        step('Challenge 2')
+        for _ in range(4): click('#go'); g.wait_for_timeout(1400)
+        slide(ds=6)
+    def heat():
+        g.wait_for_timeout(300); pick('cu', 3); click('#go'); g.wait_for_timeout(5200)
+        assert '20 min' in g.inner_text('#read') and now() == 'Challenge 1', 'the cocoa stays hot without a lid'
+        click('#ld'); click('#go'); step('Challenge 2'); click('#go'); g.wait_for_timeout(5500)
+        assert now() == 'Challenge 2', 'the wooden spoon melts the butter'
+        pick('sp', 1); click('#go')
+
+    def erode():
+        slide(rn=10, pl=4); click('#go'); g.wait_for_timeout(4200); assert now() == 'Challenge 1' and ' 7 buckets' in ' ' + g.inner_text('#read'), 'trees do not hold the soil'
+        slide(pl=0); click('#go'); step('Challenge 2'); slide(rn=10, pl=3); click('#go'); g.wait_for_timeout(4200); assert now() == 'Challenge 2', 'three trees are enough'
+        slide(pl=4); click('#go')
+    def quake():
+        slide(fl=4); click('#go'); g.wait_for_timeout(4300); assert 'it fell' in g.inner_text('#read'), 'plain walls survive'
+        pick('fr', 2); click('#go'); step('Challenge 2'); slide(fl=4)
+        for n in (1, 3): pick('ft', n); click('#go'); g.wait_for_timeout(4300); assert 'it fell' in g.inner_text('#read'), f'base {n} survives'
+        pick('ft', 2); click('#go')
+
+    def crater():
+        click('#go'); g.wait_for_timeout(2200); assert now() == 'Challenge 1', 'a small rock is enough'
+        slide(rs=10); click('#go'); step('Challenge 2'); slide(rs=5, rv=20); click('#go'); g.wait_for_timeout(2200); assert now() == 'Challenge 2', 'a slow small rock is enough'
+        slide(rv=40); click('#go')
+    def lineup():
+        pick('po', 1)
+        for n in (3, 4, 2, 1): pick('po', n)
+        step('Challenge 2'); slide(ne=11); g.wait_for_timeout(1000); assert now() == 'Challenge 2', 'the wrong planet counts'
+        pick('gi', 3)
+
+    def meet():
+        for x, y in ((416, 120), (594, 215)): slide(gx=x, gy=500 - y); g.wait_for_timeout(150)
+        slide(gx=165, gy=127); g.wait_for_timeout(1200); assert now() == 'Challenge 1' and '2 of 3' in g.inner_text('#read'), 'two specks are enough'
+        slide(gx=466, gy=160); step('Challenge 2'); g.wait_for_timeout(1200); assert now() == 'Challenge 2'; slide(gx=165, gy=127)
+
+    PLAY = dict(meet=(meet, 1), far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
+                erode=(erode, 1), quake=(quake, 0), static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
                 moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),
@@ -152,7 +200,9 @@ with sync_playwright() as p:
         for w, h in ((360, 780), (1280, 900)):
             g.set_viewport_size({'width': w, 'height': h})
             assert g.evaluate('document.documentElement.scrollWidth') <= w, f'{name} is too wide at {w}'
-        assert any(f.startswith(name + '-') for f in clips), f'{name} has no voice yet'
+        if not any(f.startswith(name + '-') for f in clips):
+            assert name in SOON, f'{name} has no voice yet'
+            print(f'{name} is waiting for its voice')
         assert not errors, (name, errors)
         print('finished', name, flush=True)
 
@@ -160,7 +210,7 @@ with sync_playwright() as p:
         """Open the slide menu, open the chapter's subject and press the chapter."""
         if not g.locator('#menu.on').count(): click('#open')
         g.wait_for_function("document.getElementById('menu').getBoundingClientRect().right<=innerWidth+.5")  # the menu has stopped sliding
-        if not g.is_visible(f'[data-id={name}]'): click(f'.sub[aria-controls={g.locator(f"ol:has([data-id={name}])").get_attribute("id")}]')
+        if not g.is_visible(f'[data-id={name}]'): click(f'.sub[aria-controls={g.locator(f"[id^=sub]:has([data-id={name}])").get_attribute("id")}]')
         assert g.locator('.sub[aria-expanded=true]').count() == 1, 'more than one subject is open'
         g.click(f'[data-id={name}]', force=True)
 
@@ -185,7 +235,7 @@ with sync_playwright() as p:
         g.fill('#nick', '<b>Leo</b>'); click('[data-h="2"]'); click('#nform .go2')
         assert g.locator('#who b').count() == 0 and g.inner_text('#who') == '<b>Leo</b>', 'a nickname was read as code'
         assert g.locator('.path .fin').count() == 0, 'the second player sees the first one\'s progress'
-        click('[data-a=start]'); step('Challenge 1'); gravity(); step('Quiz')
+        g.evaluate("document.querySelector('[data-id=gravity]').click()"); step('Challenge 1'); gravity(); step('Quiz')
         click('#acts [data-o="1"]'); click('#acts [data-o="1"]'); click('#acts [data-o="0"]'); g.wait_for_selector('[data-a=redo]', timeout=25000)
         assert get('pip-lab-1')['gravity'] == [1, 1, 1] and get('pip-lab-1')['tries'] == {'gravity': 2} and get('pip-lab')['sound'] == [1, 0, 0], 'progress was mixed up'
         g.reload(wait_until='domcontentloaded'); assert g.is_visible('#hello') and g.locator('.kid[data-p]').count() == 2, 'two players are not asked who is playing'
@@ -193,8 +243,8 @@ with sync_playwright() as p:
         # the progress page waits for the adult question every time
         click('[data-w=parent]'); assert not g.locator('.rep').count(); adult(False); assert not g.locator('.rep').count(), 'a wrong sum opened the progress page'
         adult(); reps = g.locator('.rep'); assert reps.count() == 2
-        assert '2 of 36' in reps.nth(0).inner_text() and 'Working on: Shape a sound' in reps.nth(0).inner_text()
-        assert '1 of 36' in reps.nth(1).inner_text() and 'more than one try: Jump on other worlds' in reps.nth(1).inner_text() and 'today' in reps.nth(1).inner_text()
+        assert f'2 of {len(PUBLIC)}' in reps.nth(0).inner_text() and 'Working on: Shape a sound' in reps.nth(0).inner_text()
+        assert f'1 of {len(PUBLIC)}' in reps.nth(1).inner_text() and 'more than one try: Jump on other worlds' in reps.nth(1).inner_text() and 'today' in reps.nth(1).inner_text()
         for w in (360, 1280):
             g.set_viewport_size({'width': w, 'height': 800}); assert g.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('parent'))"), f'the progress page is too wide at {w}'
         reps.nth(1).locator('[data-d=name]').click(); g.fill('.rep input', 'Leo'); g.keyboard.press('Enter'); assert get('pip-players')['list'][1]['name'] == 'Leo'
@@ -213,7 +263,7 @@ with sync_playwright() as p:
         v.route('https://pip.test/**', lambda r: r.fulfill(body=html, content_type='text/html') if r.request.url.endswith('test/') else r.abort())
         v.add_init_script("navigator.sendBeacon=u=>{(window.SENT=window.SENT||[]).push(u);return true}")
         v.goto('https://pip.test/', wait_until='domcontentloaded'); v.click('[data-w=add]'); v.fill('#nick', 'Secret'); v.click('#nform .go2'); v.click('[data-a=start]')
-        sent = v.evaluate('SENT'); assert len(sent) == 2 and 'gravity%2F1-started' in sent[1] and not any('Secret' in u for u in sent), sent
+        sent = v.evaluate('SENT'); assert len(sent) == 2 and f'{PUBLIC[0]}%2F1-started' in sent[1] and not any('Secret' in u for u in sent), sent
         assert v.locator('#cnote').get_attribute('hidden') is None and not v.evaluate('document.cookie'); v.close()
         assert not outside, outside
         assert not errors, errors
@@ -236,26 +286,88 @@ with sync_playwright() as p:
             v.click('#again'); assert v.evaluate('MADE') == (1 if cure else 2), 'frozen sound was not restarted'; v.wait_for_timeout(600); assert v.evaluate('LAST.state') == 'running'; v.close()
         assert not errors, errors
         print('iPhone sound checks pass.'); sys.exit()
+    if part == 'touch':
+        # every control has its picture, and things in the experiment can be moved by hand
+        v = g.context.browser.new_context(viewport={'width': 390, 'height': 900}, has_touch=True).new_page(); v.on('pageerror', lambda e: errors.append(str(e)))
+        v.goto(URL + '?preview', wait_until='domcontentloaded'); cdp = v.context.new_cdp_session(v)
+        val = lambda i: float(v.evaluate('i=>document.getElementById(i).value', i))
+        def go(name): v.evaluate("n=>document.querySelector(`[data-id=${n}]`).click()", name); v.wait_for_timeout(300)
+        def finger(a, b):
+            send = lambda kind, *at: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y} for x, y in at]})
+            send('touchStart', a)
+            for n in range(1, 11): send('touchMove', (a[0] + (b[0] - a[0]) * n / 10, a[1] + (b[1] - a[1]) * n / 10)); v.wait_for_timeout(16)
+            send('touchEnd'); v.wait_for_timeout(100)
+        def stage(x, y):
+            v.evaluate("document.getElementById('stage').scrollIntoView({block:'center'})"); b = v.locator('#stage').bounding_box(); return b['x'] + x * b['width'] / 800, b['y'] + y * b['height'] / 500
+        def dial(i, u, y=30):
+            v.evaluate("i=>document.getElementById(i).scrollIntoView({block:'center'})", i); b = v.locator(f'#{i}').bounding_box(); return b['x'] + b['width'] * u, b['y'] + y
+        for name in PUBLIC + SOON:
+            go(name)
+            bare = v.evaluate("()=>[...document.querySelectorAll('#ctl input:not(.dial input),#ctl button')].filter(e=>e.tagName==='INPUT'||!e.querySelector('canvas')).map(e=>e.id||e.textContent)")
+            assert not bare, f'{name} has controls without a picture: {bare}'
+        # a counting slider shows only as many things as it counts
+        go('float'); tone = lambda n: v.evaluate("n=>{const e=document.querySelector('.dial:has(#ma) canvas');return [...e.getContext('2d').getImageData(e.width*(n+.5)/11,e.height/2,1,1).data].join()}", n)
+        empty = tone(8); finger(dial('ma', .05), dial('ma', 8.5 / 11)); v.wait_for_timeout(100)
+        assert val('ma') == 8 and tone(8) != empty and tone(9) == empty and '8 marbles' in v.inner_text('#read'), 'the marbles do not follow the slider'
+        if 'meet' in PUBLIC + SOON: go('meet'); finger(stage(590, 405), stage(416, 120)); assert '1 of 3' in v.inner_text('#read'), 'the goggles do not follow the finger'
+        go('friction'); finger(stage(180, 345), stage(80, 345)); assert val('pu') == 30, 'pulling the sled back does not press the spring'
+        v.wait_for_timeout(2500); assert 'slid 0.00' not in v.inner_text('#read'), 'letting go does not launch the sled'
+        go('circuit'); v.touchscreen.tap(*stage(140, 295)); assert 'off' in v.inner_text('#sw'), 'the switch in the picture does not work'
+        go('breath'); y = v.evaluate('scrollY'); a = stage(400, 352); y = v.evaluate('scrollY'); finger(a, stage(400, 460)); assert val('di') == 100 and v.evaluate('scrollY') == y, 'pulling the diaphragm down does not work'
+        finger(dial('di', .5), dial('di', .1)); assert val('di') < 5, 'a picture slider does not follow the finger'
+        a = dial('di', .8); finger(a, (a[0], a[1] - 200)); assert val('di') < 5, 'scrolling the page moved a slider'
+        v.focus('#di'); v.keyboard.press('ArrowRight'); assert 0 < val('di') < 10, 'the arrow keys do not move a picture slider'
+        # on an iPhone's Home Screen app, the goal, the experiment and every control fit without scrolling
+        v.set_viewport_size({'width': 414, 'height': 848}); v.add_style_tag(content='#look{display:none!important}')
+        for name in PUBLIC + SOON:
+            go(name)
+            for n in (1, 2):
+                v.evaluate('scrollTo(0,0)'); v.wait_for_timeout(60)
+                assert v.inner_text('#steps .now') == f'Challenge {n}' and v.evaluate("document.querySelector('.ctl').getBoundingClientRect().bottom<=innerHeight"), f'{name}, challenge {n}, does not fit a phone screen'
+                if n == 1: v.evaluate("for(const _ of[1,2])document.getElementById('pass').click()")
+        v.close(); assert not errors, errors
+        print('Pictures and moving things by hand pass.'); sys.exit()
     if part.startswith('subject'):
         # a child plays one subject in order, with every earlier subject finished
-        n = int(part[7:]); title, ids = SUBJECTS[n]
+        n = int(part[7:]); title, ids = SUBJECTS[n]; two = re.findall(r'\w+', ''.join(re.findall(r"two:\[([^\]]*)\]", SRC)))
         before = [c for _, i in SUBJECTS[:n] for c in i]
         g.evaluate("s=>localStorage.setItem('pip-lab',s)", done(before)); g.reload(wait_until='domcontentloaded')
-        choose(ids[1]); g.wait_for_timeout(200)
-        assert g.locator('#menu.on').count() and ids[1] not in str(g.locator('.path [aria-current=step]').get_attribute('data-id')), 'a locked chapter opened'
+        if len(ids) > 1: choose(ids[1]); g.wait_for_timeout(200)
+        assert len(ids) < 2 or g.locator('#menu.on').count() and ids[1] not in str(g.locator('.path [aria-current=step]').get_attribute('data-id')), 'a locked chapter opened'
         choose(ids[0]); assert not g.locator('#menu.on').count(), 'the menu stayed open'
         if g.locator('[data-a=start]').count(): click('[data-a=start]')
         for i, name in enumerate(ids):
             assert g.locator('.path [aria-current=step]').get_attribute('data-id') == name, f'{name} did not open next'
             lesson(name)
-            if i < len(ids) - 1: click('[data-a=next]')
+            if i < len(ids) - 1: click('[data-a=up]' if ids[i + 1] in two and name not in two else '[data-a=next]')
         if n < len(SUBJECTS) - 1:
-            assert any(f'You finished every {title} chapter! Pick another subject next.' in c for c in clips.values()), f'{title} has no closing line'
+            assert title == 'Intro' or any(f'You finished every {title} chapter! Pick another subject next.' in c for c in clips.values()), f'{title} has no closing line'
             click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[n + 1][1][0], 'the next subject did not open'
         else: assert 'whole course' in g.inner_text('#task')
         g.reload(wait_until='domcontentloaded')
         assert g.locator('.path .fin').count() == len(before + ids), 'progress was not saved'
         sys.exit()
+    if part == 'level2':
+        # Level 2 as children will see it: waiting Physics chapters are released for this check only
+        at = next(i for i, s in enumerate(COURSE) if s[0] == 'Physics'); name, ids, soon = COURSE[at]; at = [n for n, _ in SUBJECTS].index(name); two = re.findall(r'\w+', re.search(r"two:\[([^\]]*)\]", SRC).group(1)); one = [i for i in ids + soon if i not in two]
+        quote = lambda a: ','.join(f"'{i}'" for i in a)
+        html = SRC.replace(f"ids:[{quote(ids)}],soon:[{quote(soon)}]", f"ids:[{quote(ids + soon)}],soon:[]"); assert html != SRC or not soon
+        g.route(URL, lambda r: r.fulfill(body=html, content_type='text/html'))
+        def visit(*finished): g.evaluate("s=>localStorage.setItem('pip-lab',s)", json.dumps({**{c: [1, 1, 1] for c in finished}, 'last': one[-1]})); g.reload(wait_until='domcontentloaded')
+        visit(*one[:-1]); assert g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 opened too early'
+        click('#open'); g.wait_for_timeout(400); g.click(f'[data-id={two[0]}]', force=True); assert 'Level 2 opens when' in g.inner_text('#say') and 'Opens after Level 1' in g.inner_text(f'#sub{at}')
+        g.keyboard.press('Escape')
+        visit(*one); assert g.locator('.path .fin').count() == len(one) and not g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 did not open'
+        assert g.locator('[data-a=next]').inner_text().startswith('Go to ' + SUBJECTS[at + 1][0]), 'Level 2 should be optional'
+        click('[data-a=up]')
+        for n, c in enumerate(two):
+            assert 'Level 2' in g.inner_text('#where'); lesson(c)
+            if n < len(two) - 1: click('[data-a=next]')
+        click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[at + 1][1][0]
+        # a Level 1 chapter added later does not lock a child out of Level 2
+        visit(*one[:-1], two[0]); assert not g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 was locked again'
+        assert not errors, errors
+        print('Level 2 passes.'); sys.exit()
     if part != 'page':
         for name in sys.argv[1:]:
             g.goto(URL + '?preview', wait_until='domcontentloaded')
@@ -271,7 +383,9 @@ with sync_playwright() as p:
     click('#open'); click('[data-sub="0"]'); assert not g.locator('.sub[aria-expanded=true]').count(), 'a subject does not fold'
     click('[data-sub="3"]'); assert g.is_visible('#sub3') and not g.is_visible('#sub0')
     g.keyboard.press('Escape'); g.wait_for_timeout(400); assert not g.is_visible('#menu'), 'the menu does not close'
-    g.set_viewport_size({'width': 360, 'height': 700}); g.evaluate('scrollTo(0,400)'); g.wait_for_selector('#open.pin'); click('#open'); click('#shut')
+    g.set_viewport_size({'width': 360, 'height': 700}); g.evaluate('scrollTo(0,400)'); g.wait_for_timeout(200)
+    assert g.evaluate("document.getElementById('open').getBoundingClientRect().top>=0"), 'the Chapters button scrolls away on a phone'
+    click('#open'); click('#shut')
     g.set_viewport_size({'width': 1280, 'height': 900}); g.evaluate('scrollTo(0,0)')
     # a child who finished the first six chapters before the others were added
     kept = done(['gravity', 'circuit', 'sound', 'matter', 'shadow', 'plant'])

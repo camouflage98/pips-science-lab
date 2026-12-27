@@ -4,7 +4,7 @@
   python3 accounts/test_accounts.py           everything, in parallel (under a minute)
   python3 accounts/test_accounts.py rules     only this part: rules, screens or demo
 """
-import functools, http.server, json, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request, uuid
+import functools, http.server, json, re, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -132,13 +132,14 @@ def browser(demo):
             signin(a, 'new@example.com'); title(a, 'Your permission')
             a.click('[data-f=agree] .go2'); assert a.inner_text('#ptitle') == 'Your permission', 'permission needs the box ticked'
             a.check('#aok'); a.click('[data-f=agree] .go2'); title(a, 'Bring progress along'); a.fill('#aname', 'Ada'); a.click('[data-f=bring] .go2'); title(a, 'Your family')
-            assert '1 of 36 chapters done' in a.inner_text('.rep') and a.evaluate("localStorage.getItem('pip-lab')") is None
+            assert re.search(r'\b1 of \d+ chapters done', a.inner_text('.rep')) and a.evaluate("localStorage.getItem('pip-lab')") is None
             a.click('button[data-f=add]'); a.fill('#akid', 'ada'); a.click('form[data-f=add] .go2'); assert 'already has' in a.inner_text('.bad')
             a.fill('#akid', '<b>Zip</b>'); a.click('form[data-f=add] .go2'); title(a, 'Your family'); assert '<b>Zip</b>' in a.inner_text('#reps')  # shown as text, never run
             a.click('.rep:has-text("Zip") [data-d=name]'); a.fill('.rep form input', 'Zip'); a.click('.rep form button'); title(a, 'Your family'); saved(a)
             # a child plays: only the family's children are offered, and a challenge is saved
             a.click('[data-f=play]'); assert a.locator('.kid').count() == 2 and not a.locator('.kid.add').count(); a.click('.kid:has-text("Zip")')
-            a.click('[data-a=start]'); a.click('#wo button:nth-child(1)'); a.evaluate("()=>{const e=document.getElementById('pow');e.value=34;e.dispatchEvent(new Event('input',{bubbles:true}))}"); a.click('#go')
+            assert a.evaluate("document.getElementById('where').textContent").count('Meet Pip')  # a new child starts with the introduction
+            a.evaluate("document.querySelector('[data-id=gravity]').click()"); a.click('#wo button:nth-child(1)'); a.evaluate("()=>{const e=document.getElementById('pow');e.value=34;e.dispatchEvent(new Event('input',{bubbles:true}))}"); a.click('#go')
             until(a, "document.querySelector('#steps .ok')"); saved(a)
             # the page opens again as the same family
             a.reload(); a.wait_for_selector('.kid'); assert a.locator('.kid').count() == 2
@@ -165,6 +166,9 @@ def browser(demo):
             a.click('.rep:has-text("Zip") [data-d=remove]'); a.click('.rep:has-text("Zip") [data-d=remove]'); until(a, "!document.getElementById('reps').textContent.includes('Zip')"); saved(a); title(a, 'Your family')
             a.click('[data-f=bye]'); a.click('[data-f=byecode]'); code(a, 'new@example.com'); title(a, 'Erased'); a.click('[data-f=close]')
             assert not a.evaluate("['pip-session','pip-queue'].some(k=>localStorage.getItem(k))")
+            # the link for parents opens the sign-up page, after the adult question, and it fits a small phone in full width
+            u = device(); u.set_viewport_size({'width': 360, 'height': 700}); u.goto(url + '/?signup'); gate(u); u.wait_for_selector('.join .gains'); assert u.locator('.join canvas').count() == 4
+            assert u.evaluate("document.getElementById('parent').scrollWidth<=360"), 'the sign-up page is too wide for a phone'
             # saying no to the permission erases the email
             n = device(); n.goto(url); signin(n, 'no@example.com'); title(n, 'Your permission'); n.click('[data-f=refuse]'); title(n, 'Erased')
             if not demo:
