@@ -189,7 +189,33 @@ with sync_playwright() as p:
         step('Challenge 2')
         for n in (1, 2, 3): pick('bs', n); g.wait_for_timeout(2100)
 
-    PLAY = dict(ear=(ear, 0), react=(react, 2), bones=(bones, 1), sweat=(two(dict(wa=4), dict(wa=4, br=100)), 1), teeth=(teeth, 2),
+    def herd():
+        slide(he=3); click('#go'); g.wait_for_timeout(3400); assert now() == 'Challenge 1', 'the lion misses a gap'
+        slide(he=5); click('#go'); step('Challenge 2')
+        for n in (1, 3): pick('pl', n); click('#wk'); g.wait_for_timeout(3600); assert now() == 'Challenge 2', 'the baby is safe at the edge'
+        pick('pl', 2); click('#wk')
+    def pups():
+        for n in (1, 2): pick('da', n); g.wait_for_timeout(200); assert g.inner_text('#read') == 'Look again', 'a wrong dad fits'
+        pick('da', 3); step('Challenge 2')
+        for n in (1, 3): pick('pu', n); g.wait_for_timeout(200); assert g.inner_text('#read') == 'Look again', 'a wrong puppy fits'
+        pick('pu', 2)
+    def homes():
+        for n in (2, 1): pick('ho', n); g.wait_for_timeout(400)
+        g.wait_for_timeout(2600); pick('ho', 2); g.wait_for_timeout(3000); pick('ho', 3)
+        step('Challenge 2'); slide(wa=90); g.wait_for_timeout(1200); assert now() == 'Challenge 2', 'the heron stands in deep water'
+        slide(wa=50)
+    def bat():
+        click('#go'); g.wait_for_timeout(2200); assert now() == 'Challenge 1', 'an echo from nowhere'
+        slide(am=15); click('#go'); step('Challenge 2'); click('#fy'); g.wait_for_timeout(4200); assert 'got away' in g.inner_text('#read'), 'one squeak is enough'
+        slide(sq=9); click('#fy')
+    def bees():
+        for n in (2, 1): pick('fl', n); g.wait_for_timeout(1500)
+        assert now() == 'Challenge 1', 'daisy pollen makes an apple'
+        pick('fl', 3); step('Challenge 2'); slide(be=3); click('#go'); g.wait_for_timeout(3400); assert g.inner_text('#read').startswith('6 apples'), 'three bees do not make 6 apples'
+        slide(be=5); click('#go')
+
+    PLAY = dict(herd=(herd, 1), pups=(pups, 0), homes=(homes, 1), bat=(bat, 2), bees=(bees, 0),
+                ear=(ear, 0), react=(react, 2), bones=(bones, 1), sweat=(two(dict(wa=4), dict(wa=4, br=100)), 1), teeth=(teeth, 2),
                 far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
                 erode=(erode, 1), quake=(quake, 0), static=(static, 2), heat=(heat, 1), coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
