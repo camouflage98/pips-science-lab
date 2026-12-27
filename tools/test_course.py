@@ -14,12 +14,12 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = (ROOT / 'index.html').read_text(encoding='utf-8')
-COURSE = [(n, re.findall(r'\w+', i), re.findall(r'\w+', s)) for n, i, s in re.findall(r"\{name:'([^']+)',ids:\[([^\]]*)\],soon:\[([^\]]*)\]\}", SRC)]
+COURSE = [(n, re.findall(r'\w+', i), re.findall(r'\w+', s)) for n, i, s in re.findall(r"\{name:'([^']+)',ids:\[([^\]]*)\],soon:\[([^\]]*)\]", SRC)]
 PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone'], ['touch']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
+    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON] if SOON else [])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -126,7 +126,22 @@ with sync_playwright() as p:
     def bridge(): pick('br', 2); slide(tk=3); step('Challenge 2'); pick('br', 3); slide(tk=5)
     def chute(): slide(cs=80); click('#dr'); step('Challenge 2'); slide(cs=100); click('#dr')
 
-    PLAY = dict(gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
+    def heights():
+        """Wait for Pip to land, then read the jump heights beside the experiment."""
+        g.wait_for_function("()=>/\\d m/.test(document.getElementById('read').textContent)&&!/no jump/.test(document.getElementById('read').textContent)")
+        return [float(x) for x in re.findall(r'(\d\.\d+) m', g.inner_text('#read'))]
+
+    def mystery():
+        pick('gw', 1); click('#j0'); heights(); pick('gw', 1); pick('gw', 2)
+        assert now() == 'Challenge 1' and not g.locator('[data-a=skip]').count(), 'a guess passed without a full power jump'
+        slide(p0=6); click('#j0'); g.wait_for_timeout(300); h = heights()[0]; pick('gw', [3.78, 1.65, .62, .25].index(h) + 1); step('Challenge 2')
+        click('#j1'); a = heights(); pick('gh', 1); pick('gh', 2)
+        assert now() == 'Challenge 2' and not g.locator('[data-a=skip]').count(), 'an unfair test passed'
+        slide(p1=6, p2=6); click('#j1'); g.wait_for_timeout(300); b = heights()
+        assert (a[0] < a[1]) != (b[0] < b[1]), 'the first jump should mislead'
+        pick('gh', 1 if b[0] < b[1] else 2)
+
+    PLAY = dict(mystery=(mystery, 1), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
                 moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),
@@ -152,7 +167,9 @@ with sync_playwright() as p:
         for w, h in ((360, 780), (1280, 900)):
             g.set_viewport_size({'width': w, 'height': h})
             assert g.evaluate('document.documentElement.scrollWidth') <= w, f'{name} is too wide at {w}'
-        assert any(f.startswith(name + '-') for f in clips), f'{name} has no voice yet'
+        if not any(f.startswith(name + '-') for f in clips):
+            assert name in SOON, f'{name} has no voice yet'
+            print(f'{name} is waiting for its voice')
         assert not errors, (name, errors)
         print('finished', name, flush=True)
 
@@ -160,7 +177,7 @@ with sync_playwright() as p:
         """Open the slide menu, open the chapter's subject and press the chapter."""
         if not g.locator('#menu.on').count(): click('#open')
         g.wait_for_function("document.getElementById('menu').getBoundingClientRect().right<=innerWidth+.5")  # the menu has stopped sliding
-        if not g.is_visible(f'[data-id={name}]'): click(f'.sub[aria-controls={g.locator(f"ol:has([data-id={name}])").get_attribute("id")}]')
+        if not g.is_visible(f'[data-id={name}]'): click(f'.sub[aria-controls={g.locator(f"[id^=sub]:has([data-id={name}])").get_attribute("id")}]')
         assert g.locator('.sub[aria-expanded=true]').count() == 1, 'more than one subject is open'
         g.click(f'[data-id={name}]', force=True)
 
@@ -296,6 +313,27 @@ with sync_playwright() as p:
         g.reload(wait_until='domcontentloaded')
         assert g.locator('.path .fin').count() == len(before + ids), 'progress was not saved'
         sys.exit()
+    if part == 'level2':
+        # Level 2 as children will see it: waiting Physics chapters are released for this check only
+        name, ids, soon = COURSE[0]; two = re.findall(r'\w+', re.search(r"two:\[([^\]]*)\]", SRC).group(1)); one = [i for i in ids if i not in two]
+        quote = lambda a: ','.join(f"'{i}'" for i in a)
+        html = SRC.replace(f"ids:[{quote(ids)}],soon:[{quote(soon)}]", f"ids:[{quote(ids + soon)}],soon:[]"); assert html != SRC or not soon
+        g.route(URL, lambda r: r.fulfill(body=html, content_type='text/html'))
+        def visit(*finished): g.evaluate("s=>localStorage.setItem('pip-lab',s)", json.dumps({**{c: [1, 1, 1] for c in finished}, 'last': one[-1]})); g.reload(wait_until='domcontentloaded')
+        visit(*one[:-1]); assert g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 opened too early'
+        click('#open'); g.wait_for_timeout(400); g.click(f'[data-id={two[0]}]', force=True); assert 'Level 2 opens when' in g.inner_text('#say') and 'Opens after Level 1' in g.inner_text('#sub0')
+        g.keyboard.press('Escape')
+        visit(*one); assert g.locator('.path .fin').count() == len(one) and not g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 did not open'
+        assert g.locator('[data-a=next]').inner_text().startswith('Go to ' + SUBJECTS[1][0]), 'Level 2 should be optional'
+        click('[data-a=up]')
+        for n, c in enumerate(two):
+            assert 'Level 2' in g.inner_text('#where'); lesson(c)
+            if n < len(two) - 1: click('[data-a=next]')
+        click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[1][1][0]
+        # a Level 1 chapter added later does not lock a child out of Level 2
+        visit(*one[:-1], two[0]); assert not g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 was locked again'
+        assert not errors, errors
+        print('Level 2 passes.'); sys.exit()
     if part != 'page':
         for name in sys.argv[1:]:
             g.goto(URL + '?preview', wait_until='domcontentloaded')

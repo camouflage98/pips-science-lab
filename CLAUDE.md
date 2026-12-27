@@ -24,7 +24,8 @@ The owner is a designer, not a developer. Write short, plain replies with number
 ## How the course works
 
 - `COURSE` lists the subjects and the chapter order. In each subject, `ids` are the chapters children see and `soon` are chapters waiting for the owner's approval. Waiting chapters show only with `?preview`, marked "new".
-- All 36 chapters are public. Physics: gravity, circuit, sound, magnet, friction, float, lever, color. Earth and life: matter, shadow, plant, rain, moon, food, heart, dig. Space: spin, year, season, launch, star. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute. No chapter is waiting.
+- All 36 chapters are public. Physics: gravity, circuit, sound, magnet, friction, float, lever, color. Earth and life: matter, shadow, plant, rain, moon, food, heart, dig. Space: spin, year, season, launch, star. Your body: breath, arm, eye, tummy, germs. Animals: hide, beak, warm, grow, fly. Machines: bridge, gears, pulley, wind, chute. Waiting: mystery (Physics, Level 2), which also still needs its voice.
+- **Level 2:** `two` in a subject lists which of its chapters are Level 2. They show under their own heading in the menu and open when every Level 1 chapter of that subject is finished. Level 2 is optional: the end of Level 1 offers both Level 2 and the next subject. Once a child has started Level 2, a Level 1 chapter added later does not lock it again. The test part `level2` checks this with the waiting chapters released.
 - To release a waiting chapter, move its id from `soon` to `ids`, and update the number of chapters in the page description and `README.md`. The test finds it by itself. A subject with no `ids` stays hidden from children.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
 - The Chapters button opens a menu that slides in from the right. One subject is open at a time, starting with the current one.
@@ -52,8 +53,8 @@ The owner is a designer, not a developer. Write short, plain replies with number
    - Drawing helpers: `rect dot oval line shape text sky cloud stars arrow pip thing fossil`, and `ease(key, target, rate, dt)` to move a value in `z` smoothly
    - Canvas text never gets smaller than 13 px on screen, so on a phone it takes more room. Check labels at 360 px
 3. Give every control a picture in `LOOK`, under the chapter id. See "Controls that look like the real thing".
-4. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice.
-5. Record the voice lines, then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
+4. Add the id to `soon` in `COURSE`. A new subject also needs the line "You finished every NAME chapter! Pick another subject next." recorded as a `shared` voice. A subject's first Level 2 chapter needs "You finished Level 1 of NAME! Level 2 is open now. You can try it, or pick another subject." and, once for all subjects, "Level 2 opens when you finish every Level 1 chapter."
+5. Record the voice lines once the owner approves the wording. The test lets a waiting chapter pass without them, but not a public one. Then add the chapter's steps and quiz answer to `PLAY` in `tools/test_course.py`. `python3 tools/test_course.py ID` plays just that chapter.
 
 ## Controls that look like the real thing
 

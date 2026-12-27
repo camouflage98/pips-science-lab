@@ -97,6 +97,7 @@ aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:c
 .sub{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border:0;border-radius:16px;padding:8px 14px;font-size:19px;margin-top:10px}.sub span{margin-left:auto;font:700 15px Nunito,sans-serif;white-space:nowrap}
 .sub svg{width:20px;height:20px;flex:none;transition:transform .2s}.sub[aria-expanded=true] svg{transform:rotate(180deg)}
 .path{padding-top:8px!important}
+.lev{display:flex;align-items:baseline;margin:14px 10px 0;font:600 17px Fredoka,Nunito,sans-serif}.lev span{margin-left:auto;font:700 14px Nunito,sans-serif}.lev.two{border-top:3px solid var(--soft);padding-top:14px}
 .path{list-style:none;margin:0;padding:0}
 .path li{position:relative}.path li+li::before{content:"";position:absolute;left:29px;top:-12px;height:24px;width:6px;background:var(--soft)}.path li.open+li::before,.path li.open::before{background:var(--soft)}.path li.link::before{background:var(--ok)!important}
 .path button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:none;border:0;border-radius:18px;padding:10px;position:relative}
@@ -326,6 +327,15 @@ let z={};
 let ps=[],steamed,mat,on,lit,charge,world,jump,peak,wave,plant;
 const mats=[['Copper coin','#c9743a',1],['Rubber eraser','#ff8fb0',0],['Steel spoon','#c9d3dc',1],['Wooden stick','#b98147',0],['Kitchen foil','#eef3f7',1],['Plastic straw','#49c5e8',0]];
 const worlds=[['Moon',1.62,'#0b0d26','#2a2d55','#b9bccb'],['Mars',3.71,'#d98a5c','#f3c39a','#a8472a'],['Earth',9.81,'#54b9ee','#d2f1ff','#4a9e4f'],['Jupiter',24.79,'#b5764a','#f0d2a4','#8d5636']];
+/* the fog that hides a world: top, bottom, ground, clouds. Gray, blue and pink */
+const FOG=[['#a9b2cf','#dfe4f2','#8a92b0','#ccd3e6'],['#7fa8dc','#cfe2fa','#7c9fd2','#b4d0f2'],['#e29abf','#fbdcea','#d58bb0','#f3c3da']];
+/* the scenery of the four worlds, for the two jumping chapters */
+const land=world=>{const w=worlds[world],G=430;sky(w[2],w[3]);
+  if(world===0){for(let i=0;i<50;i++)dot(i*137%800,i*89%330,1+i%3*.7,'#fff');dot(650,90,38,'#3b8fdc');dot(640,82,14,'#59b56a');dot(665,104,10,'#59b56a')}
+  if(world===1){dot(640,90,24,'#fff0d2');c.fillStyle='#c06a42';c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(140,280,300,400);c.quadraticCurveTo(520,300,800,420);c.lineTo(800,432);c.lineTo(0,432);c.fill()}
+  if(world===2){dot(660,85,40,'#ffd84a');for(const[x,y]of[[170,100],[560,190]]){dot(x,y,26,'#fff');dot(x+30,y-10,32,'#fff');dot(x+62,y,24,'#fff')}}
+  if(world===3)for(let i=0;i<6;i++)rect(0,i*72,W,30,i%2?'#ffffff33':'#8d563655');
+  rect(0,G,W,70,w[4]);if(world===0)for(const x of[150,520,690]){c.fillStyle='#8f93a6';c.beginPath();c.ellipse(x,465,44,10,0,0,T);c.fill()}};
 /* ---- controls that look like the real thing ----
    LOOK gives each chapter pictures for its controls, by control id, and things that can be moved right in the picture:
    - for a pick(): a list with one picture per button. A picture is drawn around 0,0 in a box of 100 by 64
@@ -494,12 +504,7 @@ const M=[
  ctl:()=>pick('wo',worlds.map(w=>w[0]),2)+slider('pow','Jump power',10,35,22)+'<button class="big" id="go">Jump!</button>',
  init(){world=2;jump=null;peak=0;z.q=0;onpick('wo',i=>{world=i;jump=null;peak=0;say(['The Moon has weak gravity. How high do you think I will go?','Mars pulls about a third as hard as Earth.','Home sweet home. This is the gravity you feel every day.','Jupiter pulls really hard! We are on an imaginary platform, because Jupiter has no solid ground.'][i])});
   $('go').onclick=()=>{if(jump)return;/* a moment to squash first, shorter when Pip is already pulled down */jump={v:V('pow')/10,t:z.q>.2?-.12:-.4,g:worlds[world][1]};peak=0;tone(200,.12,.05)}},
- draw(dt){const w=worlds[world],m=88,G=430;sky(w[2],w[3]);
-  if(world===0){for(let i=0;i<50;i++)dot(i*137%800,i*89%330,1+i%3*.7,'#fff');dot(650,90,38,'#3b8fdc');dot(640,82,14,'#59b56a');dot(665,104,10,'#59b56a')}
-  if(world===1){dot(640,90,24,'#fff0d2');c.fillStyle='#c06a42';c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(140,280,300,400);c.quadraticCurveTo(520,300,800,420);c.lineTo(800,432);c.lineTo(0,432);c.fill()}
-  if(world===2){dot(660,85,40,'#ffd84a');for(const[x,y]of[[170,100],[560,190]]){dot(x,y,26,'#fff');dot(x+30,y-10,32,'#fff');dot(x+62,y,24,'#fff')}}
-  if(world===3)for(let i=0;i<6;i++)rect(0,i*72,W,30,i%2?'#ffffff33':'#8d563655');
-  rect(0,G,W,70,w[4]);if(world===0)for(const x of[150,520,690]){c.fillStyle='#8f93a6';c.beginPath();c.ellipse(x,465,44,10,0,0,T);c.fill()}
+ draw(dt){const w=worlds[world],m=88,G=430;land(world);
   rect(76,50,12,G-50,'#fff');for(let i=0;i<=4;i++){line([[70,G-i*m],[100,G-i*m]],'#fff',5);if(i)text(i+' m',62,G-i*m+8,world===2?'#2b1240':'#fff',24,'right')}
   c.setLineDash([14,12]);line([[100,G-3*m],[760,G-3*m]],'#ffe14d',5);c.setLineDash([]);
   if(world===1)rect(100,G-1.5*m,660,.5*m,'#fff3');
@@ -509,6 +514,41 @@ const M=[
   if(peak)line([[330,G-peak*m],[530,G-peak*m]],'#ff5a3d',5);
   c.fillStyle='#0004';c.beginPath();c.ellipse(430,G+8,46-Math.min(y*8,26),9,0,0,T);c.fill();{/* Pip stands, squashes just before leaping or while pulled down, and stretches back in the air. More power, deeper squash */ease('q',(jump?jump.t<0:drag)?.35+(V('pow')-10)/25*.65:0,jump&&jump.t>=0?30:14,dt);const q=z.q;c.save();c.translate(430,G-y*m);c.scale(1+q*.2,1-q*.34);pip(c,0,0,.95,y>0);c.restore()}
   read(`${w[0]}, jump height ${peak.toFixed(2)} m`)}},
+{id:'mystery',name:'Find it',title:'Mystery world',ic:'<circle cx="20" cy="17" r="13" fill="#8f5fd0" stroke="#2b1240" stroke-width="3"/><path d="M16 14a4 4 0 1 1 5 4c-1 .4-1 1-1 2M20 24v.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M5 33h30M10 38h20" stroke="#aab4cf" stroke-width="4" stroke-linecap="round"/>',
+ goals:["Jump at full power, then name the hidden world.", "Find the foggy world that pulls harder."],point:["p0", "p1"],
+ intro:"You know that weaker gravity means higher jumps. Today the fog is so thick that I can't see which world I am on. Let's use a jump to find out.",
+ say:["Set my jump to full power, and press jump. Then match my height to the chart, and choose the world.", "Now there are two foggy worlds, and I am jumping on both. Which one pulls harder? Be careful. My jump power is not the same on each side."],
+ hint:["Slide the power all the way up, because the chart shows full power jumps. Then find the height that matches.", "Give both sides the same power, and jump again. The world with the lower jump pulls harder."],
+ done:["You measured one jump, and worked backward to name the world. Scientists use clues to learn about faraway worlds too.", "The power was the same, so only the worlds were different. That is a fair test, and you can trust the answer."],
+ wrong:"Not quite. The power was the same both times. So what made one jump higher?",
+ recap:"So remember: change only one thing at a time. Then you know what made the difference.",
+ q:'Pip jumps on two worlds with the same power, and goes higher on the first. What does that tell you?',o:['The first world is bigger','The first world has weaker gravity','Pip was stronger on the first world'],a:1,why:'The power was the same, so the pull must be different. A higher jump means a weaker pull.',
+ home:'Drop two different balls from the same height. Which one bounces higher? Then drop them from different heights. Why is that test not fair?',
+ gu:'Find it: working backward from a measurement, and making a fair test. Jump heights use real gravity values. Jupiter has no solid ground, so Pip uses an imaginary platform.',
+ cm:{low:'That was not full power, so it will not match the chart.',full:'Full power! Now find that height on the chart.',ev:'How do you know? Jump at full power first, and then compare.',no:'That world would give a different height. Look at the chart again.',
+  un:'The power was different on each side, so this test is not fair yet.',fair:'Same power on both sides. Now the test is fair! Which jump was lower?',ev2:'Make it a fair test first. Give both sides the same power, and jump.',no2:'Look again. When gravity pulls harder, the jump is lower.'},
+ ctl:()=>'<div class="set" id="c0">'+pick('gw',worlds.map(w=>w[0]),-1)+slider('p0','Jump power: 1 to 6',1,6,3)+'<button class="big" id="j0">Jump!</button></div><div class="set" id="c1" hidden>'+slider('p1','Blue fog power: 1 to 6',1,6,3)+slider('p2','Pink fog power: 1 to 6',1,6,6)+'<button class="big" id="j1">Jump!</button>'+pick('gh',['Blue pulls harder','Pink pulls harder'],-1)+'</div>',
+ /* hide new worlds. In challenge 2 the world with the weaker pull starts with less power, so the first jump misleads */
+ step(n){const a=n?R()<.5?[1,2]:[0,1]:[R()*4|0],flip=n&&R()<.5;if(flip)a.reverse();z={two:n,open:0,fog:1,ok:0,j:a.map((w,i)=>({w,x:n?[190,610][i]:300,on:0,t:0,q:0,pk:0,v:0}))};
+  $('c0').hidden=!!n;$('c1').hidden=!n;setPick('gw',-1);setPick('gh',-1);if(n){$('p1').value=flip?6:3;$('p2').value=flip?3:6}else $('p0').value=3},
+ init(){const m=this.cm;this.step(0);
+  const go=()=>{if(z.j.some(j=>j.on))return;if(z.open&&phase==='done')this.step(z.two);z.j.forEach((j,i)=>{j.p=V(z.two?'p'+(i+1):'p0');j.v=(j.p+1)/2;j.on=1;j.t=-.4;j.pk=0});tone(200,.12,.05)};
+  $('j0').onclick=$('j1').onclick=go;
+  const guess=(right,e,no)=>{if(z.open||between)return;if(!z.ok)return tell(e);if(!right)return tell(no);z.open=1;win(z.two)};
+  onpick('gw',i=>guess(i===z.j[0].w,m.ev,m.no));onpick('gh',i=>guess(worlds[z.j[i].w][1]>worlds[z.j[1-i].w][1],m.ev2,m.no2))},
+ draw(dt){const m=88,G=430,n=z.two,calmT=calm?0:time;ease('fog',z.open?0:1,2.5,dt);
+  z.j.forEach((j,i)=>{const X=i*400,F=FOG[n?i+1:0];c.save();c.beginPath();c.rect(X,0,n?400:W,H);c.clip();c.save();if(n&&!i)c.translate(-300,0);land(j.w);c.restore();
+   if(z.fog>.01){c.globalAlpha=z.fog;sky(F[0],F[1]);rect(0,G,W,70,F[2]);for(let q=0;q<7;q++)cloud(X+((q*173+calmT*(9+q*2))%(n?560:960))-80,60+q*61%350,1.5+q%3*.4,F[3])}c.restore()});
+  if(n)rect(397,0,6,H,'#fff');
+  const R1=n?394:76;rect(R1,50,12,G-50,'#fff');for(let i=0;i<=4;i++){line([[R1-6,G-i*m],[R1+24,G-i*m]],'#fff',5);if(i){const s=Math.max(24,13/k);rect(R1-14-s*1.8,G-i*m-s*.62,s*1.8,s*1.24,'#2b1240',9);text(i+' m',R1-14-s*.9,G-i*m+s*.35,'#fff',24)}}
+  let landed=0;for(const j of z.j){let y=0;if(j.on){const was=j.t;j.t+=dt;if(was<0&&j.t>=0){j.t=0;tone(300,.12,.07);tone(480,.14,.07,'triangle',.1)}if(j.t>0){const g=worlds[j.w][1],top=j.v**2/2/g;y=j.v*j.t-g*j.t**2/2;j.pk=Math.min(top,Math.max(j.pk,y));if(y<=0){y=0;j.pk=top;j.on=0;landed=1;tone(150,.12,.08)}}}
+   if(j.pk){const Y=G-j.pk*m;line([[j.x-88,Y],[j.x+88,Y]],'#ff5a3d',5);if(!j.on){const s=Math.max(26,13/k);rect(j.x-130-s*1.9,Y-s*.7,s*3.8,s*1.4,'#2b1240',10);text(j.pk.toFixed(2)+' m',j.x-130,Y+s*.35,'#ffcb2e',26)}}
+   j.q+=((j.on&&j.t<0?.35+(j.v-1)/2.5*.65:0)-j.q)*Math.min(1,dt*(j.on&&j.t>=0?30:14));oval(j.x,G+8,46-Math.min(y*8,26),9,'#0004');
+   c.save();c.translate(j.x,G-y*m);c.scale(1+j.q*.2,1-j.q*.34);pip(c,0,0,.95,y>0||z.open);c.restore();
+   text(z.open?worlds[j.w][0]:'power '+V(n?'p'+(z.j.indexOf(j)+1):'p0'),j.x,482,z.fog<.5&&j.w>1?'#fff':'#2b1240',28)}
+  if(landed&&!z.j.some(j=>j.on)){const good=n?z.j[0].p===z.j[1].p:z.j[0].p===6;z.ok=z.ok||good;if(!z.open)tell(this.cm[n?good?'fair':'un':good?'full':'low'])}
+  if(!n){const s=Math.max(26,13/k);rect(490,26,298,356,'#2b1240',20);text('Full power jumps',639,68,'#ffcb2e',27);worlds.forEach((w,i)=>{const y=114+i*70;c.save();c.beginPath();c.arc(526,y,26,0,T);c.clip();lay(526,y,1,planets[i]);c.restore();text(w[0],564,y+s*.35,'#fff',26,'left');text(w[1]?(6.125/w[1]).toFixed(2)+' m':'',776,y+s*.35,'#fff',26,'right')})}
+  const h=j=>j.on||!j.pk?'no jump yet':j.pk.toFixed(2)+' m';read(n?`Blue: ${h(z.j[0])}, pink: ${h(z.j[1])}`:z.open?`It is ${worlds[z.j[0].w][0]}! Jump height ${h(z.j[0])}`:`Hidden world, jump height: ${h(z.j[0])}`)}},
 {id:'shadow',name:'Shade it',title:'Chase the shadow',ic:'<circle cx="20" cy="20" r="9" fill="#ffd84a" stroke="#2b1240" stroke-width="3"/><path d="M20 2v5M20 33v5M2 20h5M33 20h5M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/>',
  goals:["Find the time with the shortest shadow.", "Make a shadow that points east and is over 3 times as long as the pole."],point:["hr", "hr"],
  intro:"A shadow is a place where light is blocked. This pole stands in the sunlight all day, so its shadow can tell us where the Sun is.",
@@ -1269,12 +1309,18 @@ const muscle=(f,l)=>bar((w,u,v,x)=>{groove(w,'#22123a',8);const h=6+u*13;c.fillS
 const waves=(w,F,A,f,g=3)=>{const p=[];for(let q=16;q<=w-16;q+=2)p.push([q,30-Math.sin(F((q-16)/(w-32)))*A((q-16)/(w-32))]);line(p,f,g)};
 const degrees=(face,ticks=[])=>bar((w,u,v,x)=>{glass(w,x,v>0?'#e5301c':'#2f7fd6');for(const[q,t]of ticks){const X=40+q*(w-80);line([[X,17],[X,43]],'#2b1240',2.5);if(Math.abs(X-x)>38)text(t,X,57,'#fff',13)}},face,{bg:(u,v)=>'#fff'});
 const sunny=(w)=>groove(w,fade(w,'#1b1f52','#5b6fb5','#8fdcff','#fff0a0'),24);
+/* the jump power slider and the jump button, for the two jumping chapters */
+const powerBar=bg=>bar((w,u,v,x)=>{shape([[16,46],[w-16,14],[w-16,46]],'#22123a');shape([[16,46],[x,46-(x-16)/(w-32)*32],[x,46]],'#ff8a3d')},u=>{c.translate(0,19);c.scale(1+u*.22,1-u*.36);pip(c,0,0,.42,true)},{bg});
+const hopPic=()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)};
 const LOOK={
 gravity:{wo:planets,
- pow:bar((w,u,v,x)=>{shape([[16,46],[w-16,14],[w-16,46]],'#22123a');shape([[16,46],[x,46-(x-16)/(w-32)*32],[x,46]],'#ff8a3d')},u=>{c.translate(0,19);c.scale(1+u*.22,1-u*.36);pip(c,0,0,.42,true)}),
- go:()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)},
+ pow:powerBar(),go:hopPic,
  drag:()=>jump?[]:[{x:430,y:392,r:62,g:[512,404],d:1,move(x,y,dx,dy,o){o.v??=V('pow');o.d=dy;put('pow',o.v+dy/130*25)},drop(o){if(o.d>14)$('go').click()}}],
  tap:()=>jump?[]:[[430,392,62,()=>$('go').click()]]},
+mystery:{gw:planets,p0:powerBar(),j0:hopPic,p1:powerBar('#cfe2fa'),p2:powerBar('#fbdcea'),j1:hopPic,
+ gh:[0,1].map(i=>()=>{night();dot(0,0,25,FOG[i+1][2]);cloud(-12,8,.42,FOG[i+1][0]);cloud(12,-8,.42,FOG[i+1][1]);for(const x of[-38,38])arrow(x,-16,x,14,'#ffcb2e',5)}),
+ drag:()=>z.j.some(j=>j.on)?[]:z.j.map((j,i)=>({x:j.x,y:392,r:62,g:[j.x+82,404],d:1,move(x,y,dx,dy,o){const id=z.two?'p'+(i+1):'p0';o.v??=V(id);o.d=dy;put(id,o.v+dy/22)},drop(o){if(o.d>14)$('j'+z.two).click()}})),
+ tap:()=>z.j.some(j=>j.on)?[]:z.j.map(j=>[j.x,392,62,()=>$('j'+z.two).click()])},
 circuit:{mat:stuff.map(f=>()=>{room('#e4ddf3');f()}),
  bat:row((i,s,on)=>lay(-3,0,Math.min(1.1,s*.95),()=>{rect(-30,-14,46,28,'#2fb37c',5);rect(-30,-14,46,8,'#7fdcb0',4);rect(14,-14,13,28,'#ffcb2e',4);rect(27,-5,5,10,'#dfe5ee',1);text('+',20,6,'#2b1240',16);text('−',-20,6,'#fff',16)})),
  sw:()=>{rect(-20,6,40,11,'#2b1240',4);dot(-13,4,4.5,'#fff');dot(13,4,4.5,'#fff');line(on?[[-13,3],[13,3]]:[[-13,3],[9,-15]],'#fff',5)},live:['sw'],
@@ -1371,30 +1417,37 @@ const STAR=[[2500,[255,70,30]],[3800,[255,140,50]],[5500,[255,236,170]],[7500,[2
 const starCo=h=>{let i=1;while(i<5&&h>STAR[i][0])i++;return mix(STAR[i-1][1],STAR[i][1],(h-STAR[i-1][0])/(STAR[i][0]-STAR[i-1][0]))};
 /* the course: subjects, each with chapters in order */
 const COURSE=[
- {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color'],soon:[]},
+ {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color'],soon:['mystery'],two:['mystery']},
  {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig'],soon:[]},
  {name:'Space',ids:['spin','year','season','launch','star'],soon:[]},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:[]},
  {name:'Animals',ids:['hide','beak','warm','grow','fly'],soon:[]},
  {name:'Machines',ids:['bridge','gears','pulley','wind','chute'],soon:[]}
-].map(s=>({...s,ids:preview?[...s.ids,...s.soon]:s.ids})).filter(s=>s.ids.length);
-/* soon: chapters waiting for the owner's approval. They show only with ?preview. To release one, move its id from soon to ids */
+].map(s=>({...s,ids:preview?[...s.ids,...s.soon]:s.ids})).filter(s=>s.ids.length).map(s=>({...s,levels:[s.ids.filter(i=>!s.two?.includes(i)),s.ids.filter(i=>s.two?.includes(i))]}));
+/* soon: chapters waiting for the owner's approval. They show only with ?preview. To release one, move its id from soon to ids.
+   two: which chapters of the subject are Level 2. They open when every Level 1 chapter of the subject is finished, and stay open once one is started */
 const ix=id=>M.findIndex(m=>m.id===id),by=id=>M[ix(id)],subj=id=>COURSE.find(s=>s.ids.includes(id));
-const isOpen=id=>{const a=subj(id).ids,n=a.indexOf(id);return preview||n===0||fin(by(a[n-1]))||fin(by(id))};
-const nextUp=()=>{const a=subj(M[cur].id),n=a.ids.indexOf(M[cur].id);if(a.ids[n+1])return a.ids[n+1];for(const s of COURSE)for(const id of s.ids)if(!fin(by(id)))return id;return null};
+const lev=id=>subj(id).levels[1].includes(id)?1:0,all1=s=>s.levels[0].every(i=>fin(by(i)));
+const isOpen=id=>{const s=subj(id),l=lev(id),a=s.levels[l],n=a.indexOf(id);return preview||fin(by(id))||(n?fin(by(a[n-1])):!l||all1(s)||a.some(i=>sum(by(i))))};
+/* the next chapter of this level, then any unfinished Level 1 chapter, then Level 2 */
+const nextUp=()=>{const id=M[cur].id,a=subj(id).levels[lev(id)];return a[a.indexOf(id)+1]||[0,1].flatMap(l=>COURSE.flatMap(s=>s.levels[l])).find(i=>!fin(by(i)))||null};
+/* Level 2 is offered beside the next subject when Level 1 is finished */
+const levelUp=()=>{const id=M[cur].id,s=subj(id);return!lev(id)&&all1(s)&&s.levels[1].find(i=>!fin(by(i)))||null};
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* the menu shows one open subject at a time; shown is the index of that subject, or -1 */
 let shown=0;
 const fold=n=>{shown=n;document.querySelectorAll('.sub').forEach((b,i)=>{b.setAttribute('aria-expanded',i===n);$('sub'+i).hidden=i!==n})};
-function menu(){$('list').innerHTML=COURSE.map((s,k)=>`<h3><button class="sub" data-sub="${k}" aria-expanded="${k===shown}" aria-controls="sub${k}">${s.name}<span>${s.ids.filter(i=>fin(by(i))).length} of ${s.ids.length} done</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><ol class="path" id="sub${k}" ${k===shown?'':'hidden'}>${s.ids.map((id,n)=>{const m=by(id),o=isOpen(id),f=fin(m),me=id===M[cur].id;return`<li class="${n&&fin(by(s.ids[n-1]))?'link':''}"><button data-id="${id}" class="${f?'fin':o?'':'lock'}" ${me?'aria-current="step"':''} ${o?'':'aria-disabled="true"'}><i>${f?TICK:o?n+1:LOCK}</i><span><b>${m.title}</b><small>Chapter ${n+1}${s.soon.includes(id)?', new':''}${f?', done':o?sum(m)?', started':'':', locked'}</small></span></button></li>`}).join('')}</ol>`).join('')}
-function card(){const m=M[cur],s=subj(m.id);$('where').innerHTML=`<span>${s.name}, chapter ${s.ids.indexOf(m.id)+1}: </span>${m.title}`;
+const tally=a=>`${a.filter(i=>fin(by(i))).length} of ${a.length} done`;
+const path=(s,a)=>`<ol class="path">${a.map((id,n)=>{const m=by(id),o=isOpen(id),f=fin(m),me=id===M[cur].id;return`<li class="${n&&fin(by(a[n-1]))?'link':''}"><button data-id="${id}" class="${f?'fin':o?'':'lock'}" ${me?'aria-current="step"':''} ${o?'':'aria-disabled="true"'}><i>${f?TICK:o?n+1:LOCK}</i><span><b>${m.title}</b><small>Chapter ${n+1}${s.soon.includes(id)?', new':''}${f?', done':o?sum(m)?', started':'':', locked'}</small></span></button></li>`}).join('')}</ol>`;
+function menu(){$('list').innerHTML=COURSE.map((s,k)=>{const[a,b]=s.levels;return`<h3><button class="sub" data-sub="${k}" aria-expanded="${k===shown}" aria-controls="sub${k}">${s.name}<span>${tally(a)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h3><div id="sub${k}" ${k===shown?'':'hidden'}>${b.length?'<h4 class="lev">Level 1</h4>':''}${path(s,a)}${b.length?`<h4 class="lev two">Level 2<span>${isOpen(b[0])?tally(b):'Opens after Level 1'}</span></h4>${path(s,b)}`:''}</div>`}).join('')}
+function card(){const m=M[cur],s=subj(m.id),l=lev(m.id);$('where').innerHTML=`<span>${s.name}${l?', Level 2':''}, chapter ${s.levels[l].indexOf(m.id)+1}: </span>${m.title}`;
  const at=phase==='done'?3:phase==='ready'?-1:step;$('steps').innerHTML=['Challenge 1','Challenge 2','Quiz'].map((t,i)=>{const ok=i<at||(between&&i===at);return`<li class="${ok?'ok':i===at?'now':''}" ${i===at?'aria-current="step"':''}>${t}</li>`}).join('');
  let h='',more='',a='';
  if(phase==='ready'){h=sum(m)?'Ready to carry on?':'Ready to start?';more='Pip will teach you step by step. Finish both challenges and the quiz to open the next chapter.';a='<button class="go" data-a="start">'+(sum(m)?'Carry on':'Start lesson')+'</button>'}
  else if(between){h=step===2?'Correct!':'You did it!';more=step===2?m.why:m.done[step];a='<button class="go" data-a="skip">Continue</button>'}
  else if(phase==='task'){h=m.goals[step];a='<button data-a="hint"><span>Give me a </span>hint</button>'}
  else if(phase==='quiz'){h=m.q;a=m.o.map((o,i)=>`<button class="opt" data-o="${i}">${o}</button>`).join('')}
- else{const n=nextUp();h=n?'Chapter complete!':'You finished the whole course!';more='Try it for real: '+m.home;const t=n&&by(n);a=(n?`<button class="go" data-a="next">${subj(n)===s?'Next chapter: ':'Go to '+subj(n).name+': '}${t.title}</button>`:'')+'<button class="plain" data-a="home">Read the home experiment</button><button class="plain" data-a="redo">Do the lesson again</button>'}
+ else{const n=nextUp(),u=levelUp();h=n?'Chapter complete!':'You finished the whole course!';more='Try it for real: '+m.home;const t=n&&by(n);a=(u&&u!==n?`<button class="go" data-a="up">Start Level 2: ${by(u).title}</button>`:'')+(n?`<button class="${u&&u!==n?'plain':'go'}" data-a="next">${subj(n)!==s?'Go to '+subj(n).name+(lev(n)?' Level 2':'')+': ':lev(n)===l?'Next chapter: ':'Start Level 2: '}${t.title}</button>`:'')+'<button class="plain" data-a="home">Read the home experiment</button><button class="plain" data-a="redo">Do the lesson again</button>'}
  $('task').textContent=h;$('more').textContent=more;$('acts').innerHTML=a;$('ctl').inert=phase==='ready';$('again').hidden=phase==='ready'||between;
  for(const e of document.querySelectorAll('.glow'))e.classList.remove('glow');if(phase==='task'&&!between&&!acted){const e=$(m.point[step]);if(e)(e.closest('label')||e).classList.add('glow')}}
 /* on a phone, a new goal or a finished step brings the card back into view */
@@ -1403,7 +1456,7 @@ const small=matchMedia('(max-width:680px),(max-height:500px) and (max-width:960p
 const place=()=>small.matches?document.querySelector('.app').after($('help')):$('open').before($('help'));place();small.addEventListener?.('change',place);
 const ui=()=>{menu();card();if(small.matches&&$('card').getBoundingClientRect().top<52)scrollTo({top:0,behavior:calm?'auto':'smooth'})};
 const ask=()=>{const m=M[cur];return phase==='task'?[m.say[step]]:phase==='quiz'?[{t:m.q,c:'quiz:'+m.id}]:phase==='done'?[endLine()]:[]};
-const endLine=()=>{const s=subj(M[cur].id);return COURSE.every(s=>s.ids.every(i=>fin(by(i))))?'You finished the whole course. You are a real scientist!':s.ids.every(i=>fin(by(i)))?`You finished every ${s.name} chapter! Pick another subject next.`:'Chapter complete! When you are ready, press next chapter.'};
+const endLine=()=>{const s=subj(M[cur].id);return COURSE.every(s=>s.ids.every(i=>fin(by(i))))?'You finished the whole course. You are a real scientist!':s.ids.every(i=>fin(by(i)))?`You finished every ${s.name} chapter! Pick another subject next.`:levelUp()?`You finished Level 1 of ${s.name}! Level 2 is open now. You can try it, or pick another subject.`:'Chapter complete! When you are ready, press next chapter.'};
 function begin(first=[]){between=told=acted=false;prefix='';held=[0,0,0];lastR=null;nudged=0;idle=0;phase=step<2?'task':'quiz';if(step<2)M[cur].step?.(step);ui();speak([...first,...(step===2?["Now let's see what you remember."]:[]),...ask()])}
 let miss=0;
 function start(again){const m=M[cur];count(m.id+'/1-started',m.title+': started');S.day=today();miss=0;const fresh=COURSE.every(s=>s.ids.every(i=>!sum(by(i))));step=again?0:Math.max(0,got(m).indexOf(0));begin([fresh?"Hi! I'm Pip, and I'm your science teacher.":!again&&step?"Welcome back! Let's carry on from where we stopped.":'',step===0?m.intro:''])}
@@ -1419,13 +1472,13 @@ $('open').onclick=()=>drawer(true);$('shut').onclick=$('scrim').onclick=()=>draw
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sub){const n=+b.dataset.sub;fold(n===shown?-1:n);tone(440,.08,.05);b.scrollIntoView({block:'nearest'});return}
  const id=b.dataset.id;
- if(!isOpen(id)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(180,.15,.05);if(!between)speak('This chapter is locked. Finish the one before it first.','react');return}
+ if(!isOpen(id)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(180,.15,.05);if(!between)speak(lev(id)&&!all1(subj(id))?'Level 2 opens when you finish every Level 1 chapter.':'This chapter is locked. Finish the one before it first.','react');return}
  tone(440,.08,.05);drawer(false);load(id,true)};
 $('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[cur],a=b.dataset.a;
  if(b.dataset.o){if(phase!=='quiz'||between)return;if(+b.dataset.o===m.a)win(2);else{if(!b.classList.contains('no'))miss++;count(m.id+'/quiz-missed',m.title+': wrong quiz answer');b.className='opt no';tone(200,.15,.05);speak(m.wrong,'react')}}
  else if(a==='start')start();else if(a==='redo'){$('ctl').innerHTML=m.ctl();dress(m);m.init();start(true)}
  else if(a==='hint')speak(m.hint[step]);else if(a==='home')speak(['Try it for real.',m.home]);
- else if(a==='next'){load(nextUp(),true);$('card').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
+ else if(a==='next'||a==='up'){load(a==='up'?levelUp():nextUp(),true);$('card').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
  else if(a==='skip'&&between){stop();told=true;advance()}};
 /* the Chapters button stays in the corner once the header has scrolled away */
 new IntersectionObserver(e=>$('open').classList.toggle('pin',!e[0].isIntersecting)).observe(document.querySelector('header'));
@@ -1509,7 +1562,7 @@ const parent=()=>{stop();pNew();$('pmsg').textContent='';$('pgate').hidden=false
 const day=d=>!d?'Not played yet':d===today()?'Last played today':d===today(1)?'Last played yesterday':'Last played '+new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 function report(){const all=COURSE.reduce((n,s)=>n+s.ids.length,0),list=P.list.length?P.list:[{id:0,name:'Player without a name',hue:0}];
  $('reps').innerHTML=list.map(p=>{const s=store.get(slot(p.id))||{},f=i=>(s[i]||[]).filter(Boolean).length===3,m=s.last&&!f(s.last)&&(s[s.last]||[]).some(Boolean)&&by(s.last),hard=COURSE.flatMap(c=>c.ids).filter(i=>s.tries&&s.tries[i]>1);
-  return`<section class="rep" data-id="${p.id}"><header>${face(p.hue)}<div><h3>${esc(p.name)}</h3><p>${doneIn(s)} of ${all} chapters done. ${day(s.day)}.</p></div></header><ul>${COURSE.map(c=>{const n=c.ids.filter(f).length;return`<li><div><span>${c.name}</span><span>${n} of ${c.ids.length}</span></div><i><b style="width:${n/c.ids.length*100}%"></b></i></li>`}).join('')}</ul>${m?`<p>Working on: ${m.title}</p>`:''}${hard.length?`<p>Quizzes that took more than one try: ${hard.map(i=>by(i).title).join(', ')}. That is a normal part of learning.</p>`:''}<div class="acts"><button data-d="name">${P.list.length?'Rename':'Add a nickname'}</button><button data-d="reset">Clear progress</button>${P.list.length?'<button data-d="remove">Remove player</button>':''}</div></section>`}).join('');faces($('reps'))}
+  return`<section class="rep" data-id="${p.id}"><header>${face(p.hue)}<div><h3>${esc(p.name)}</h3><p>${doneIn(s)} of ${all} chapters done. ${day(s.day)}.</p></div></header><ul>${COURSE.flatMap(c=>c.levels.map((a,l)=>{const n=a.filter(f).length;return a.length?`<li><div><span>${c.name}${l?', Level 2':''}</span><span>${n} of ${a.length}</span></div><i><b style="width:${n/a.length*100}%"></b></i></li>`:''})).join('')}</ul>${m?`<p>Working on: ${m.title}</p>`:''}${hard.length?`<p>Quizzes that took more than one try: ${hard.map(i=>by(i).title).join(', ')}. That is a normal part of learning.</p>`:''}<div class="acts"><button data-d="name">${P.list.length?'Rename':'Add a nickname'}</button><button data-d="reset">Clear progress</button>${P.list.length?'<button data-d="remove">Remove player</button>':''}</div></section>`}).join('');faces($('reps'))}
 $('pgate').onsubmit=e=>{e.preventDefault();if(+$('psum').value===pa*pb){$('pgate').hidden=true;report();$('ptitle').focus()}else{$('pmsg').textContent='Not quite. Please ask a grown-up to help.';pNew();$('psum').focus()}};
 $('reps').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const card=b.closest('.rep'),id=+card.dataset.id,p=P.list.find(x=>x.id===id),d=b.dataset.d;
  if(d==='name'){b.parentNode.outerHTML=`<form><input maxlength="12" autocomplete="off" aria-label="Nickname" value="${p?esc(p.name):''}"><button>Save</button></form>`;card.querySelector('input').focus();return}
