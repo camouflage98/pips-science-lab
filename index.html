@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pip's science lab</title>
-<meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu slides in from the right and groups 46 chapters into six subjects: Physics, Earth and life, Space, Your body, Animals and Machines. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Below the lesson, a Meet Pip section tells how Pip became a scientist: children move goggles over a tide pool to find tiny sea life. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
+<meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu slides in from the right and groups 46 chapters into six subjects: Physics, Earth and life, Space, Your body, Animals and Machines. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
 <meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through 46 guided chapters with Pip the octopus.">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-title" content="Pip's Lab">
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 </style></head><body>
 <style>
 header{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
-header canvas{width:60px;height:60px;flex:none;display:block}#topip{background:none;border:0;padding:0;flex:none;border-radius:20px}
+header canvas{width:60px;height:60px;flex:none}
 h1{font-size:clamp(26px,4vw,40px)}
 .tools{margin-left:auto;display:flex;gap:8px}
 .tools button{background:var(--panel);border:0;border-radius:22px;padding:0 16px;white-space:nowrap}
@@ -38,7 +38,7 @@ h1{font-size:clamp(26px,4vw,40px)}
 @media(max-width:560px){.tools{display:grid;grid-template-columns:1fr 1fr}.tools #who{grid-column:1/-1;justify-content:center}#who span{max-width:none}}
 </style>
 <div class="wrap">
-<header><button id="topip" aria-label="Meet Pip"><canvas id="face" width="136" height="136" aria-hidden="true"></canvas></button><h1>Pip's science lab</h1>
+<header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas><h1>Pip's science lab</h1>
 <div class="tools"><button id="who"></button><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="help">Support Pip</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
 <div class="app">
 <div id="look" hidden><p>Preview: every chapter is open and nothing is saved.<br><small id="diag"></small></p><button id="pass">Finish this step</button></div>
@@ -107,11 +107,10 @@ aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:c
 .path .fin i{background:var(--ok);color:light-dark(#fff,#26113b)}.path .lock{color:light-dark(#6d5a7b,#c3b0d3);cursor:not-allowed}
 .path [aria-current]{background:var(--hot);color:var(--onhot)}.path [aria-current] i{background:#fff3d1;color:#2b1240}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#about{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;background:none;border:3px solid var(--soft);border-radius:16px;padding:4px 12px;font-size:19px}#about canvas{width:46px;height:46px}
 #scrim{display:none;position:fixed;inset:0;background:#14072099;z-index:4}#scrim.on{display:block}
 </style>
 <div id="scrim"></div>
-<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><button id="about"><canvas data-hue="0" aria-hidden="true"></canvas>Meet Pip</button><div id="list"></div></aside>
+<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><div id="list"></div></aside>
 </div></div>
 
 <style>
@@ -144,28 +143,6 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 <div id="reps" style="display:grid;gap:16px"></div></div></dialog>
 
 <style>
-/* Meet Pip: Pip's story, below the lesson */
-#meet{background:light-dark(#0b5a70,#083a4b);color:#fff3d1;padding-block:32px 36px;margin-top:20px}
-#meet h2{font-size:clamp(28px,4vw,40px);outline:none}#meet h3{font-size:20px}
-.tale{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px 28px;align-items:center}
-#pool{width:100%;aspect-ratio:8/5;display:block;border-radius:24px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.words{display:grid;gap:14px;justify-items:start}#mt{font-size:19px;line-height:1.42;font-weight:700;text-wrap:pretty}
-#mg{font:600 21px/1.2 Fredoka,Nunito,sans-serif;color:#ffcb2e}#mg:empty{display:none}
-#mb{background:#ffcb2e;color:#2b1240;border:0;border-radius:18px;min-height:54px;padding:4px 20px 4px 12px;font-size:18px;display:flex;align-items:center;gap:10px}#mb canvas{width:52px;height:40px}
-#mr{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:0}
-#meet button:focus-visible{outline-color:#fff3d1}
-#facts{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}
-#facts li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}#facts canvas{width:84px;height:84px}#facts p{font-weight:600;font-size:16px;line-height:1.35;margin-top:3px}
-.real{margin-top:22px;font-size:15px}
-@media(max-width:900px){#facts{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:680px){#meet{padding-block:22px 28px}#meet .wrap{padding-inline:12px}.tale{grid-template-columns:minmax(0,1fr)}.words{align-content:start;min-height:196px;padding-inline:4px}#mt{font-size:17px}#mg{font-size:19px}#facts{margin-top:18px}}
-</style>
-<section id="meet" aria-labelledby="mh"><div class="wrap"><div class="tale">
-<canvas id="pool" role="img"></canvas>
-<div class="words"><h2 id="mh" tabindex="-1">Meet Pip</h2><p id="mt" aria-live="polite"></p><p id="mg"></p><button id="mb"><canvas aria-hidden="true"></canvas><span></span></button><button id="mr">Start the story again</button></div></div>
-<ul id="facts"></ul><p class="real">Pip's story is made up. The tiny living things in it are real, and a microscope is the best way to see them.</p></div></section>
-
-<style>
 footer{background:light-dark(#2b1240,#140720);color:#fff3d1;padding-block:20px 36px}
 summary{font:600 19px Fredoka,Nunito,sans-serif;cursor:pointer;min-height:44px;padding-block:10px}
 footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bottom:6px}
@@ -191,7 +168,7 @@ footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bott
 @media(max-width:680px),(max-height:500px) and (max-width:960px){
 body>.wrap{padding:0 8px 12px}
 header{position:sticky;top:0;z-index:3;background:var(--bg);flex-wrap:nowrap;gap:8px;padding:4px 2px;height:52px}
-header>#topip{display:none}header h1{font-size:18px;order:1;flex:1}
+header>#face{display:none}header h1{font-size:18px;order:1;flex:1}
 .tools{display:contents}.tools button{flex:none;order:2;width:44px;height:44px;padding:0;border-radius:50%;font-size:0;display:grid;place-content:center}
 .tools #who{order:0;padding:0;display:grid}.tools #who canvas{width:36px;height:36px}#who span{display:none}
 #vo::before,#snd::before,#open::before,#open.pin::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
@@ -471,12 +448,55 @@ const globe=(i,r)=>{if(i===2)return earth(r);const f=['#a9a4a0','#f0cf8a','','#d
 /* four star pictures: the stars, then the lines that join them. The brightest star comes first */
 const PICS=[['Hunter',[[-22,-32],[20,-36],[-9,3],[0,0],[9,-3],[-20,38],[24,34]],[[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[0,1]]],['Lion',[[28,-6],[22,-26],[32,-38],[44,-34],[-18,-14],[-46,2],[-20,12]],[[3,2],[2,1],[1,0],[1,4],[4,5],[5,6],[6,0]]],['Scorpion',[[22,-16],[40,-36],[46,-20],[42,-4],[12,2],[8,20],[-4,34],[-22,34],[-32,22],[-24,12]],[[0,1],[0,2],[0,3],[0,4],[4,5],[5,6],[6,7],[7,8],[8,9]]],['Flying horse',[[-22,-24],[20,-24],[20,16],[-22,16],[36,26],[48,14],[40,-38]],[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[1,6]]]];
 const starPic=(i,s=1,a=1)=>{const[,p,l]=PICS[i];c.save();c.globalAlpha=a;for(const[u,v]of l)line([p[u],p[v]],'#8fb4ff',2/s**.5);p.forEach((q,j)=>dot(...q,(j?3.4:5)/s**.4,j?'#fff':'#ffe9a8'));c.restore()};
+/* Meet Pip: three specks in a tide pool, the goggles, and the lab Pip built. PIPAT is where Pip sits, EYES where the goggles go */
+const SPECK=[[350,120],[660,215],[400,340]],PIPAT=[165,452,1.75],EYES=[165,452-45*1.75];
+const specks=[
+ ()=>{line([[4,-14],[20,-48]],'#ff9a5c',5);line([[16,14],[34,24],[30,40],[12,42]],'#ff9a5c',8);for(const q of[-16,-6,4])line([[q,14],[q-8,34]],'#ffc988',4);oval(0,0,25,19,'#ff9a5c');oval(4,-5,13,8,'#ffc988');dot(-14,-3,9,'#fff');dot(-15,-3,5.5,'#2b1240')},
+ ()=>{for(const d of[-1,1]){line([[-24,d*4],[-20,d*26],[8,d*44]],'#d84f7f',4);line([[34,0],[48,d*10]],'#d84f7f',4)}line([[14,0],[36,0]],'#f06ba6',8);oval(-6,0,28,15,'#f06ba6');for(const q of[-4,6,15])line([[q,-10],[q,10]],'#d84f7f',2.5);dot(-26,0,5,'#e5301c')},
+ ()=>{dot(0,0,38,'#b98a1e');dot(0,0,34,'#ffe28a');for(let i=0;i<18;i++){const a=i*T/18;line([[Math.cos(a)*15,Math.sin(a)*15],[Math.cos(a)*32,Math.sin(a)*32]],'#c99a2e',2.4)}for(let i=0;i<9;i++){const a=i*T/9;dot(Math.cos(a)*23,Math.sin(a)*23,3.4,'#5cae4e')}dot(0,0,9,'#5cae4e')}];
+/* the goggles, with their middle at 0,0. see(d) draws what one lens shows */
+const goggles=see=>{line([[-124,0],[-150,-8]],'#2b1240',16);line([[124,0],[150,-8]],'#2b1240',16);line([[-12,-6],[12,-6]],'#2b1240',16);
+ for(const d of[-1,1]){const x=d*66;dot(x,0,62,'#2b1240');c.save();c.beginPath();c.arc(x,0,50,0,T);c.clip();dot(x,0,50,'#c9f3fa');see?.(x);c.restore();c.strokeStyle='#ffffffc0';c.lineWidth=6;c.lineCap='round';c.beginPath();c.arc(x,0,41,3.5,4.4);c.stroke()}};
+const tide=()=>{sky('#5fd0dc','#0f7f9c');for(let i=0;i<5;i++)shape([[90+i*160,0],[140+i*160,0],[60+i*150,420],[-30+i*150,420]],'#ffffff14');
+ const s=calm?0:time;for(const[x,h,f]of[[30,190,'#2f9e6a'],[62,130,'#53bf7d'],[738,220,'#2f9e6a'],[772,150,'#53bf7d']]){const p=[];for(let i=0;i<=8;i++)p.push([x+Math.sin(i*.8+s*1.2+x)*i*1.7,470-h*i/8]);line(p,f,15)}
+ oval(400,520,560,84,'#f0d79a');oval(620,480,96,40,'#6a5a86');oval(590,470,50,24,'#8474a3');oval(700,490,60,34,'#54466e');for(let i=0;i<16;i++)dot(40+i*53%740,478+i*7%18,3,'#d2b06c');
+ lay(330,470,1,()=>{const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*T/10,q=i%2?12:28;p.push([Math.cos(a)*q,Math.sin(a)*q])}line([...p,p[0]],'#ff8a3d',10);shape(p,'#ff8a3d')});
+ for(let i=0;i<26;i++)dot((i*97+s*(4+i%3))%800,40+i*71%370,1.6,'#ffffff80')};
+const labRoom=()=>{sky('#5a3a86','#3f2766');rect(0,420,800,80,'#2b1840');dot(620,140,92,'#ffcb2e');dot(620,140,76,'#2fa9c0');c.save();c.beginPath();c.arc(620,140,76,0,T);c.clip();oval(620,226,90,34,'#f0d79a');const s=calm?0:time,x=560+(s*16)%150;oval(x,130,20,11,'#ff8a3d');shape([[x-16,130],[x-34,118],[x-34,142]],'#ff8a3d');line([[668,214],[664,180],[672,150]],'#53bf7d',10);c.restore();
+ rect(60,150,330,14,'#a86c38',5);for(const[x,f,h]of[[90,'#ff6b4e',54],[150,'#57d6ff',72],[210,'#8be0bd',46]]){rect(x,150-h,40,h,'#ffffff30',8);rect(x,150-h*.65,40,h*.65,f,8);rect(x+8,143-h,24,10,'#a86c38',3)}
+ lay(318,132,.95,specks[2]);
+ rect(300,322,270,18,'#c9803a',7);rect(326,340,18,100,'#8a5a34');rect(526,340,18,100,'#8a5a34');
+ shape([[352,322],[432,322],[404,268],[404,236],[380,236],[380,268]],'#ffffff40');shape([[359,316],[425,316],[409,284],[375,284]],'#5fe0b0');rect(374,230,36,9,'#ffffff80',4);for(let i=0;i<3;i++)dot(384+i*8,276-(s*26+i*22)%64,4+i%2*2,'#8bf0cc');
+ rect(470,308,60,14,'#2f7fd6',3);rect(476,295,56,13,'#ff6b4e',3);
+ rect(622,404,12,60,'#8a5a34');rect(706,404,12,60,'#8a5a34');rect(604,388,132,20,'#ffcb2e',10);lay(670,364,.34,()=>goggles())};
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 /* a space rock */
 const rock=r=>{const p=[];for(let i=0;i<9;i++){const a=i*T/9,q=r*(.86+.16*Math.sin(i*2.7));p.push([Math.cos(a)*q,Math.sin(a)*q])}shape(p,'#8d7f78');dot(-r*.25,-r*.2,r*.24,'#6f625c');dot(r*.35,r*.2,r*.17,'#6f625c');dot(r*.1,-r*.5,r*.12,'#6f625c')};
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
 const M=[
+{id:'meet',name:'Meet Pip',title:'Meet Pip',ic:'<path d="M3 17h5M32 17h5" stroke="#2b1240" stroke-width="4" stroke-linecap="round"/><circle cx="13" cy="20" r="8" fill="#dff7ff" stroke="#2b1240" stroke-width="4"/><circle cx="27" cy="20" r="8" fill="#dff7ff" stroke="#2b1240" stroke-width="4"/>',
+ goals:["Find three tiny living things with the goggles.", "Put the goggles on Pip."],point:["gx", "gx"],
+ intro:"I'm an octopus, so I have three hearts, blue blood and eight arms. You can see five of my arms. The other three are behind me.",
+ say:["I grew up in this tide pool, and the water looked empty. Then a wave dropped these goggles! Move them over the three shining specks. What do you find?", "Now I want to look too! Can you put the goggles on me?"],
+ hint:["Look for three white dots in the water. Move one side of the goggles over each dot.", "Move the goggles down and to the left, over my eyes."],
+ done:["The water was never empty! It was full of life, too small for me to see.", "Now I can look closely! I asked one question, then a hundred more. So I built a science lab, and I kept a place for you."],
+ wrong:"Not quite. Think about what you found with the goggles.",
+ recap:"So remember: a scientist looks closely and asks questions. That is what we will do together.",
+ q:'Why did the tide pool look empty at first?',o:['Nothing lived there','The living things were too small to see','All the animals were asleep'],a:1,why:'Many living things in the sea are too small to see without help.',
+ home:'Look closely at a leaf, a coin or some sand. Draw one thing you never noticed before.',
+ gu:"Meet Pip: Pip's own story, and how the lessons work. The story is made up. The tiny living things in it are real, and a microscope is the best way to see them. They are not drawn to scale.",
+ cm:{f:['A baby crab! It floats in the sea for weeks before it looks like a crab.','A copepod! It is as small as a grain of sand, and many fish eat it.','A diatom! It makes food from sunlight, like a plant, and its shell is made of glass.']},
+ ctl:()=>slider('gx','Goggles: left to right',60,740,590)+slider('gy','Goggles: low to high',60,440,95),
+ step(n){z={two:n,got:n?[1,1,1]:[0,0,0],x:590,y:405,s:1,lab:0,on:0};$('gx').value=590;$('gy').value=95},init(){this.step(0)},
+ draw(dt){const X=V('gx'),Y=500-V('gy'),n=z.got.filter(Boolean).length;
+  if(phase!=='ready')SPECK.forEach(([a,b],i)=>{if(z.got[i]||Math.min(Math.hypot(X-66-a,Y-b),Math.hypot(X+66-a,Y-b))>30)return;z.got[i]=1;tone(880,.16,.05);if(z.got.every(Boolean))win(0);tell(this.cm.f[i])});
+  z.worn=n===3&&!(phase==='task'&&step===0)&&Math.hypot(X-EYES[0],Y-EYES[1])<95;
+  ease('x',z.worn?EYES[0]:X,z.worn?9:30,dt);ease('y',z.worn?EYES[1]:Y,z.worn?9:30,dt);ease('s',z.worn?.42:1,9,dt);z.on=z.worn?z.on+dt:0;z.lab=z.on>1?calm?1:Math.min(1,z.lab+dt*1.6):0;
+  if(z.lab<1){tide();SPECK.forEach(([x,y],i)=>{if(z.got[i]){dot(x,y,48,'#fff');dot(x,y,44,'#c9f3fa');lay(x,y,.8,specks[i])}else{dot(x,y,9+(calm?.5:.5+.5*Math.sin(time*3+i*2))*5,'#ffffff38');dot(x,y,3.5,'#fff')}});
+   pip(c,...PIPAT,n>0,0,true);lay(z.x,z.y,z.s,()=>goggles(x=>SPECK.forEach(([a,b],i)=>lay(a-z.x,b-z.y,.95,specks[i]))))}
+  if(z.lab>0){c.globalAlpha=z.lab;labRoom();pip(c,...PIPAT,true);c.globalAlpha=1}
+  hold(1,z.worn,dt);read(z.worn?'Pip can see clearly':n<3?`${n} of 3 found`:'Now Pip wants to look')}},
 {id:'matter',name:'Melt it',title:'Melt it, boil it',ic:'<path d="M12 3h16M15 3v11L6 32a4 4 0 0 0 4 5h20a4 4 0 0 0 4-5L25 14V3" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M12 25h16l4 8a2 2 0 0 1-2 3H10a2 2 0 0 1-2-3z" fill="#2fa8e0"/>',
  goals:["Melt the ice into liquid water.", "Boil the water into gas, then cool it back to ice."],point:["temp", "temp"],
  intro:"Everything around you is made of tiny particles, far too small to see. These blue balls are water particles, made big just for you. Right now, they are frozen solid.",
@@ -1631,6 +1651,8 @@ const waves=(w,F,A,f,g=3)=>{const p=[];for(let q=16;q<=w-16;q+=2)p.push([q,30-Ma
 const degrees=(face,ticks=[])=>bar((w,u,v,x)=>{glass(w,x,v>0?'#e5301c':'#2f7fd6');for(const[q,t]of ticks){const X=40+q*(w-80);line([[X,17],[X,43]],'#2b1240',2.5);if(Math.abs(X-x)>38)text(t,X,57,'#fff',13)}},face,{bg:(u,v)=>'#fff'});
 const sunny=(w)=>groove(w,fade(w,'#1b1f52','#5b6fb5','#8fdcff','#fff0a0'),24);
 const LOOK={
+meet:{...Object.fromEntries(['gx','gy'].map(i=>[i,bar(w=>{groove(w,i==='gx'?fade(w,'#0f7f9c','#5fd0dc'):fade(w,'#f0d79a','#0f7f9c','#5fd0dc'),24)},()=>lay(0,0,.125,()=>goggles()),{bg:'#fff3d1'})])),
+ drag:()=>z.worn?[]:[{x:V('gx'),y:500-V('gy'),r:100,d:2,move(x,y,dx,dy,o){o.p??=[V('gx'),500-V('gy')];put('gx',o.p[0]+dx);put('gy',500-o.p[1]-dy)}}]},
 gravity:{wo:planets,
  pow:bar((w,u,v,x)=>{shape([[16,46],[w-16,14],[w-16,46]],'#22123a');shape([[16,46],[x,46-(x-16)/(w-32)*32],[x,46]],'#ff8a3d')},u=>{c.translate(0,19);c.scale(1+u*.22,1-u*.36);pip(c,0,0,.42,true)}),
  go:()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)},
@@ -1765,6 +1787,7 @@ const STAR=[[2500,[255,70,30]],[3800,[255,140,50]],[5500,[255,236,170]],[7500,[2
 const starCo=h=>{let i=1;while(i<5&&h>STAR[i][0])i++;return mix(STAR[i-1][1],STAR[i][1],(h-STAR[i-1][0])/(STAR[i][0]-STAR[i-1][0]))};
 /* the course: subjects, each with chapters in order */
 const COURSE=[
+ {name:'Intro',ids:[],soon:['meet']},
  {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color','static','heat','coaster'],soon:[],two:['coaster']},
  {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig','erode','quake'],soon:[]},
  {name:'Space',ids:['spin','year','season','launch','star','far','sign','eclipse','lineup','crater'],soon:[]},
@@ -1777,8 +1800,8 @@ const COURSE=[
 const ix=id=>M.findIndex(m=>m.id===id),by=id=>M[ix(id)],subj=id=>COURSE.find(s=>s.ids.includes(id));
 const lev=id=>subj(id).levels[1].includes(id)?1:0,all1=s=>s.levels[0].every(i=>fin(by(i)));
 const isOpen=id=>{const s=subj(id),l=lev(id),a=s.levels[l],n=a.indexOf(id);return preview||fin(by(id))||(n?fin(by(a[n-1])):!l||all1(s)||a.some(i=>sum(by(i))))};
-/* the next chapter of this level, then any unfinished Level 1 chapter, then Level 2 */
-const nextUp=()=>{const id=M[cur].id,a=subj(id).levels[lev(id)];return a[a.indexOf(id)+1]||[0,1].flatMap(l=>COURSE.flatMap(s=>s.levels[l])).find(i=>!fin(by(i)))||null};
+/* the next chapter of this level, then any unfinished Level 1 chapter, then Level 2. The introduction is never asked for later, so a child who started before it existed is not sent back */
+const nextUp=()=>{const id=M[cur].id,a=subj(id).levels[lev(id)];return a[a.indexOf(id)+1]||[0,1].flatMap(l=>COURSE.flatMap(s=>s.levels[l])).find(i=>i!=='meet'&&!fin(by(i)))||null};
 /* Level 2 is offered beside the next subject when Level 1 is finished */
 const levelUp=()=>{const id=M[cur].id,s=subj(id);return!lev(id)&&all1(s)&&s.levels[1].find(i=>!fin(by(i)))||null};
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1804,7 +1827,7 @@ const small=matchMedia('(max-width:680px),(max-height:500px) and (max-width:960p
 const place=()=>small.matches?document.querySelector('.app').after($('help')):$('open').before($('help'));place();small.addEventListener?.('change',place);
 const ui=()=>{menu();card();if(small.matches&&$('card').getBoundingClientRect().top<52)scrollTo({top:0,behavior:calm?'auto':'smooth'})};
 const ask=()=>{const m=M[cur];return phase==='task'?[m.say[step]]:phase==='quiz'?[{t:m.q,c:'quiz:'+m.id}]:phase==='done'?[endLine()]:[]};
-const endLine=()=>{const s=subj(M[cur].id);return COURSE.every(s=>s.ids.every(i=>fin(by(i))))?'You finished the whole course. You are a real scientist!':s.ids.every(i=>fin(by(i)))?`You finished every ${s.name} chapter! Pick another subject next.`:levelUp()?`You finished Level 1 of ${s.name}! Level 2 is open now. You can try it, or pick another subject.`:'Chapter complete! When you are ready, press next chapter.'};
+const endLine=()=>{const s=subj(M[cur].id);return COURSE.every(s=>s.ids.every(i=>i==='meet'||fin(by(i))))?'You finished the whole course. You are a real scientist!':M[cur].id==='meet'?'Now we know each other! Press the red button to go on.':s.ids.every(i=>fin(by(i)))?`You finished every ${s.name} chapter! Pick another subject next.`:levelUp()?`You finished Level 1 of ${s.name}! Level 2 is open now. You can try it, or pick another subject.`:'Chapter complete! When you are ready, press next chapter.'};
 function begin(first=[]){between=told=acted=false;prefix='';held=[0,0,0];lastR=null;nudged=0;idle=0;phase=step<2?'task':'quiz';if(step<2)M[cur].step?.(step);ui();speak([...first,...(step===2?["Now let's see what you remember."]:[]),...ask()])}
 let miss=0;
 function start(again){const m=M[cur];count(m.id+'/1-started',m.title+': started');S.day=today();miss=0;const fresh=COURSE.every(s=>s.ids.every(i=>!sum(by(i))));step=again?0:Math.max(0,got(m).indexOf(0));begin([fresh?"Hi! I'm Pip, and I'm your science teacher.":!again&&step?"Welcome back! Let's carry on from where we stopped.":'',step===0?m.intro:''])}
@@ -1866,8 +1889,7 @@ cv.addEventListener('pointermove',e=>{const p=spot(e);if(!drag){if(e.pointerType
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;cv.style.cursor='';if(d&&moved){d.q.drop?.(d.o);return}const t=press(spot(e));if(t){did();t[3]()}});
 cv.addEventListener('pointercancel',()=>drag=null);
 /* a small round handle marks each thing that can be moved */
-const knob=(x,y,d,on,calls,k)=>{const r=Math.max(15,12/k)*(on?1.2:calls&&!calm?1+Math.sin(time*5)*.1:1);dot(x,y+2,r+2,'#2b124066');dot(x,y,r,'#fff');dot(x,y,r*.82,on?'#ff8a3d':'#ffcb2e');for(const a of d===2?[0,1,2,3]:d?[1,3]:[0,2])lay(x,y,r/15,()=>shape([[9.5,0],[4,-4.6],[4,4.6]],'#2b1240'),a*T/4)};
-const grips=()=>{spots().forEach((q,i)=>knob(...(q.g||[q.x,q.y]),q.d,drag&&moved&&drag.i===i,!acted,k))};
+const grips=()=>{spots().forEach((q,i)=>{const[x,y]=q.g||[q.x,q.y],on=drag&&moved&&drag.i===i,r=Math.max(15,12/k)*(on?1.2:!acted&&!calm?1+Math.sin(time*5)*.1:1);dot(x,y+2,r+2,'#2b124066');dot(x,y,r,'#fff');dot(x,y,r*.82,on?'#ff8a3d':'#ffcb2e');for(const a of q.d===2?[0,1,2,3]:q.d?[1,3]:[0,2])lay(x,y,r/15,()=>shape([[9.5,0],[4,-4.6],[4,4.6]],'#2b1240'),a*T/4)})};
 $('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Effects on':'Effects off';$('snd').setAttribute('aria-pressed',snd)};
 $('vo').onclick=()=>{voice=!voice;route();try{localStorage.setItem('pip-voice',voice?'on':'off')}catch(e){}vb();if(!voice){if(now){hushNow();tm=setTimeout(next,1200)}}else if(!between&&phase!=='ready')speak(ask())};
 if(preview){$('look').hidden=false;$('pass').onclick=()=>{if(phase==='ready')start();else if(between){stop();told=true;advance()}else win(step)}}
@@ -1883,77 +1905,10 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 const fit=()=>{const w=cv.clientWidth,d=Math.min(devicePixelRatio||1,2);if(!w)return;k=w/W;cv.width=w*d;cv.height=w*d*H/W;c.setTransform(cv.width/W,0,0,cv.width/W,0,0)};
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();vb();preload('shared');
 pip($('face').getContext('2d'),68,128,1.45,true);
-/* ---- Meet Pip: the story below the lesson. The one thing to do is to move the goggles: over three specks in the water, then onto Pip ----
-   tale.at: 0 looking, 1 all found, 2 Pip wears the goggles. TALE holds all the wording */
-const TALE={start:"I grew up in a small tide pool. I thought the water was empty. Then a wave dropped something shiny next to me. Goggles!",
- seen:['A baby crab! It floats in the sea for weeks before it looks like a crab.','A copepod! It is as small as a grain of sand, and many fish eat it.','A diatom! It makes food from sunlight, like a plant, and its shell is made of glass.'],
- give:'The water was never empty. It was full of life, too small for me to see.',
- end:'I asked one question, then a hundred more. So I built a science lab. I kept a place for you, with goggles too.'};
-const SPECK=[[350,120],[660,215],[400,340]],PIPAT=[165,452,1.75],EYES=[165,452-45*1.75];
-const specks=[
- ()=>{line([[4,-14],[20,-48]],'#ff9a5c',5);line([[16,14],[34,24],[30,40],[12,42]],'#ff9a5c',8);for(const q of[-16,-6,4])line([[q,14],[q-8,34]],'#ffc988',4);oval(0,0,25,19,'#ff9a5c');oval(4,-5,13,8,'#ffc988');dot(-14,-3,9,'#fff');dot(-15,-3,5.5,'#2b1240')},
- ()=>{for(const d of[-1,1]){line([[-24,d*4],[-20,d*26],[8,d*44]],'#d84f7f',4);line([[34,0],[48,d*10]],'#d84f7f',4)}line([[14,0],[36,0]],'#f06ba6',8);oval(-6,0,28,15,'#f06ba6');for(const q of[-4,6,15])line([[q,-10],[q,10]],'#d84f7f',2.5);dot(-26,0,5,'#e5301c')},
- ()=>{dot(0,0,38,'#b98a1e');dot(0,0,34,'#ffe28a');for(let i=0;i<18;i++){const a=i*T/18;line([[Math.cos(a)*15,Math.sin(a)*15],[Math.cos(a)*32,Math.sin(a)*32]],'#c99a2e',2.4)}for(let i=0;i<9;i++){const a=i*T/9;dot(Math.cos(a)*23,Math.sin(a)*23,3.4,'#5cae4e')}dot(0,0,9,'#5cae4e')}];
-/* the goggles, with their middle at 0,0. see(d) draws what one lens shows */
-const goggles=see=>{line([[-124,0],[-150,-8]],'#2b1240',16);line([[124,0],[150,-8]],'#2b1240',16);line([[-12,-6],[12,-6]],'#2b1240',16);
- for(const d of[-1,1]){const x=d*66;dot(x,0,62,'#2b1240');c.save();c.beginPath();c.arc(x,0,50,0,T);c.clip();dot(x,0,50,'#c9f3fa');see?.(x);c.restore();c.strokeStyle='#ffffffc0';c.lineWidth=6;c.lineCap='round';c.beginPath();c.arc(x,0,41,3.5,4.4);c.stroke()}};
-let tale={};
-const tide=()=>{sky('#5fd0dc','#0f7f9c');for(let i=0;i<5;i++)shape([[90+i*160,0],[140+i*160,0],[60+i*150,420],[-30+i*150,420]],'#ffffff14');
- const s=calm?0:time;for(const[x,h,f]of[[30,190,'#2f9e6a'],[62,130,'#53bf7d'],[738,220,'#2f9e6a'],[772,150,'#53bf7d']]){const p=[];for(let i=0;i<=8;i++)p.push([x+Math.sin(i*.8+s*1.2+x)*i*1.7,470-h*i/8]);line(p,f,15)}
- oval(400,520,560,84,'#f0d79a');oval(620,480,96,40,'#6a5a86');oval(590,470,50,24,'#8474a3');oval(700,490,60,34,'#54466e');for(let i=0;i<16;i++)dot(40+i*53%740,478+i*7%18,3,'#d2b06c');
- lay(330,470,1,()=>{const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*T/10,q=i%2?12:28;p.push([Math.cos(a)*q,Math.sin(a)*q])}line([...p,p[0]],'#ff8a3d',10);shape(p,'#ff8a3d')});
- for(let i=0;i<26;i++)dot((i*97+s*(4+i%3))%800,40+i*71%370,1.6,'#ffffff80')};
-const labRoom=()=>{sky('#5a3a86','#3f2766');rect(0,420,800,80,'#2b1840');dot(620,140,92,'#ffcb2e');dot(620,140,76,'#2fa9c0');c.save();c.beginPath();c.arc(620,140,76,0,T);c.clip();oval(620,226,90,34,'#f0d79a');const s=calm?0:time,x=560+(s*16)%150;oval(x,130,20,11,'#ff8a3d');shape([[x-16,130],[x-34,118],[x-34,142]],'#ff8a3d');line([[668,214],[664,180],[672,150]],'#53bf7d',10);c.restore();
- rect(60,150,330,14,'#a86c38',5);for(const[x,f,h]of[[90,'#ff6b4e',54],[150,'#57d6ff',72],[210,'#8be0bd',46]]){rect(x,150-h,40,h,'#ffffff30',8);rect(x,150-h*.65,40,h*.65,f,8);rect(x+8,143-h,24,10,'#a86c38',3)}
- lay(318,132,.95,specks[2]);
- rect(300,322,270,18,'#c9803a',7);rect(326,340,18,100,'#8a5a34');rect(526,340,18,100,'#8a5a34');
- shape([[352,322],[432,322],[404,268],[404,236],[380,236],[380,268]],'#ffffff40');shape([[359,316],[425,316],[409,284],[375,284]],'#5fe0b0');rect(374,230,36,9,'#ffffff80',4);for(let i=0;i<3;i++)dot(384+i*8,276-(s*26+i*22)%64,4+i%2*2,'#8bf0cc');
- rect(470,308,60,14,'#2f7fd6',3);rect(476,295,56,13,'#ff6b4e',3);
- rect(622,404,12,60,'#8a5a34');rect(706,404,12,60,'#8a5a34');rect(604,388,132,20,'#ffcb2e',10);lay(670,364,.34,()=>goggles())};
-const scene=(w,h)=>{const o=tale;c.scale(w/W,w/W);const lab=o.lab;if(lab<1){tide();
-  SPECK.forEach(([x,y],i)=>{if(o.got[i]){dot(x,y,48,'#ffffff');dot(x,y,44,'#c9f3fa');lay(x,y,.8,specks[i])}else{const b=calm?.5:.5+.5*Math.sin(time*3+i*2);dot(x,y,9+b*5,'#ffffff38');dot(x,y,3.5,'#fff')}});
-  pip(c,...PIPAT,o.got.some(Boolean),0,true);
-  lay(o.x,o.y,o.s,()=>goggles(x=>SPECK.forEach(([a,b],i)=>lay(a-o.x,b-o.y,.95,specks[i]))));
-  if(o.at<2)knob(o.x,o.y+6,2,o.held,!o.used,w/W)}
- if(lab>0){c.globalAlpha=lab;labRoom();pip(c,...PIPAT,true);c.globalAlpha=1}};
-const POOL=['A tide pool. Pip looks at a pair of goggles.','A tide pool full of tiny life. Pip is waiting for the goggles.','Pip in a science lab under the sea, beside an empty seat with goggles on it.'];
-const taleSay=(t,g,b)=>{$('mt').textContent=t;$('mg').textContent=g;$('mb').lastChild.textContent=b;$('mr').hidden=tale.at<2;$('pool').setAttribute('aria-label',POOL[tale.at])};
-const goalLine=()=>{const n=tale.got.filter(Boolean).length;return n?`${n} of 3 found`:'Move the goggles over the 3 shining specks.'};
-const taleStart=()=>{tale={at:0,x:590,y:405,s:1,got:[0,0,0],lab:0,to:null};taleSay(TALE.start,goalLine(),'Help me look')};
-/* the goggles have moved: is a speck behind a lens, or are they on Pip? */
-const taleLook=()=>{const o=tale;if(o.at===0)SPECK.forEach(([a,b],i)=>{if(o.got[i]||Math.min(Math.hypot(o.x-66-a,o.y-b),Math.hypot(o.x+66-a,o.y-b))>30)return;o.got[i]=1;[660,880].forEach((q,j)=>tone(q,.16,.05,'triangle',j*.1));
-  if(o.got.every(Boolean)){o.at=1;taleSay(TALE.seen[i]+' '+TALE.give,'Now put the goggles on Pip.','Give Pip the goggles')}else taleSay(TALE.seen[i],goalLine(),'Help me look')});
- else if(o.at===1&&Math.hypot(o.x-EYES[0],o.y-EYES[1])<95){o.at=2;o.held=false;o.to=EYES;[523,659,784].forEach((q,j)=>tone(q,.18,.06,'triangle',j*.11));taleSay(TALE.end,'','Start learning')}};
-const taleMove=(x,y)=>{tale.x=clamp(x,70,730);tale.y=clamp(y,60,440);tale.used=true;taleLook()};
-let poolOn=false;const pool={e:$('pool'),w:0,h:0,draw:scene};
-const taleTick=dt=>{const o=tale;if(!poolOn||!pool.w)return;
- if(o.to){const q=calm?1:Math.min(1,dt*(o.at===2?7:3.2));o.x+=(o.to[0]-o.x)*q;o.y+=(o.to[1]-o.y)*q;if(o.at<2)taleLook();if(o.at<2&&Math.hypot(o.to[0]-o.x,o.to[1]-o.y)<4)o.to=null}
- if(o.at===2){o.s+=(.42-o.s)*(calm?1:Math.min(1,dt*7));o.on=(o.on||0)+dt;if(o.on>1.1)o.lab=calm?1:Math.min(1,o.lab+dt*1.6)}
- paint(pool,0,0)};
-{const e=$('pool'),at=v=>{const r=e.getBoundingClientRect();return[(v.clientX-r.left)/r.width*W,(v.clientY-r.top)/r.height*H]},on=([x,y])=>tale.at<2&&Math.abs(x-tale.x)<150&&Math.abs(y-tale.y)<78;let g=null;
- e.addEventListener('touchstart',v=>{if(on(at(v.touches[0])))v.preventDefault()},{passive:false});
- e.onpointerdown=v=>{if(v.button)return;const p=at(v);if(!on(p))return;idle=0;tale.to=null;tale.held=true;g=[tale.x-p[0],tale.y-p[1]];e.setPointerCapture(v.pointerId)};
- e.onpointermove=v=>{const p=at(v);if(g&&tale.held)taleMove(p[0]+g[0],p[1]+g[1]);else if(v.pointerType==='mouse')e.style.cursor=on(p)?'grab':''};
- e.onpointerup=e.onpointercancel=()=>{g=null;tale.held=false};
- new ResizeObserver(a=>{pool.w=a[0].contentRect.width;pool.h=a[0].contentRect.height}).observe(e);
- new IntersectionObserver(a=>poolOn=a[0].isIntersecting).observe(e)}
-/* the button does the same as moving the goggles by hand, for the keyboard and for a child who is stuck */
-$('mb').onclick=()=>{const o=tale;idle=0;o.used=true;if(o.at===2){scrollTo({top:0,behavior:calm?'auto':'smooth'});$('card').querySelector('button')?.focus({preventScroll:true});return}
- if(o.at===1){o.to=EYES;return}const i=o.got.indexOf(0),[x,y]=SPECK[i];o.to=[x+(x>400?-66:66),y]};
-$('mr').onclick=()=>{taleStart();$('mb').focus({preventScroll:true})};
-const FACTS=[['Three hearts','Two hearts push blood through my gills. The third sends it around my body.',()=>{const b=(x,y,s,f)=>lay(x,y,s,()=>{c.fillStyle=f;c.beginPath();c.moveTo(0,16);c.bezierCurveTo(-34,-6,-16,-30,0,-13);c.bezierCurveTo(16,-30,34,-6,0,16);c.fill()});b(-19,-13,.95,'#ff9a80');b(19,-13,.95,'#ff9a80');b(0,18,1.25,'#ff6b4e')}],
- ['Blue blood','My blood uses copper to carry oxygen. Yours uses iron, which makes it red.',()=>{lay(-14,4,1,()=>drop(20,'#4b96f0'));lay(22,14,.7,()=>drop(18,'#e5301c'))}],
- ['Eight arms','You can see five of them. The other three are behind me.',()=>pip(c,0,34,.86,true)]];
-$('facts').innerHTML=FACTS.map(f=>`<li><canvas aria-hidden="true"></canvas><div><h3>${f[0]}</h3><p>${f[1]}</p></div></li>`).join('');
-document.querySelectorAll('#facts canvas').forEach((e,i)=>paint({e,w:84,h:84,draw:()=>{dot(42,42,42,'#fff3d1');c.translate(42,42);FACTS[i][2]()}},0,0));
-paint({e:$('mb').firstChild,w:52,h:40,draw:()=>{c.translate(26,20);c.scale(.17,.17);goggles()}},0,0);
-const meet=()=>{drawer(false);stop();$('meet').scrollIntoView({behavior:calm?'auto':'smooth'});$('mh').focus({preventScroll:true})};
-$('about').onclick=$('topip').onclick=meet;taleStart();
 /* players */
 const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt()+';'),doneIn=s=>COURSE.reduce((n,c)=>n+c.ids.filter(i=>(s[i]||[]).filter(Boolean).length===3).length,0),many=(n,w)=>n+' '+w+(n===1?'':'s');
 const faces=box=>{const t=talking;talking=false;for(const e of box.querySelectorAll('canvas[data-hue]')){e.width=e.height=192;const g=e.getContext('2d');pip(g,96,170,1.85,true,+e.dataset.hue)}talking=t};
 const face=h=>`<canvas data-hue="${h}" aria-hidden="true"></canvas>`;
-faces($('menu'));
 const chip=()=>{const p=player();$('who').innerHTML=p?face(p.hue)+`<span>${esc(p.name)}</span>`:face(0)+'<span>Who is playing?</span>';$('who').setAttribute('aria-label',p?p.name+' is playing. Change player':'Who is playing?');faces($('who'))};
 const resume=()=>{chip();load(S.last&&subj(S.last)&&isOpen(S.last)?S.last:COURSE[0].ids[0])};
 const enter=id=>{chosen=true;P.on=id;P.asked=true;keep();S=store.get(slot(id))||{};$('hello').close();resume();scrollTo(0,0)};
@@ -1990,8 +1945,8 @@ $('pclose').onclick=()=>$('parent').close();$('parent').addEventListener('close'
 if(COUNTER)$('cnote').hidden=false;count('/','Pip\'s science lab',true);
 resume();if(!preview&&(P.list.length>1||(!P.list.length&&!P.asked)))hello();
 let last=performance.now();
-function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;time+=dt;drawing=true;M[cur].draw(dt);drawing=false;grips();dialsDraw();taleTick(dt);
- if((phase==='task'||phase==='quiz')&&!between&&!now&&!rP&&!poolOn&&!document.querySelector('dialog[open]')){idle+=dt;if(idle>22&&nudged<2){nudged++;speak(phase==='task'?['Here is a hint.',M[cur].hint[step]]:ask())}}
+function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;time+=dt;drawing=true;M[cur].draw(dt);drawing=false;grips();dialsDraw();
+ if((phase==='task'||phase==='quiz')&&!between&&!now&&!rP&&!document.querySelector('dialog[open]')){idle+=dt;if(idle>22&&nudged<2){nudged++;speak(phase==='task'?['Here is a hint.',M[cur].hint[step]]:ask())}}
  conf=conf.filter(p=>(p.l-=dt)>0);for(const p of conf){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;rect(p.x,p.y,12,8,p.c)}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
