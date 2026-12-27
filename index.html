@@ -327,15 +327,8 @@ let z={};
 let ps=[],steamed,mat,on,lit,charge,world,jump,peak,wave,plant;
 const mats=[['Copper coin','#c9743a',1],['Rubber eraser','#ff8fb0',0],['Steel spoon','#c9d3dc',1],['Wooden stick','#b98147',0],['Kitchen foil','#eef3f7',1],['Plastic straw','#49c5e8',0]];
 const worlds=[['Moon',1.62,'#0b0d26','#2a2d55','#b9bccb'],['Mars',3.71,'#d98a5c','#f3c39a','#a8472a'],['Earth',9.81,'#54b9ee','#d2f1ff','#4a9e4f'],['Jupiter',24.79,'#b5764a','#f0d2a4','#8d5636']];
-/* the fog that hides a world: top, bottom, ground, clouds. Gray, blue and pink */
-const FOG=[['#a9b2cf','#dfe4f2','#8a92b0','#ccd3e6'],['#7fa8dc','#cfe2fa','#7c9fd2','#b4d0f2'],['#e29abf','#fbdcea','#d58bb0','#f3c3da']];
-/* the scenery of the four worlds, for the two jumping chapters */
-const land=world=>{const w=worlds[world],G=430;sky(w[2],w[3]);
-  if(world===0){for(let i=0;i<50;i++)dot(i*137%800,i*89%330,1+i%3*.7,'#fff');dot(650,90,38,'#3b8fdc');dot(640,82,14,'#59b56a');dot(665,104,10,'#59b56a')}
-  if(world===1){dot(640,90,24,'#fff0d2');c.fillStyle='#c06a42';c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(140,280,300,400);c.quadraticCurveTo(520,300,800,420);c.lineTo(800,432);c.lineTo(0,432);c.fill()}
-  if(world===2){dot(660,85,40,'#ffd84a');for(const[x,y]of[[170,100],[560,190]]){dot(x,y,26,'#fff');dot(x+30,y-10,32,'#fff');dot(x+62,y,24,'#fff')}}
-  if(world===3)for(let i=0;i<6;i++)rect(0,i*72,W,30,i%2?'#ffffff33':'#8d563655');
-  rect(0,G,W,70,w[4]);if(world===0)for(const x of[150,520,690]){c.fillStyle='#8f93a6';c.beginPath();c.ellipse(x,465,44,10,0,0,T);c.fill()}};
+/* the roller coaster car, with Pip in it. It stands on 0,0 */
+const cart=()=>{pip(c,0,-18,.8,true);rect(-42,-36,84,28,'#8f5fd0',10);rect(-42,-36,84,9,'#c9aaf5',5);for(const q of[-24,24]){dot(q,-8,9,'#2b1240');dot(q,-8,3.5,'#dfe5ee')}};
 /* ---- controls that look like the real thing ----
    LOOK gives each chapter pictures for its controls, by control id, and things that can be moved right in the picture:
    - for a pick(): a list with one picture per button. A picture is drawn around 0,0 in a box of 100 by 64
@@ -429,6 +422,8 @@ const magnetBar=(same,s=1)=>lay(0,0,s,()=>{rect(-22,-8,22,16,same?'#2f7fd6':'#e5
 /* clay from a ball (0) to a wide boat (1), as wide as 2*(12+s*14) */
 const clay=(s,q=1)=>{const rx=(11+s*26)*q,d=(12+s*4)*q,lid=(11*Math.max(0,1-s*3))*q;c.fillStyle='#d9713f';c.beginPath();c.moveTo(-rx,0);c.ellipse(0,0,rx,d,0,Math.PI,0,true);c.ellipse(0,0,rx,Math.max(.1,lid),0,0,Math.PI,true);c.fill();if(s>.25)oval(0,0,rx*.8,d*.28,'#a84f26')};
 const roundArrow=(r,f)=>{c.strokeStyle=f;c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(0,0,r,-2.6,-.5);c.stroke();lay(Math.cos(-.5)*r,Math.sin(-.5)*r,1,()=>shape([[-7,-3],[7,-3],[1,8]],f))};
+/* the roller coaster: pixels in a meter, and where a height is on the stage */
+const HILL=13.6,hillY=h=>434-h*HILL;
 const M=[
 {id:'matter',name:'Melt it',title:'Melt it, boil it',ic:'<path d="M12 3h16M15 3v11L6 32a4 4 0 0 0 4 5h20a4 4 0 0 0 4-5L25 14V3" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M12 25h16l4 8a2 2 0 0 1-2 3H10a2 2 0 0 1-2-3z" fill="#2fa8e0"/>',
  goals:["Melt the ice into liquid water.", "Boil the water into gas, then cool it back to ice."],point:["temp", "temp"],
@@ -504,7 +499,12 @@ const M=[
  ctl:()=>pick('wo',worlds.map(w=>w[0]),2)+slider('pow','Jump power',10,35,22)+'<button class="big" id="go">Jump!</button>',
  init(){world=2;jump=null;peak=0;z.q=0;onpick('wo',i=>{world=i;jump=null;peak=0;say(['The Moon has weak gravity. How high do you think I will go?','Mars pulls about a third as hard as Earth.','Home sweet home. This is the gravity you feel every day.','Jupiter pulls really hard! We are on an imaginary platform, because Jupiter has no solid ground.'][i])});
   $('go').onclick=()=>{if(jump)return;/* a moment to squash first, shorter when Pip is already pulled down */jump={v:V('pow')/10,t:z.q>.2?-.12:-.4,g:worlds[world][1]};peak=0;tone(200,.12,.05)}},
- draw(dt){const w=worlds[world],m=88,G=430;land(world);
+ draw(dt){const w=worlds[world],m=88,G=430;sky(w[2],w[3]);
+  if(world===0){for(let i=0;i<50;i++)dot(i*137%800,i*89%330,1+i%3*.7,'#fff');dot(650,90,38,'#3b8fdc');dot(640,82,14,'#59b56a');dot(665,104,10,'#59b56a')}
+  if(world===1){dot(640,90,24,'#fff0d2');c.fillStyle='#c06a42';c.beginPath();c.moveTo(0,430);c.quadraticCurveTo(140,280,300,400);c.quadraticCurveTo(520,300,800,420);c.lineTo(800,432);c.lineTo(0,432);c.fill()}
+  if(world===2){dot(660,85,40,'#ffd84a');for(const[x,y]of[[170,100],[560,190]]){dot(x,y,26,'#fff');dot(x+30,y-10,32,'#fff');dot(x+62,y,24,'#fff')}}
+  if(world===3)for(let i=0;i<6;i++)rect(0,i*72,W,30,i%2?'#ffffff33':'#8d563655');
+  rect(0,G,W,70,w[4]);if(world===0)for(const x of[150,520,690]){c.fillStyle='#8f93a6';c.beginPath();c.ellipse(x,465,44,10,0,0,T);c.fill()}
   rect(76,50,12,G-50,'#fff');for(let i=0;i<=4;i++){line([[70,G-i*m],[100,G-i*m]],'#fff',5);if(i)text(i+' m',62,G-i*m+8,world===2?'#2b1240':'#fff',24,'right')}
   c.setLineDash([14,12]);line([[100,G-3*m],[760,G-3*m]],'#ffe14d',5);c.setLineDash([]);
   if(world===1)rect(100,G-1.5*m,660,.5*m,'#fff3');
@@ -514,41 +514,38 @@ const M=[
   if(peak)line([[330,G-peak*m],[530,G-peak*m]],'#ff5a3d',5);
   c.fillStyle='#0004';c.beginPath();c.ellipse(430,G+8,46-Math.min(y*8,26),9,0,0,T);c.fill();{/* Pip stands, squashes just before leaping or while pulled down, and stretches back in the air. More power, deeper squash */ease('q',(jump?jump.t<0:drag)?.35+(V('pow')-10)/25*.65:0,jump&&jump.t>=0?30:14,dt);const q=z.q;c.save();c.translate(430,G-y*m);c.scale(1+q*.2,1-q*.34);pip(c,0,0,.95,y>0);c.restore()}
   read(`${w[0]}, jump height ${peak.toFixed(2)} m`)}},
-{id:'mystery',name:'Find it',title:'Mystery world',ic:'<circle cx="20" cy="17" r="13" fill="#8f5fd0" stroke="#2b1240" stroke-width="3"/><path d="M16 14a4 4 0 1 1 5 4c-1 .4-1 1-1 2M20 24v.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M5 33h30M10 38h20" stroke="#aab4cf" stroke-width="4" stroke-linecap="round"/>',
- goals:["Jump at full power, then name the hidden world.", "Find the foggy world that pulls harder."],point:["p0", "p1"],
- intro:"You know that weaker gravity means higher jumps. Today the fog is so thick that I can't see which world I am on. Let's use a jump to find out.",
- say:["Set my jump to full power, and press jump. Then match my height to the chart, and choose the world.", "Now there are two foggy worlds, and I am jumping on both. Which one pulls harder? Be careful. My jump power is not the same on each side."],
- hint:["Slide the power all the way up, because the chart shows full power jumps. Then find the height that matches.", "Give both sides the same power, and jump again. The world with the lower jump pulls harder."],
- done:["You measured one jump, and worked backward to name the world. Scientists use clues to learn about faraway worlds too.", "The power was the same, so only the worlds were different. That is a fair test, and you can trust the answer."],
- wrong:"Not quite. The power was the same both times. So what made one jump higher?",
- recap:"So remember: change only one thing at a time. Then you know what made the difference.",
- q:'Pip jumps on two worlds with the same power, and goes higher on the first. What does that tell you?',o:['The first world is bigger','The first world has weaker gravity','Pip was stronger on the first world'],a:1,why:'The power was the same, so the pull must be different. A higher jump means a weaker pull.',
- home:'Drop two different balls from the same height. Which one bounces higher? Then drop them from different heights. Why is that test not fair?',
- gu:'Find it: working backward from a measurement, and making a fair test. Jump heights use real gravity values. Jupiter has no solid ground, so Pip uses an imaginary platform.',
- cm:{low:'That was not full power, so it will not match the chart.',full:'Full power! Now find that height on the chart.',ev:'How do you know? Jump at full power first, and then compare.',no:'That world would give a different height. Look at the chart again.',
-  un:'The power was different on each side, so this test is not fair yet.',fair:'Same power on both sides. Now the test is fair! Which jump was lower?',ev2:'Make it a fair test first. Give both sides the same power, and jump.',no2:'Look again. When gravity pulls harder, the jump is lower.'},
- ctl:()=>'<div class="set" id="c0">'+pick('gw',worlds.map(w=>w[0]),-1)+slider('p0','Jump power: 1 to 6',1,6,3)+'<button class="big" id="j0">Jump!</button></div><div class="set" id="c1" hidden>'+slider('p1','Blue fog power: 1 to 6',1,6,3)+slider('p2','Pink fog power: 1 to 6',1,6,6)+'<button class="big" id="j1">Jump!</button>'+pick('gh',['Blue pulls harder','Pink pulls harder'],-1)+'</div>',
- /* hide new worlds. In challenge 2 the world with the weaker pull starts with less power, so the first jump misleads */
- step(n){const a=n?R()<.5?[1,2]:[0,1]:[R()*4|0],flip=n&&R()<.5;if(flip)a.reverse();z={two:n,open:0,fog:1,ok:0,j:a.map((w,i)=>({w,x:n?[190,610][i]:300,on:0,t:0,q:0,pk:0,v:0}))};
-  $('c0').hidden=!!n;$('c1').hidden=!n;setPick('gw',-1);setPick('gh',-1);if(n){$('p1').value=flip?6:3;$('p2').value=flip?3:6}else $('p0').value=3},
- init(){const m=this.cm;this.step(0);
-  const go=()=>{if(z.j.some(j=>j.on))return;if(z.open&&phase==='done')this.step(z.two);z.j.forEach((j,i)=>{j.p=V(z.two?'p'+(i+1):'p0');j.v=(j.p+1)/2;j.on=1;j.t=-.4;j.pk=0});tone(200,.12,.05)};
-  $('j0').onclick=$('j1').onclick=go;
-  const guess=(right,e,no)=>{if(z.open||between)return;if(!z.ok)return tell(e);if(!right)return tell(no);z.open=1;win(z.two)};
-  onpick('gw',i=>guess(i===z.j[0].w,m.ev,m.no));onpick('gh',i=>guess(worlds[z.j[i].w][1]>worlds[z.j[1-i].w][1],m.ev2,m.no2))},
- draw(dt){const m=88,G=430,n=z.two,calmT=calm?0:time;ease('fog',z.open?0:1,2.5,dt);
-  z.j.forEach((j,i)=>{const X=i*400,F=FOG[n?i+1:0];c.save();c.beginPath();c.rect(X,0,n?400:W,H);c.clip();c.save();if(n&&!i)c.translate(-300,0);land(j.w);c.restore();
-   if(z.fog>.01){c.globalAlpha=z.fog;sky(F[0],F[1]);rect(0,G,W,70,F[2]);for(let q=0;q<7;q++)cloud(X+((q*173+calmT*(9+q*2))%(n?560:960))-80,60+q*61%350,1.5+q%3*.4,F[3])}c.restore()});
-  if(n)rect(397,0,6,H,'#fff');
-  const R1=n?394:76;rect(R1,50,12,G-50,'#fff');for(let i=0;i<=4;i++){line([[R1-6,G-i*m],[R1+24,G-i*m]],'#fff',5);if(i){const s=Math.max(24,13/k);rect(R1-14-s*1.8,G-i*m-s*.62,s*1.8,s*1.24,'#2b1240',9);text(i+' m',R1-14-s*.9,G-i*m+s*.35,'#fff',24)}}
-  let landed=0;for(const j of z.j){let y=0;if(j.on){const was=j.t;j.t+=dt;if(was<0&&j.t>=0){j.t=0;tone(300,.12,.07);tone(480,.14,.07,'triangle',.1)}if(j.t>0){const g=worlds[j.w][1],top=j.v**2/2/g;y=j.v*j.t-g*j.t**2/2;j.pk=Math.min(top,Math.max(j.pk,y));if(y<=0){y=0;j.pk=top;j.on=0;landed=1;tone(150,.12,.08)}}}
-   if(j.pk){const Y=G-j.pk*m;line([[j.x-88,Y],[j.x+88,Y]],'#ff5a3d',5);if(!j.on){const s=Math.max(26,13/k);rect(j.x-130-s*1.9,Y-s*.7,s*3.8,s*1.4,'#2b1240',10);text(j.pk.toFixed(2)+' m',j.x-130,Y+s*.35,'#ffcb2e',26)}}
-   j.q+=((j.on&&j.t<0?.35+(j.v-1)/2.5*.65:0)-j.q)*Math.min(1,dt*(j.on&&j.t>=0?30:14));oval(j.x,G+8,46-Math.min(y*8,26),9,'#0004');
-   c.save();c.translate(j.x,G-y*m);c.scale(1+j.q*.2,1-j.q*.34);pip(c,0,0,.95,y>0||z.open);c.restore();
-   text(z.open?worlds[j.w][0]:'power '+V(n?'p'+(z.j.indexOf(j)+1):'p0'),j.x,482,z.fog<.5&&j.w>1?'#fff':'#2b1240',28)}
-  if(landed&&!z.j.some(j=>j.on)){const good=n?z.j[0].p===z.j[1].p:z.j[0].p===6;z.ok=z.ok||good;if(!z.open)tell(this.cm[n?good?'fair':'un':good?'full':'low'])}
-  if(!n){const s=Math.max(26,13/k);rect(490,26,298,356,'#2b1240',20);text('Full power jumps',639,68,'#ffcb2e',27);worlds.forEach((w,i)=>{const y=114+i*70;c.save();c.beginPath();c.arc(526,y,26,0,T);c.clip();lay(526,y,1,planets[i]);c.restore();text(w[0],564,y+s*.35,'#fff',26,'left');text(w[1]?(6.125/w[1]).toFixed(2)+' m':'',776,y+s*.35,'#fff',26,'right')})}
-  const h=j=>j.on||!j.pk?'no jump yet':j.pk.toFixed(2)+' m';read(n?`Blue: ${h(z.j[0])}, pink: ${h(z.j[1])}`:z.open?`It is ${worlds[z.j[0].w][0]}! Jump height ${h(z.j[0])}`:`Hidden world, jump height: ${h(z.j[0])}`)}},
+{id:'coaster',name:'Ride it',title:'Roller coaster',ic:'<path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#2b1240" stroke-width="7" stroke-linecap="round"/><path d="M3 9c9 0 8 24 16 24s6-15 11-15 4 15 8 15" fill="none" stroke="#ff5a3d" stroke-width="3" stroke-linecap="round"/>',
+ goals:["Get Pip's car over the second hill.", "Go 20 meters a second at the bottom."],point:["h1", "h1"],
+ intro:"High on a hill, I have stored energy, just from being up here. It is called potential energy. When I roll down, it turns into moving energy, called kinetic energy.",
+ say:["My roller coaster has no engine. Make the first hill higher or lower, then press go. Can I get over the second hill?", "Look at the sign at the bottom. From 5 meters high, I go 10 meters a second. How high must I start to go 20, two times as fast? Make a guess first."],
+ hint:["I can never climb higher than I started. So make the first hill higher than the second one.", "Two times as high is not enough. Try four times as high. What is four times 5?"],
+ done:["I started higher than the second hill, so I had enough energy to get over it. The energy changed form, but none of it was lost.", "Four times the height gives four times the energy, but only two times the speed. So going a little faster takes a lot more energy."],
+ wrong:"Not quite. Think about the yellow bar. Where was I when it was fullest?",
+ recap:"So remember: going down, potential energy turns into kinetic energy. Going up, it turns back. The total stays the same.",
+ q:'Where on the track does the car go fastest?',o:['At the top of the first hill','Halfway down','At the lowest point'],a:2,why:'At the lowest point, the most potential energy has turned into kinetic energy.',
+ home:'Fold a long strip of cardboard into a track with two hills, and roll a marble down it. How high can the second hill be before the marble rolls back?',
+ gu:'Ride it: potential and kinetic energy, and how energy changes form. The track has no friction or air resistance, so no energy is lost. On a real roller coaster some is lost, so each hill must be lower than the one before.',
+ cm:{back:'I ran out of speed, and rolled back. I need to start higher.',over:'Over the hill I go!',slow:'Not 20 yet. Try starting higher.',fast:'Too fast! Start a little lower.'},
+ ctl:()=>slider('h1','First hill: 5 to 25 meters',5,25,8)+'<button class="big" id="go">Go!</button>',
+ step(n){z={two:n,h1:V('h1'),h2:n?4:12,run:0,x:62,v:0,trap:0,back:0,end:0,top:0};$('h1').value=n?5:8},
+ init(){z={h1:8};this.step(0);$('go').onclick=()=>{if(z.run)return;z.run=1;z.x=62;z.v=3;z.trap=z.back=z.end=0;z.top=V('h1');z.h1=z.top;tone(300,.1,.05)}},
+ /* the height of the track in meters at x: a hill, the lowest point, a second hill, and the end */
+ track(x){const s=(a,b,A,B)=>A+(B-A)*(1-Math.cos((x-a)/(b-a)*Math.PI))/2;return x<92?z.h1:x<295?s(92,295,z.h1,0):x<370?0:x<500?s(370,500,0,z.h2):x<640?s(500,640,z.h2,0):0},
+ draw(dt){const m=this.cm,h=x=>this.track(x),Y=x=>hillY(h(x));if(!z.run)ease('h1',V('h1'),12,dt);
+  /* no friction: the speed always follows from how far the car is below its start. The start is a small push, so .1 m keeps equal hills from passing */
+  if(z.run===1){const E=z.top-.1,n=12,d=dt/n;for(let i=0;i<n&&z.run===1;i++){const q=(h(z.x+1)-h(z.x-1))/2*HILL,l=Math.hypot(1,q);z.v-=9.81*q/l*d;const w=2*9.81*(E-h(z.x));if(w>1&&z.x>110)z.v=Math.sign(z.v||1)*Math.sqrt(w);if(w<=0&&z.x>370&&z.v>0){z.v=-.05;z.back=1}z.x+=z.v*HILL*d/l;
+     if(!z.trap&&z.x>332)z.trap=Math.round(z.v);
+     if(z.x>=742||(z.back&&z.v>-1.2&&z.x<200)){z.run=2;z.end=0;tone(z.back?150:520,.14,.08);if(z.back)tell(m.back);else if(!z.two){win(0);tell(m.over)}else{if(z.trap===20)win(1);tell(z.trap===20?m.over:z.trap<20?m.slow:m.fast)}}}}
+  else if(z.run===2){z.end+=dt;if(z.end>1.3&&!between){z.run=0;z.x=62;z.v=0}}
+  sky('#7cc9f2','#e4f6ff');cloud(230,64,.8);cloud(452,110,.7);rect(0,446,W,54,'#5cb85c');for(let i=0;i<16;i++)line([[20+i*52,447],[24+i*52,436]],'#3f9a48',4);
+  const p=[];for(let x=14;x<=786;x+=6)p.push([x,Y(x)]);for(let x=38;x<790;x+=46)line([[x,Y(x)+6],[x,452]],'#fff',6);line(p,'#2b1240',16);line(p,'#ff5a3d',8);rect(762,Y(770)-34,12,34,'#ffcb2e',4);
+  const s=Math.max(26,13/k),tag=(t,x,y)=>{const w=s*.62*t.length;rect(x-w/2,y-s*.7,w,s*1.4,'#2b1240',10);text(t,x,y+s*.35,'#fff',26)};tag(Math.round(z.h1)+' m',62,Math.min(Y(62)+42,424));if(z.h2>5)tag(z.h2+' m',500,Y(500)+64);
+  /* the speed sign at the lowest point */
+  rect(328,330,8,104,'#8a5a34',3);rect(270,230,124,102,'#fff',18);rect(276,236,112,90,'#2b1240',13);text(z.trap||(z.two&&z.run===0&&V('h1')===5?10:'–'),332,284,'#ffcb2e',46);text('m/s',332,314,'#fff',22);
+  const a=Math.atan((Y(z.x+8)-Y(z.x-8))/16),run=z.run===1;lay(z.x,Y(z.x)-5,1,cart,a);if(run&&Math.abs(z.v)>9&&!calm)for(let i=0;i<3;i++)lay(z.x,Y(z.x)-5,1,()=>line([[-Math.sign(z.v)*(56+i*7),-34+i*11],[-Math.sign(z.v)*(84+i*5),-34+i*11]],'#ffffffc0',5),a);
+  /* the two kinds of energy share the height of the start */
+  const top=run||z.run===2?z.top:z.h1,P=clamp(h(z.x)/top,0,1),F=Math.max(24,13/k),wide=F*8.9;rect(790-wide,16,wide,176,'#2b1240',18);for(const[i,t,q,f]of[[0,'potential',P,'#57d6ff'],[1,'kinetic',1-P,'#ffcb2e']]){const X=790-wide*(i?.25:.72),l=26+top*3.8;rect(X-24,150-l,48,l,'#ffffff24',8);if(q>.02)rect(X-24,150-l*q,48,l*q,f,8);text(t,X,180,'#fff',24)}
+  read(z.run?`${Math.max(0,h(z.x)).toFixed(0)} m high, ${Math.abs(run?z.v:0).toFixed(0)} m/s`:`First hill ${V('h1')} m${z.trap?`, ${z.trap} m/s at the bottom`:z.two?'':`, second hill ${z.h2} m`}`)}},
 {id:'shadow',name:'Shade it',title:'Chase the shadow',ic:'<circle cx="20" cy="20" r="9" fill="#ffd84a" stroke="#2b1240" stroke-width="3"/><path d="M20 2v5M20 33v5M2 20h5M33 20h5M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/>',
  goals:["Find the time with the shortest shadow.", "Make a shadow that points east and is over 3 times as long as the pole."],point:["hr", "hr"],
  intro:"A shadow is a place where light is blocked. This pole stands in the sunlight all day, so its shadow can tell us where the Sun is.",
@@ -1309,18 +1306,16 @@ const muscle=(f,l)=>bar((w,u,v,x)=>{groove(w,'#22123a',8);const h=6+u*13;c.fillS
 const waves=(w,F,A,f,g=3)=>{const p=[];for(let q=16;q<=w-16;q+=2)p.push([q,30-Math.sin(F((q-16)/(w-32)))*A((q-16)/(w-32))]);line(p,f,g)};
 const degrees=(face,ticks=[])=>bar((w,u,v,x)=>{glass(w,x,v>0?'#e5301c':'#2f7fd6');for(const[q,t]of ticks){const X=40+q*(w-80);line([[X,17],[X,43]],'#2b1240',2.5);if(Math.abs(X-x)>38)text(t,X,57,'#fff',13)}},face,{bg:(u,v)=>'#fff'});
 const sunny=(w)=>groove(w,fade(w,'#1b1f52','#5b6fb5','#8fdcff','#fff0a0'),24);
-/* the jump power slider and the jump button, for the two jumping chapters */
-const powerBar=bg=>bar((w,u,v,x)=>{shape([[16,46],[w-16,14],[w-16,46]],'#22123a');shape([[16,46],[x,46-(x-16)/(w-32)*32],[x,46]],'#ff8a3d')},u=>{c.translate(0,19);c.scale(1+u*.22,1-u*.36);pip(c,0,0,.42,true)},{bg});
-const hopPic=()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)};
 const LOOK={
 gravity:{wo:planets,
- pow:powerBar(),go:hopPic,
+ pow:bar((w,u,v,x)=>{shape([[16,46],[w-16,14],[w-16,46]],'#22123a');shape([[16,46],[x,46-(x-16)/(w-32)*32],[x,46]],'#ff8a3d')},u=>{c.translate(0,19);c.scale(1+u*.22,1-u*.36);pip(c,0,0,.42,true)}),
+ go:()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)},
  drag:()=>jump?[]:[{x:430,y:392,r:62,g:[512,404],d:1,move(x,y,dx,dy,o){o.v??=V('pow');o.d=dy;put('pow',o.v+dy/130*25)},drop(o){if(o.d>14)$('go').click()}}],
  tap:()=>jump?[]:[[430,392,62,()=>$('go').click()]]},
-mystery:{gw:planets,p0:powerBar(),j0:hopPic,p1:powerBar('#cfe2fa'),p2:powerBar('#fbdcea'),j1:hopPic,
- gh:[0,1].map(i=>()=>{night();dot(0,0,25,FOG[i+1][2]);cloud(-12,8,.42,FOG[i+1][0]);cloud(12,-8,.42,FOG[i+1][1]);for(const x of[-38,38])arrow(x,-16,x,14,'#ffcb2e',5)}),
- drag:()=>z.j.some(j=>j.on)?[]:z.j.map((j,i)=>({x:j.x,y:392,r:62,g:[j.x+82,404],d:1,move(x,y,dx,dy,o){const id=z.two?'p'+(i+1):'p0';o.v??=V(id);o.d=dy;put(id,o.v+dy/22)},drop(o){if(o.d>14)$('j'+z.two).click()}})),
- tap:()=>z.j.some(j=>j.on)?[]:z.j.map(j=>[j.x,392,62,()=>$('j'+z.two).click()])},
+coaster:{h1:bar((w,u,v,x)=>{groove(w,'#22123a',42);const Y=q=>47-Math.sin((q-18)/(w-36)*Math.PI*5)**2*(5+(q-18)/(w-36)*28);const p=[];for(let q=18;q<=w-18;q+=4)p.push([q,Y(q)]);for(let q=26;q<w-20;q+=14)line([[q,Y(q)],[q,49]],'#ffffff50',2.5);line(p,'#ff5a3d',5)},()=>lay(0,17,.46,cart),{bg:'#d8f1ff'}),
+ go:()=>{const p=[];for(let q=-18;q<=18;q+=3)p.push([q,Math.sin(q/36*Math.PI)*13+2]);line(p,'#26113b',5);arrow(-6,-13,13,2,'#26113b',4.5)},
+ drag:()=>z.run?[]:[{x:62,y:hillY(z.h1)-30,g:[128,hillY(z.h1)-26],r:64,d:1,move(x,y,dx,dy,o){o.v??=V('h1');put('h1',o.v-dy/HILL)}}],
+ tap:()=>z.run?[]:[[62,hillY(z.h1)-30,50,()=>$('go').click()]]},
 circuit:{mat:stuff.map(f=>()=>{room('#e4ddf3');f()}),
  bat:row((i,s,on)=>lay(-3,0,Math.min(1.1,s*.95),()=>{rect(-30,-14,46,28,'#2fb37c',5);rect(-30,-14,46,8,'#7fdcb0',4);rect(14,-14,13,28,'#ffcb2e',4);rect(27,-5,5,10,'#dfe5ee',1);text('+',20,6,'#2b1240',16);text('−',-20,6,'#fff',16)})),
  sw:()=>{rect(-20,6,40,11,'#2b1240',4);dot(-13,4,4.5,'#fff');dot(13,4,4.5,'#fff');line(on?[[-13,3],[13,3]]:[[-13,3],[9,-15]],'#fff',5)},live:['sw'],
@@ -1417,7 +1412,7 @@ const STAR=[[2500,[255,70,30]],[3800,[255,140,50]],[5500,[255,236,170]],[7500,[2
 const starCo=h=>{let i=1;while(i<5&&h>STAR[i][0])i++;return mix(STAR[i-1][1],STAR[i][1],(h-STAR[i-1][0])/(STAR[i][0]-STAR[i-1][0]))};
 /* the course: subjects, each with chapters in order */
 const COURSE=[
- {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color'],soon:['mystery'],two:['mystery']},
+ {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color'],soon:['coaster'],two:['coaster']},
  {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig'],soon:[]},
  {name:'Space',ids:['spin','year','season','launch','star'],soon:[]},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs'],soon:[]},

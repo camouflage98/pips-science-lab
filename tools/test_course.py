@@ -126,22 +126,16 @@ with sync_playwright() as p:
     def bridge(): pick('br', 2); slide(tk=3); step('Challenge 2'); pick('br', 3); slide(tk=5)
     def chute(): slide(cs=80); click('#dr'); step('Challenge 2'); slide(cs=100); click('#dr')
 
-    def heights():
-        """Wait for Pip to land, then read the jump heights beside the experiment."""
-        g.wait_for_function("()=>/\\d m/.test(document.getElementById('read').textContent)&&!/no jump/.test(document.getElementById('read').textContent)")
-        return [float(x) for x in re.findall(r'(\d\.\d+) m', g.inner_text('#read'))]
+    def coaster():
+        """Try a hill that is too low first. It must not pass."""
+        ride = lambda h: (slide(h1=h), click('#go'), g.wait_for_timeout(300))
+        rest = lambda: g.wait_for_function("()=>document.getElementById('read').textContent.startsWith('First hill')", timeout=25000)
+        ride(12); rest(); assert now() == 'Challenge 1' and not g.locator('[data-a=skip]').count(), 'a hill of the same height passed'
+        ride(13); step('Challenge 2'); rest()
+        ride(10); rest(); assert '14 m/s' in g.inner_text('#read') and now() == 'Challenge 2' and not g.locator('[data-a=skip]').count()
+        ride(20)
 
-    def mystery():
-        pick('gw', 1); click('#j0'); heights(); pick('gw', 1); pick('gw', 2)
-        assert now() == 'Challenge 1' and not g.locator('[data-a=skip]').count(), 'a guess passed without a full power jump'
-        slide(p0=6); click('#j0'); g.wait_for_timeout(300); h = heights()[0]; pick('gw', [3.78, 1.65, .62, .25].index(h) + 1); step('Challenge 2')
-        click('#j1'); a = heights(); pick('gh', 1); pick('gh', 2)
-        assert now() == 'Challenge 2' and not g.locator('[data-a=skip]').count(), 'an unfair test passed'
-        slide(p1=6, p2=6); click('#j1'); g.wait_for_timeout(300); b = heights()
-        assert (a[0] < a[1]) != (b[0] < b[1]), 'the first jump should mislead'
-        pick('gh', 1 if b[0] < b[1] else 2)
-
-    PLAY = dict(mystery=(mystery, 1), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
+    PLAY = dict(coaster=(coaster, 2), gravity=(gravity, 0), circuit=(circuit, 2), sound=(sound, 2), matter=(matter, 1), shadow=(shadow, 1), plant=(plant, 1),
                 magnet=(magnet, 1), friction=(friction, 0), float=(two(dict(sh=100), dict(sh=100, ma=8)), 1), lever=(two(dict(pd=4, bd=2), dict(pd=4, bd=1)), 1),
                 color=(two(dict(cr=100, cg=100, cb=0), dict(cr=100, cg=100, cb=100)), 2), rain=(two(dict(sn=100), dict(wi=100)), 0),
                 moon=(two(dict(dy=15), dict(dy=3)), 2), food=(food, 1), heart=(heart, 0), dig=(dig, 0),
