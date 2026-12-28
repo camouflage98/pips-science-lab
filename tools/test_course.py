@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2'], ['ticket']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
+    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2'], ['ticket'], ['home']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -382,6 +382,42 @@ with sync_playwright() as p:
         assert not outside, outside
         assert not errors, errors
         print('Progress tickets pass.'); sys.exit()
+    if part == 'home':
+        # the Home Screen button: the browser's own box where there is one, and a guide that fits the device everywhere else
+        MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) '; PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
+        WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64'; saf = lambda n: f'Version/{n}.0 Mobile/15E148 Safari/604.1'
+        kinds = {'phone27': (PHONE + saf(27), 5), 'phone26': (PHONE + saf(26), 5), 'phone': (PHONE + saf(18), 3), 'other': (PHONE + 'CriOS/150.0.0.0 Mobile/15E148 Safari/604.1', 3), 'inside': (PHONE + 'Mobile/15E148 Instagram 400.0', 0),
+                 'pad': (MAC + saf(27), 4), 'padold': (MAC + saf(18), 3), 'mac': (MAC + 'Version/27.0 Safari/605.1.15', 3), 'fox': (WIN + '; rv:150.0) Gecko/20100101 Firefox/150.0', 2), 'none': ('Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0', 0),
+                 'computer': (WIN + ') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', 2), 'android': ('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36', 3)}
+        def device(kind, script='', size=(360, 740)):
+            touch = kind not in ('mac', 'fox', 'none', 'computer')
+            v = g.context.browser.new_context(user_agent=kinds[kind][0], has_touch=touch, viewport=dict(zip(('width', 'height'), size))).new_page(); v.set_default_timeout(15000)
+            v.on('pageerror', lambda e: errors.append(str(e))); v.on('request', lambda q: outside.append(q.url) if not q.url.startswith((URL, 'data:', 'blob:')) else None)
+            v.add_init_script(f"delete Navigator.prototype.install;Object.defineProperty(navigator,'maxTouchPoints',{{get:()=>{5 if touch else 0}}});if(!localStorage.getItem('pip-players')){{localStorage.setItem('pip-lab',{json.dumps(done(PUBLIC[:3]))});localStorage.setItem('pip-players','{{\"asked\":true}}')}}" + script)
+            v.goto(URL, wait_until='domcontentloaded'); v.click('#open'); v.wait_for_timeout(350); return v
+        for kind, (_, steps) in kinds.items():
+            v = device(kind)
+            assert ('computer' in v.inner_text('#hs')) == (kind in ('mac', 'fox', 'none', 'computer')); v.click('#hs'); assert v.get_attribute('#th', 'data-for') == kind, (kind, v.get_attribute('#th', 'data-for'))
+            assert v.locator('.how li').count() == steps, f'{kind} has the wrong steps'
+            assert v.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('tix'))"), f'the {kind} guide is too wide'
+            assert v.locator('.first').count() == (steps > 0 and kind not in ('fox', 'computer', 'android')), f'{kind}: the ticket reminder is wrong'
+            v.context.close()
+        # the reminder leads to the ticket, and the ticket leads back
+        v = device('phone27', size=(414, 848)); v.click('#hs'); assert v.evaluate("(e=>e.scrollHeight<=e.clientHeight)(document.getElementById('tix'))"), 'the iPhone guide does not fit one screen'
+        v.click('[data-t=pack]'); v.click('[data-t=home]'); assert v.locator('.how li').count() == 5 and 'Ticket ready' in v.inner_text('.first'); v.click('[data-t=shut]')
+        v.click('#open'); v.wait_for_timeout(350); v.click('#tk'); v.wait_for_selector('.feed img'); assert not v.locator('[data-t=home]').count(); v.context.close()
+        # one tap where the browser has its own box, and no button once Pip is there
+        v = device('android'); v.evaluate("()=>{window.BOX=0;const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{BOX++;return{outcome:'accepted'}};dispatchEvent(e)}")
+        v.click('#hs'); assert v.evaluate('BOX') == 1 and not v.is_visible('#tix'); v.evaluate("dispatchEvent(new Event('appinstalled'))"); v.click('#open'); assert not v.is_visible('#hs'), 'the button stays after Pip is added'; v.context.close()
+        v = device('computer', "navigator.install=async()=>{window.BOX=1};"); v.click('#hs'); assert v.evaluate('window.BOX') == 1 and not v.is_visible('#tix'); v.context.close()
+        v = device('computer', "navigator.install=async()=>{throw new DOMException('','AbortError')};"); v.click('#hs'); v.wait_for_selector('.how'); v.context.close()
+        v = device('phone27', "navigator.standalone=true;"); assert not v.is_visible('#hs') and v.is_visible('#tk'), 'the button shows inside the Home Screen app'; v.context.close()
+        # the browser itself agrees that the page can be installed
+        v = g.context.browser.new_context().new_page(); v.goto(URL, wait_until='load'); cdp = v.context.new_cdp_session(v)
+        assert not cdp.send('Page.getAppManifest')['errors']; wrong = [e['errorId'] for e in cdp.send('Page.getInstallabilityErrors')['installabilityErrors'] if e['errorId'] != 'in-incognito']; assert not wrong, wrong
+        assert not outside, outside
+        assert not errors, errors
+        print('The Home Screen button passes.'); sys.exit()
     if part == 'iphone':
         v = g.context.browser.new_page()  # an iPhone's silent switch
         v.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});localStorage.setItem('pip-players',JSON.stringify({asked:true}))")

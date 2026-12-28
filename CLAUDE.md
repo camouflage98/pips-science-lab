@@ -18,6 +18,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 | `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
 | `fonts/` | Fredoka and Nunito with their licenses. The page loads nothing from other sites |
 | `apple-touch-icon.png`, `icon.svg` | Pip's icon for the phone Home Screen (180 px, square corners, because the phone rounds them) and for the browser tab |
+| `manifest.json`, `home-screen/` | What a phone or computer needs to install Pip: the name, the yellow color and three PNG icons made from `icon.svg` |
 | `ticket/` | Two open-source helpers for the progress ticket, loaded only when needed: `make-code.js` draws a QR code (MIT), `read-code.js` reads one from a picture (Apache 2.0) |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
@@ -37,6 +38,8 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - **Progress ticket:** "Get my ticket" in the Chapters menu makes a picture with a QR code and a typed code. "Use a ticket" is on that page and on "Who is playing?". A ticket holds only which chapters are finished: no name, no quiz tries, no half-finished chapters. The link is `pipssciencelab.com/#t-CODE`, and the part after # never reaches the web host. A ticket adds chapters to a player and never removes any.
 - `ORDER` in `index.html` is part of every ticket already printed. Add each new chapter id at its end, and never move or remove one. The test checks this.
 - On an iPhone, a picture reaches Photos only through the share sheet ("Save Image"). A scanned link opens in Safari, which does not share progress with the Home Screen app, so the app needs "Use a ticket".
+- **Home Screen button:** "Put Pip on my Home Screen" ("on my computer" there) sits under the ticket in the Chapters menu. `putPip()` opens the browser's own install box where there is one: the `beforeinstallprompt` event, or `navigator.install()`. Everywhere else `guide()` shows picture steps from `STEPS`, chosen by `gadget()`. Safari does not say which layout it has, so the guide goes by version (iOS 27: three lines, iOS 26: three dots, older: the Share square) and names the other button below the steps. Check these when a new iOS comes out. The button is hidden inside the installed app.
+- On an iPhone, an iPad and in Safari on a Mac, the installed Pip keeps its own progress, so the guide asks for a ticket first. In Chrome and Edge the progress is shared.
 - The progress page for parents opens from "For grown-ups" or from "Who is playing?". It asks the multiplication question every time. Rename, clear and remove are only there.
 - Visitor counter: `COUNTER` in `index.html` is the owner's GoatCounter code. Empty means off. When on, the page sends only a visit and chapter events such as `gravity/1-started`, `gravity/4-finished` and `gravity/quiz-missed`. Never send nicknames or anything about a player. The note for parents appears by itself when it is on. It does not count in preview, on a local copy, or when the browser asks not to be tracked.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button above the lesson. It does not read or save progress.

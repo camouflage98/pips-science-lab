@@ -4,7 +4,7 @@
 <title>Pip's science lab</title>
 <meta name="claude:search" content="An interactive science course for children aged 8 to 10. A chapter menu slides in from the right and groups 49 chapters: a short Intro called Meet Pip, then six subjects: Physics, Earth and life, Space, Your body, Animals and Machines. Pip the octopus teaches each chapter aloud: an introduction, two hands-on challenges with sliders and buttons, a quiz question and a recap. The next chapter unlocks only when the current one is finished. Bright yellow and plum lab console. Educational game, STEM simulator, guided lessons.">
 <meta name="description" content="A free science game for ages 8 to 10. Slide, press and test your way through 49 guided chapters with Pip the octopus.">
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-title" content="Pip's Lab">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-title" content="Pip's Lab"><link rel="manifest" href="manifest.json">
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Fredoka;font-weight:500 600;font-display:swap;src:url(fonts/fredoka.woff2) format("woff2")}
@@ -110,7 +110,7 @@ aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:c
 #scrim{display:none;position:fixed;inset:0;background:#14072099;z-index:4}#scrim.on{display:block}
 </style>
 <div id="scrim"></div>
-<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><button id="tk"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h14v14H4zM26 4h14v14H26zM4 26h14v14H4z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M9 9h4v4H9zM31 9h4v4h-4zM9 31h4v4H9zM24 24h6v6h-6zM34 24h6v6h-6zM29 31h6v5h-6zM24 36h5v5h-5zM36 36h5v5h-5z" fill="currentColor"/></svg><span>Get my ticket<small>Take your finished chapters to another device</small></span></button><div id="list"></div></aside>
+<aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><button id="tk"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h14v14H4zM26 4h14v14H26zM4 26h14v14H4z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M9 9h4v4H9zM31 9h4v4h-4zM9 31h4v4H9zM24 24h6v6h-6zM34 24h6v6h-6zM29 31h6v5h-6zM24 36h5v5h-5zM36 36h5v5h-5z" fill="currentColor"/></svg><span>Get my ticket<small>Take your finished chapters to another device</small></span></button><button id="hs"><i><img src="icon.svg" alt=""></i><span><span id="hsn">Put Pip on my Home Screen</span><small>Open Pip with one tap</small></span></button><div id="list"></div></aside>
 </div></div>
 
 <style>
@@ -160,6 +160,18 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 #tcode{text-transform:uppercase;letter-spacing:.06em}#tcode::placeholder{letter-spacing:.06em}
 #tix a.go2{display:inline-flex;align-items:center;text-decoration:none;font:600 20px Fredoka,Nunito,sans-serif}
 @media(max-height:700px){.feed{width:min(270px,76%)}#tix .sheet{gap:10px}}
+</style>
+<style>
+/* Pip on the Home Screen: the button in the menu, and the picture guide for browsers that cannot open an install box */
+#hs{width:100%;min-height:72px;border:0;border-radius:18px;background:var(--soft);display:grid;grid-template-columns:44px minmax(0,1fr);gap:26px;align-items:center;text-align:left;padding:10px 18px;font-size:19px;margin-top:10px}
+#hs small{display:block;font:700 14px/1.25 Nunito,sans-serif;margin-top:3px}
+#hs i{position:relative;width:46px;height:46px}#hs img{display:block;width:46px;height:46px;border-radius:11px}
+#hs i::after{content:"";position:absolute;right:-9px;bottom:-9px;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 3px var(--soft);background:linear-gradient(#fff3d1 0 0) 50%/12px 3px no-repeat,linear-gradient(#fff3d1 0 0) 50%/3px 12px no-repeat,#2b1240}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(440px,100%)}
+.how li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--panel);border-radius:18px;padding:6px 14px 6px 6px;font-weight:700;line-height:1.25}
+.how svg{display:block;width:128px;height:64px;border-radius:13px}.how b{font:600 18px/1.15 Fredoka,Nunito,sans-serif}
+.first{width:min(440px,100%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;text-align:left;border:3px solid var(--ink);border-radius:20px;padding:12px 14px;line-height:1.3}
+.first b{font:600 18px/1.2 Fredoka,Nunito,sans-serif;display:block}.first button{background:var(--hot);color:var(--onhot);border:0;border-radius:16px;padding:0 16px}
 </style>
 <dialog id="tix" aria-labelledby="th"><div class="sheet" id="tbox"></div></dialog>
 
@@ -2511,7 +2523,7 @@ async function myTicket(){stop();drawer(false);const n=mine().length;
  if(!n){page(`<h2 id="th" tabindex="-1">No ticket yet</h2><canvas data-hue="${player()?.hue||0}" style="width:130px" aria-hidden="true"></canvas><p>Finish one chapter, and Pip will print your first ticket.</p><div class="tb">${useButton}<button data-t="shut">Keep playing</button></div>`);faces($('tbox'));return}
  page('<h2 id="th" tabindex="-1">Printing your ticket</h2><p id="tmsg" role="status"></p>');
  try{const code=toCode(mine()),e=await drawTicket(),big=await drawTicket('#ffcb2e'),blob=await blobOf(big);if(!$('tix').open)return;if(shot)URL.revokeObjectURL(shot.big);shot={n,code,link:LINK+code,file:new File([blob],'pip-ticket.png',{type:'image/png'}),big:URL.createObjectURL(blob)};
-  page(`<h2 id="th" tabindex="-1">Here is your ticket</h2><p>It opens your ${many(n,'finished chapter')} on another device.</p><div class="slot" aria-hidden="true"></div><div class="feed"><img alt="Progress ticket: ${many(n,'chapter')} done. Code ${code}" src="${e.toDataURL()}"></div><p id="tmsg" role="status" hidden></p><div class="tb"><button class="main" data-t="save">${PIC.save}Save my ticket</button><button class="main" data-t="send">${PIC.send}Send to my family</button>${useButton}<button data-t="shut">Keep playing</button></div><div id="mailbox" style="display:contents"></div><p class="fine">Finish more chapters? Print a new ticket. It never shows a name.</p>`);
+  page(`<h2 id="th" tabindex="-1">Here is your ticket</h2><p>It opens your ${many(n,'finished chapter')} on another device.</p><div class="slot" aria-hidden="true"></div><div class="feed"><img alt="Progress ticket: ${many(n,'chapter')} done. Code ${code}" src="${e.toDataURL()}"></div><p id="tmsg" role="status" hidden></p><div class="tb"><button class="main" data-t="save">${PIC.save}Save my ticket</button><button class="main" data-t="send">${PIC.send}Send to my family</button>${going?`<button class="all" data-t="home">Next: ${goal()}</button>`:''}${useButton}<button data-t="shut">Keep playing</button></div><div id="mailbox" style="display:contents"></div><p class="fine">Finish more chapters? Print a new ticket. It never shows a name.</p>`);
   $('th').focus({preventScroll:true});if(!calm)for(let i=0;i<7;i++)tone(170+i%2*40,.1,.025,'square',i*.2)}
  catch(e){page('<h2 id="th" tabindex="-1">The ticket did not print</h2><p>Check the internet connection, then try again.</p><div class="tb"><button class="main" data-t="again">Try again</button><button data-t="shut">Keep playing</button></div>')}}
 function useTicket(){stop();drawer(false);page(`<h2 id="th" tabindex="-1">Use a ticket</h2><p>Choose the picture of your ticket, or take a photo of it.</p><div class="tb"><label class="main all">${PIC.save}Choose the ticket picture<input type="file" id="tfile" accept="image/*"></label></div><form id="tform"><label for="tcode">Or type the code on it</label><input id="tcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="ABCD-EFGH-JKMN"><p id="tmsg" role="status" hidden></p><button class="go2">Use this code</button></form><button class="quiet" data-t="back">Go back</button>`);$('th').focus({preventScroll:true})}
@@ -2530,13 +2542,63 @@ const linked=()=>{if(!/^#t-/i.test(location.hash))return false;const ids=fromLin
 addEventListener('hashchange',linked);
 $('tk').onclick=()=>myTicket();
 $('tbox').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)return enter(+b.dataset.p);const t=b.dataset.t;
- if(t==='shut')$('tix').close();else if(t==='use')useTicket();else if(t==='again')myTicket();else if(t==='add')enter(0);else if(t==='back'){if($('hello').open)$('tix').close();else myTicket()}
+ if(t==='shut')$('tix').close();else if(t==='use')useTicket();else if(t==='again')myTicket();else if(t==='home')guide();else if(t==='pack'){going=true;myTicket()}else if(t==='add')enter(0);else if(t==='back'){if($('hello').open)$('tix').close();else myTicket()}
  else if(t==='new'){$('tix').close();hello(true)}
  else if(t==='copy'){try{await navigator.clipboard.writeText(letter());b.textContent='Copied'}catch(e){b.textContent='Select the words above to copy them'}}
  else if(t==='save'||t==='send')try{const m=await(t==='save'?keepTicket():sendTicket());if(m)note(m)}catch(e){if(e?.name!=='AbortError')note('That did not work here. Press and hold the ticket to save it.')}};
 $('tbox').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;note('Reading your ticket...');let ids=null;try{ids=await readTicket(f)}catch(x){}e.target.value='';if(!$('tix').open)return;if(ids)gotTicket(ids);else note('No ticket found in that picture. Try a closer, straighter one, or type the code.')};
 $('tbox').onsubmit=e=>{e.preventDefault();const v=$('tcode').value,ids=fromLink(v)||fromCode(v);if(ids)gotTicket(ids);else{note(v.trim()?'That code is not quite right. Check each letter.':'Type the code first.');$('tcode').focus()}};
-$('tix').addEventListener('close',()=>{if($('hello').open)return;ticket=null;greet()});
+$('tix').addEventListener('close',()=>{going=false;if($('hello').open)return;ticket=null;greet()});
+/* Pip on the Home Screen. A browser that can open its own install box does. The others get a picture guide.
+   Safari hides its layout from the page, so the guide goes by version and names the other button it could be */
+let box=null,going=false;
+const gadget=()=>{const u=navigator.userAgent,v=+(u.match(/Version\/(\d+)/)||[])[1]||0,inside=/FBAN|FBAV|Instagram|Line\/|; wv\)/.test(u);
+ if(iPhone){if(/CriOS|FxiOS|EdgiOS|OPT\//.test(u))return'other';if(inside||!/Safari/.test(u))return'inside';return/iPhone|iPod/.test(u)?v>26?'phone27':v>25?'phone26':'phone':v>25?'pad':'padold'}
+ if(/Android/.test(u))return inside?'inside':'android';
+ if(/Firefox/.test(u))return/Windows/.test(u)?'fox':'none';
+ if(/Chrome/.test(u))return'computer';return/Mac/.test(u)&&v>16?'mac':'none'};
+const desk=()=>['computer','mac','fox','none'].includes(gadget()),goal=()=>desk()?'Put Pip on my computer':'Put Pip on my Home Screen';
+/* there, the new icon keeps its own progress, so a ticket has to carry the finished chapters over */
+const fresh=()=>iPhone||gadget()==='mac';
+const inApp=()=>navigator.standalone===true||['standalone','minimal-ui','fullscreen','window-controls-overlay'].some(m=>matchMedia(`(display-mode:${m})`).matches);
+const GP=(()=>{const L='stroke="#2b1240" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"',at=(x,y,d)=>`<g transform="translate(${x} ${y})">${d}</g>`,
+ hit=(x,y,d)=>at(x,y,`<circle r="17" fill="#ffcb2e"/>${d}`),lab=(x,y,t,s=13,a='start')=>`<text x="${x}" y="${y}" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="${s}" text-anchor="${a}" fill="#2b1240">${t}</text>`,
+ lines=`<path d="M-8-6H8M-8 0H8M-8 6H8" ${L}/>`,dots='<g fill="#2b1240"><circle cx="-8" r="2.8"/><circle r="2.8"/><circle cx="8" r="2.8"/></g>',
+ share=`<path d="M-4-3H-8V10H8V-3H4M0 4V-11M-4.5-7L0-11.5L4.5-7" ${L}/>`,plus=`<rect x="-9" y="-9" width="18" height="18" rx="5" ${L}/><path d="M-4 0H4M0-4V4" ${L}/>`,down=`<path d="M-7-3L0 4L7-3" ${L}/>`,
+ get=`<path d="M-9-7H-2M9-1V5H-9V-7M-4 9H4M5-10V0M1.5-3.5L5 0L8.5-3.5" ${L}/>`,
+ pill=(x,w,y=20)=>`<rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#ece3f2"/><rect x="${x+w*.2}" y="${y+10}" width="${w*.6}" height="4" rx="2" fill="#a893b8"/>`,
+ row=(ic,t,s)=>`<rect x="8" y="13" width="112" height="38" rx="11" fill="#ffcb2e"/>${at(27,32,ic)}${lab(44,t2(t)?28:37,t2(t)?t.split('|')[0]:t,s)}${t2(t)?lab(44,43,t.split('|')[1],s):''}`,t2=t=>t.includes('|'),
+ tile='<svg x="10" y="12" width="40" height="40" viewBox="0 0 180 180"><clipPath id="gpc"><rect width="180" height="180" rx="42"/></clipPath><image href="icon.svg" width="180" height="180" clip-path="url(#gpc)"/></svg>',
+ press=t=>`${tile}<rect x="60" y="17" width="58" height="30" rx="15" fill="#ffcb2e"/>${lab(89,37,t,15,'middle')}`,
+ pic=d=>`<svg viewBox="0 0 128 64" aria-hidden="true"><rect width="128" height="64" fill="#fff"/>${d}</svg>`;
+ return{lines:pic(hit(24,32,lines)+pill(46,72)),dots:pic(pill(10,72)+hit(104,32,dots)),kebab:pic(pill(10,72)+hit(104,32,`<g transform="rotate(90)">${dots}</g>`)),
+  low:pic(`<path d="M22 25L15 32L22 39M106 26V38M112 26V38" ${L} opacity=".35"/>`+hit(64,32,share)),top:pic(pill(10,72)+hit(104,32,share)),
+  share:pic(row(share,'Share',16)),more:pic(hit(64,24,down)+lab(64,57,'View More',13,'middle')),home:pic(row(plus,'Add to|Home Screen',12)),
+  add:pic(press('Add')),install:pic(press('Install')),end:pic(pill(10,72)+hit(104,32,get)),pin:pic(press('Yes')),
+  file:pic(`<rect x="47" y="18" width="40" height="28" rx="8" fill="#ffcb2e"/>${lab(6,37,'Safari',12)+lab(67,37,'File',14,'middle')+lab(94,37,'Edit',12)}`),dock:pic(row(plus,'Add to Dock',12))}})();
+const STEPS=(()=>{const share=['share','Tap <b>Share</b>'],more=['more','Tap <b>View More</b>'],home=['home','Tap <b>Add to Home Screen</b>'],scroll=['home','Scroll down and tap <b>Add to Home Screen</b>'],add=['add','Tap <b>Add</b>'];
+ return{phone27:[['lines','Tap the <b>three lines</b> beside the address'],share,more,home,add],
+ phone26:[['dots','Tap the <b>three dots</b> beside the address'],share,more,home,add],
+ phone:[['low','Tap the <b>Share</b> button at the bottom'],scroll,add],
+ pad:[['top','Tap the <b>Share</b> button at the top'],more,home,add],padold:[['top','Tap the <b>Share</b> button at the top'],scroll,add],
+ other:[['top','Tap the <b>Share</b> button beside the address'],['home','Tap <b>Add to Home Screen</b>. It may be under View More'],add],
+ android:[['kebab',"Tap the browser's <b>three dots</b> or menu button"],['home','Tap <b>Add to Home screen</b> or <b>Install</b>'],['install','Tap <b>Install</b> or <b>Add</b>']],
+ computer:[['end','Press the <b>install button</b> at the end of the address bar'],['install','Press <b>Install</b>']],
+ mac:[['file','Open the <b>File</b> menu at the top of the screen'],['dock','Choose <b>Add to Dock</b>'],['add','Press <b>Add</b>']],
+ fox:[['end','Press the <b>web app button</b> at the end of the address bar'],['pin','Press <b>Yes</b> to keep Pip on the taskbar']]}})();
+const SQUARE='the square with an arrow',ELSE={phone27:`No three lines? Tap ${SQUARE}, then go on from View More. If the buttons are hidden, tap the address first.`,phone26:`No three dots? Tap ${SQUARE}, then go on from View More. If the buttons are hidden, tap the address first.`,computer:'No install button there? Open the menu at the top right of the browser and look for Install.',fox:'No button there? Update Firefox, or open pipssciencelab.com in Edge or Chrome.'};
+function guide(){stop();drawer(false);const g=gadget(),n=mine().length,s=STEPS[g];
+ page(`<h2 id="th" tabindex="-1" data-for="${g}">${goal()}</h2>${s?`${fresh()&&n?`<div class="first">${going?`<span><b>Ticket ready?</b>Add Pip now. Then open the new Pip and press Use a ticket.</span>`:`<span><b>Save your ticket first</b>The new Pip starts fresh. Press Use a ticket there to bring back your ${many(n,'chapter')}.</span><button data-t="pack">Get my ticket</button>`}</div>`:''}<ol class="how">${s.map(([p,t])=>`<li>${GP[p]}<span>${t}</span></li>`).join('')}</ol>${ELSE[g]?`<p class="fine">${ELSE[g]}</p>`:''}`
+  :`<canvas data-hue="${player()?.hue||0}" style="width:130px" aria-hidden="true"></canvas><p>${g==='inside'?`This page is open inside another app. Open pipssciencelab.com in ${iPhone?'Safari':'Chrome'}, then press this button again.`:'This browser cannot do it. Open pipssciencelab.com in Chrome, Edge or Safari, then press this button again.'}</p>`}<button class="go2" data-t="shut">Keep playing</button>`);faces($('tbox'));$('th').focus({preventScroll:true})}
+/* the browser's own box can be used once. A new one comes with a new event */
+async function putPip(){stop();drawer(false);const at=performance.now();
+ if(box){const b=box;box=null;try{await b.prompt();return}catch(e){}}
+ else if(navigator.install&&gadget()==='computer')try{await navigator.install();return}catch(e){if(e?.name==='AbortError'&&performance.now()-at>600)return} /* a person pressed Cancel. Quicker than that, the browser refused */
+ guide()}
+const homeButton=()=>{$('hs').hidden=inApp();$('hsn').textContent=goal()};homeButton();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();box=e});
+addEventListener('appinstalled',()=>{box=null;$('hs').hidden=true;if($('tix').open)$('tix').close();bubble('Pip is on this device now. Look for the yellow icon!')});
+$('hs').onclick=()=>putPip();
 /* progress page for parents: the adult question comes first, every time it opens */
 let pa=0,pb=0;const pNew=()=>{pa=13+Math.floor(R()*6);pb=6+Math.floor(R()*4);$('pask').textContent=`Grown-ups only: what is ${pa} times ${pb}?`;$('psum').value=''};
 const parent=()=>{stop();pNew();$('pmsg').textContent='';$('pgate').hidden=false;$('reps').innerHTML='';$('parent').showModal();$('psum').focus()};

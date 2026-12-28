@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Pip's science lab",
+  "short_name": "Pip's Lab",
+  "description": "A free science game for ages 8 to 10, with Pip the octopus.",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffcb2e",
+  "theme_color": "#ffcb2e",
+  "icons": [
+    {"src": "home-screen/pip-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "home-screen/pip-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "home-screen/pip-round-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
