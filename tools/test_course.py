@@ -386,7 +386,7 @@ with sync_playwright() as p:
         # the Home Screen button: the browser's own box where there is one, and a guide that fits the device everywhere else
         MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) '; PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
         WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64'; saf = lambda n: f'Version/{n}.0 Mobile/15E148 Safari/604.1'
-        kinds = {'phone27': (PHONE + saf(27), 5), 'phone26': (PHONE + saf(26), 5), 'phone': (PHONE + saf(18), 3), 'other': (PHONE + 'CriOS/150.0.0.0 Mobile/15E148 Safari/604.1', 3), 'inside': (PHONE + 'Mobile/15E148 Instagram 400.0', 0),
+        kinds = {'phone27': (PHONE + saf(27), 5), 'phone26': (PHONE + saf(26), 5), 'phone': (PHONE + saf(18), 3), 'chrome': (PHONE + 'CriOS/150.0.0.0 Mobile/15E148 Safari/604.1', 3), 'other': (PHONE + 'FxiOS/150.0 Mobile/15E148 Safari/604.1', 3), 'inside': (PHONE + 'Mobile/15E148 Instagram 400.0', 0),
                  'pad': (MAC + saf(27), 4), 'padold': (MAC + saf(18), 3), 'mac': (MAC + 'Version/27.0 Safari/605.1.15', 3), 'fox': (WIN + '; rv:150.0) Gecko/20100101 Firefox/150.0', 2), 'none': ('Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0', 0),
                  'computer': (WIN + ') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', 2), 'android': ('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36', 3)}
         def device(kind, script='', size=(360, 740)):
