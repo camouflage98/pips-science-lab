@@ -8,7 +8,7 @@
 Voice lines are shortened so the run is quick. When you add a chapter, add its steps
 and the index of its right answer to PLAY.
 """
-import functools, http.server, json, re, subprocess, sys, threading
+import functools, http.server, json, re, subprocess, sys, tempfile, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +19,7 @@ PUBLIC = [c for _, ids, _ in COURSE for c in ids]
 SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
-    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
+    parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2'], ['ticket']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
     runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
     for r in runs: print(r.communicate()[0], end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
@@ -235,7 +235,12 @@ with sync_playwright() as p:
         slide(pu=7); click('#go'); step('Challenge 2'); click('#go'); g.wait_for_timeout(2800); assert 'wall' in g.inner_text('#read'), 'the wall does nothing'
         pick('an', 3); slide(pu=9); click('#go')
 
-    PLAY = dict(ramp=(ramp, 0), wheel=(wheel, 1), screw=(screw, 1), solar=(solar, 2), fling=(fling, 1),
+    def meet():
+        for x, y in ((416, 120), (594, 215)): slide(gx=x, gy=500 - y); g.wait_for_timeout(150)
+        slide(gx=165, gy=127); g.wait_for_timeout(1200); assert now() == 'Challenge 1' and '2 of 3' in g.inner_text('#read'), 'two specks are enough'
+        slide(gx=466, gy=160); step('Challenge 2'); g.wait_for_timeout(1200); assert now() == 'Challenge 2'; slide(gx=165, gy=127)
+
+    PLAY = dict(meet=(meet, 1), ramp=(ramp, 0), wheel=(wheel, 1), screw=(screw, 1), solar=(solar, 2), fling=(fling, 1),
                 herd=(herd, 1), pups=(pups, 0), homes=(homes, 1), bat=(bat, 2), bees=(bees, 0),
                 ear=(ear, 0), react=(react, 2), bones=(bones, 1), sweat=(two(dict(wa=4), dict(wa=4, br=100)), 1), teeth=(teeth, 2),
                 far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
@@ -300,7 +305,7 @@ with sync_playwright() as p:
         g.fill('#nick', '<b>Leo</b>'); click('[data-h="2"]'); click('#nform .go2')
         assert g.locator('#who b').count() == 0 and g.inner_text('#who') == '<b>Leo</b>', 'a nickname was read as code'
         assert g.locator('.path .fin').count() == 0, 'the second player sees the first one\'s progress'
-        click('[data-a=start]'); step('Challenge 1'); gravity(); step('Quiz')
+        g.evaluate("document.querySelector('[data-id=gravity]').click()"); step('Challenge 1'); gravity(); step('Quiz')
         click('#acts [data-o="1"]'); click('#acts [data-o="1"]'); click('#acts [data-o="0"]'); g.wait_for_selector('[data-a=redo]', timeout=25000)
         assert get('pip-lab-1')['gravity'] == [1, 1, 1] and get('pip-lab-1')['tries'] == {'gravity': 2} and get('pip-lab')['sound'] == [1, 0, 0], 'progress was mixed up'
         g.reload(wait_until='domcontentloaded'); assert g.is_visible('#hello') and g.locator('.kid[data-p]').count() == 2, 'two players are not asked who is playing'
@@ -328,11 +333,55 @@ with sync_playwright() as p:
         v.route('https://pip.test/**', lambda r: r.fulfill(body=html, content_type='text/html') if r.request.url.endswith('test/') else r.abort())
         v.add_init_script("navigator.sendBeacon=u=>{(window.SENT=window.SENT||[]).push(u);return true}")
         v.goto('https://pip.test/', wait_until='domcontentloaded'); v.click('[data-w=add]'); v.fill('#nick', 'Secret'); v.click('#nform .go2'); v.click('[data-a=start]')
-        sent = v.evaluate('SENT'); assert len(sent) == 2 and 'gravity%2F1-started' in sent[1] and not any('Secret' in u for u in sent), sent
+        sent = v.evaluate('SENT'); assert len(sent) == 2 and f'{PUBLIC[0]}%2F1-started' in sent[1] and not any('Secret' in u for u in sent), sent
         assert v.locator('#cnote').get_attribute('hidden') is None and not v.evaluate('document.cookie'); v.close()
         assert not outside, outside
         assert not errors, errors
         print('Players, the progress page and the counter pass.'); sys.exit()
+    if part == 'ticket':
+        # a ticket carries finished chapters, and nothing else, to another device
+        order = re.search(r"const ORDER='([^']+)'", SRC).group(1).split()
+        assert len(set(order)) == len(order) and set(PUBLIC + SOON) <= set(order), f'add these to the end of ORDER: {set(PUBLIC + SOON) - set(order)}'
+        assert order[:47] == 'meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute'.split(), 'tickets already printed would open the wrong chapters'
+        full = {**{c: [1, 1, 1] for c in PUBLIC[:9]}, PUBLIC[9]: [1, 0, 0], 'last': PUBLIC[9]}
+        def device(progress=None, players=None, at='', **k):
+            v = g.context.browser.new_context(accept_downloads=True, **{'viewport': {'width': 390, 'height': 760}, **k}).new_page(); v.set_default_timeout(15000)
+            v.on('pageerror', lambda e: errors.append(str(e))); v.on('request', lambda q: outside.append(q.url) if not q.url.startswith((URL, 'data:', 'blob:')) else None)
+            if progress is not None: v.add_init_script(f"if(!localStorage.getItem('pip-players')){{localStorage.setItem('pip-lab',{json.dumps(json.dumps(progress))});localStorage.setItem('pip-players',{json.dumps(json.dumps(players or {'asked': True}))})}}")
+            v.goto(URL + at, wait_until='domcontentloaded'); return v
+        saved = lambda v, k='pip-lab': json.loads(v.evaluate('k=>localStorage.getItem(k)', k) or '{}')
+        finished = lambda s: {c for c in PUBLIC if s.get(c) == [1, 1, 1]}
+        def ask(v): v.click('#open'); v.wait_for_timeout(350); v.click('#tk')
+        v = device({}); ask(v); assert 'No ticket yet' in v.inner_text('#tbox'); v.click('[data-t=shut]'); v.context.close()
+        v = device(full, {'list': [{'id': 0, 'name': 'Secret', 'hue': 3}], 'on': 0, 'asked': True}); ask(v); v.wait_for_selector('.feed img')
+        code = re.search(r'Code (\S+)', v.get_attribute('.feed img', 'alt')).group(1); assert '9 chapters done' in v.get_attribute('.feed img', 'alt')
+        with v.expect_download() as d: v.click('[data-t=save]')
+        shot = Path(tempfile.mkdtemp()) / 'ticket.png'; d.value.save_as(shot); v.wait_for_timeout(1700); screen = shot.with_name('screen.png'); v.screenshot(path=screen)
+        v.click('[data-t=send]'); assert code in v.inner_text('.mail') and 'Secret' not in v.inner_text('.mail') and v.get_attribute('#mailbox a', 'href').startswith('mailto:?subject=')
+        assert v.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('tix'))"), 'the ticket page is too wide'
+        v.context.close()
+        # the saved picture, a screenshot and the typed code all work on a new device
+        for way in (shot, screen, code.lower().replace('0', 'o').replace('-', ' ')):
+            v = device(); v.click('[data-w=ticket]')
+            if isinstance(way, str): v.fill('#tcode', code[:-1] + ('0' if code[-1] != '0' else '2')); v.click('#tform .go2'); assert 'not quite right' in v.inner_text('#tmsg'); v.fill('#tcode', way); v.click('#tform .go2')
+            else: v.set_input_files('#tfile', way)
+            v.click('[data-t=add]'); s = saved(v); assert finished(s) == set(PUBLIC[:9]) and PUBLIC[9] not in s and '9 chapters are back' in v.inner_text('#say'), (way, s)
+            v.reload(wait_until='domcontentloaded'); assert v.locator('.path .fin').count() == 9 and not v.is_visible('#hello'), 'the chapters did not stay'
+            v.context.close()
+        # a picture that is not a ticket
+        v = device(); v.click('[data-w=ticket]'); v.set_input_files('#tfile', ROOT / 'apple-touch-icon.png'); v.wait_for_function("document.getElementById('tmsg').textContent.startsWith('No ticket')"); v.context.close()
+        # the scanned link asks which player it is for, keeps what that player had, and leaves the address clean
+        two = {'list': [{'id': 0, 'name': 'Mina', 'hue': 1}, {'id': 1, 'name': 'Leo', 'hue': 2}], 'on': 0, 'asked': True}
+        v = device({PUBLIC[20]: [1, 1, 1], 'last': PUBLIC[20]}, two, '#t-' + code); assert v.is_visible('#tix') and '#' not in v.url and v.locator('#tbox .kid').count() == 2
+        v.click('#tbox .kid[data-p="1"]'); assert finished(saved(v, 'pip-lab-1')) == set(PUBLIC[:9]) and finished(saved(v)) == {PUBLIC[20]} and 'Leo' in v.text_content('#who')
+        v.evaluate("h=>location.hash=h", '#t-' + code); v.click('#tbox .kid[data-p="0"]'); assert finished(saved(v)) == {PUBLIC[20], *PUBLIC[:9]}, 'a ticket removed progress'
+        v.evaluate("h=>location.hash=h", '#t-' + code); v.click('[data-t=new]'); v.fill('#nick', 'Ada'); v.click('#nform .go2'); assert finished(saved(v, 'pip-lab-2')) == set(PUBLIC[:9]); v.context.close()
+        # saying no changes nothing, and a broken link says so
+        v = device(at='#t-' + code); v.click('[data-t=shut]'); assert v.is_visible('#hello') and not finished(saved(v)); v.context.close()
+        v = device(at='#t-ABCD'); assert 'not a whole ticket' in v.inner_text('#tmsg'); v.context.close()
+        assert not outside, outside
+        assert not errors, errors
+        print('Progress tickets pass.'); sys.exit()
     if part == 'iphone':
         v = g.context.browser.new_page()  # an iPhone's silent switch
         v.add_init_script("Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});localStorage.setItem('pip-players',JSON.stringify({asked:true}))")
@@ -374,6 +423,7 @@ with sync_playwright() as p:
         go('float'); tone = lambda n: v.evaluate("n=>{const e=document.querySelector('.dial:has(#ma) canvas');return [...e.getContext('2d').getImageData(e.width*(n+.5)/11,e.height/2,1,1).data].join()}", n)
         empty = tone(8); finger(dial('ma', .05), dial('ma', 8.5 / 11)); v.wait_for_timeout(100)
         assert val('ma') == 8 and tone(8) != empty and tone(9) == empty and '8 marbles' in v.inner_text('#read'), 'the marbles do not follow the slider'
+        if 'meet' in PUBLIC + SOON: go('meet'); finger(stage(590, 405), stage(416, 120)); assert '1 of 3' in v.inner_text('#read'), 'the goggles do not follow the finger'
         go('friction'); finger(stage(180, 345), stage(80, 345)); assert val('pu') == 30, 'pulling the sled back does not press the spring'
         v.wait_for_timeout(2500); assert 'slid 0.00' not in v.inner_text('#read'), 'letting go does not launch the sled'
         go('circuit'); v.touchscreen.tap(*stage(140, 295)); assert 'off' in v.inner_text('#sw'), 'the switch in the picture does not work'
@@ -396,8 +446,8 @@ with sync_playwright() as p:
         n = int(part[7:]); title, ids = SUBJECTS[n]; two = re.findall(r'\w+', ''.join(re.findall(r"two:\[([^\]]*)\]", SRC)))
         before = [c for _, i in SUBJECTS[:n] for c in i]
         g.evaluate("s=>localStorage.setItem('pip-lab',s)", done(before)); g.reload(wait_until='domcontentloaded')
-        choose(ids[1]); g.wait_for_timeout(200)
-        assert g.locator('#menu.on').count() and ids[1] not in str(g.locator('.path [aria-current=step]').get_attribute('data-id')), 'a locked chapter opened'
+        if len(ids) > 1: choose(ids[1]); g.wait_for_timeout(200)
+        assert len(ids) < 2 or g.locator('#menu.on').count() and ids[1] not in str(g.locator('.path [aria-current=step]').get_attribute('data-id')), 'a locked chapter opened'
         choose(ids[0]); assert not g.locator('#menu.on').count(), 'the menu stayed open'
         if g.locator('[data-a=start]').count(): click('[data-a=start]')
         for i, name in enumerate(ids):
@@ -405,7 +455,7 @@ with sync_playwright() as p:
             lesson(name)
             if i < len(ids) - 1: click('[data-a=up]' if ids[i + 1] in two and name not in two else '[data-a=next]')
         if n < len(SUBJECTS) - 1:
-            assert any(f'You finished every {title} chapter! Pick another subject next.' in c for c in clips.values()), f'{title} has no closing line'
+            assert title == 'Intro' or any(f'You finished every {title} chapter! Pick another subject next.' in c for c in clips.values()), f'{title} has no closing line'
             click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[n + 1][1][0], 'the next subject did not open'
         else: assert 'whole course' in g.inner_text('#task')
         g.reload(wait_until='domcontentloaded')
@@ -413,21 +463,21 @@ with sync_playwright() as p:
         sys.exit()
     if part == 'level2':
         # Level 2 as children will see it: waiting Physics chapters are released for this check only
-        name, ids, soon = COURSE[0]; two = re.findall(r'\w+', re.search(r"two:\[([^\]]*)\]", SRC).group(1)); one = [i for i in ids + soon if i not in two]
+        at = next(i for i, s in enumerate(COURSE) if s[0] == 'Physics'); name, ids, soon = COURSE[at]; at = [n for n, _ in SUBJECTS].index(name); two = re.findall(r'\w+', re.search(r"two:\[([^\]]*)\]", SRC).group(1)); one = [i for i in ids + soon if i not in two]
         quote = lambda a: ','.join(f"'{i}'" for i in a)
         html = SRC.replace(f"ids:[{quote(ids)}],soon:[{quote(soon)}]", f"ids:[{quote(ids + soon)}],soon:[]"); assert html != SRC or not soon
         g.route(URL, lambda r: r.fulfill(body=html, content_type='text/html'))
         def visit(*finished): g.evaluate("s=>localStorage.setItem('pip-lab',s)", json.dumps({**{c: [1, 1, 1] for c in finished}, 'last': one[-1]})); g.reload(wait_until='domcontentloaded')
         visit(*one[:-1]); assert g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 opened too early'
-        click('#open'); g.wait_for_timeout(400); g.click(f'[data-id={two[0]}]', force=True); assert 'Level 2 opens when' in g.inner_text('#say') and 'Opens after Level 1' in g.inner_text('#sub0')
+        click('#open'); g.wait_for_timeout(400); g.click(f'[data-id={two[0]}]', force=True); assert 'Level 2 opens when' in g.inner_text('#say') and 'Opens after Level 1' in g.inner_text(f'#sub{at}')
         g.keyboard.press('Escape')
         visit(*one); assert g.locator('.path .fin').count() == len(one) and not g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 did not open'
-        assert g.locator('[data-a=next]').inner_text().startswith('Go to ' + SUBJECTS[1][0]), 'Level 2 should be optional'
+        assert g.locator('[data-a=next]').inner_text().startswith('Go to ' + SUBJECTS[at + 1][0]), 'Level 2 should be optional'
         click('[data-a=up]')
         for n, c in enumerate(two):
             assert 'Level 2' in g.inner_text('#where'); lesson(c)
             if n < len(two) - 1: click('[data-a=next]')
-        click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[1][1][0]
+        click('[data-a=next]'); assert g.locator('.path [aria-current=step]').get_attribute('data-id') == SUBJECTS[at + 1][1][0]
         # a Level 1 chapter added later does not lock a child out of Level 2
         visit(*one[:-1], two[0]); assert not g.locator(f'.lock[data-id={two[0]}]').count(), 'Level 2 was locked again'
         assert not errors, errors
