@@ -377,7 +377,7 @@ with sync_playwright() as p:
         v.evaluate("h=>location.hash=h", '#t-' + code); v.click('#tbox .kid[data-p="0"]'); assert finished(saved(v)) == {PUBLIC[20], *PUBLIC[:9]}, 'a ticket removed progress'
         v.evaluate("h=>location.hash=h", '#t-' + code); v.click('[data-t=new]'); v.fill('#nick', 'Ada'); v.click('#nform .go2'); assert finished(saved(v, 'pip-lab-2')) == set(PUBLIC[:9]); v.context.close()
         # saying no changes nothing, and a broken link says so
-        v = device(at='#t-' + code); v.click('[data-t=shut]'); assert v.is_visible('#hello') and not finished(saved(v)); v.context.close()
+        v = device(at='#t-' + code); v.click('[data-t=shut]'); v.wait_for_selector('#hello', state='visible'); assert not finished(saved(v)); v.context.close()
         v = device(at='#t-ABCD'); assert 'not a whole ticket' in v.inner_text('#tmsg'); v.context.close()
         assert not outside, outside
         assert not errors, errors

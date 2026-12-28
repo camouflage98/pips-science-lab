@@ -2548,7 +2548,8 @@ $('tbox').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b
  else if(t==='save'||t==='send')try{const m=await(t==='save'?keepTicket():sendTicket());if(m)note(m)}catch(e){if(e?.name!=='AbortError')note('That did not work here. Press and hold the ticket to save it.')}};
 $('tbox').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;note('Reading your ticket...');let ids=null;try{ids=await readTicket(f)}catch(x){}e.target.value='';if(!$('tix').open)return;if(ids)gotTicket(ids);else note('No ticket found in that picture. Try a closer, straighter one, or type the code.')};
 $('tbox').onsubmit=e=>{e.preventDefault();const v=$('tcode').value,ids=fromLink(v)||fromCode(v);if(ids)gotTicket(ids);else{note(v.trim()?'That code is not quite right. Check each letter.':'Type the code first.');$('tcode').focus()}};
-$('tix').addEventListener('close',()=>{going=false;if($('hello').open)return;ticket=null;greet()});
+/* close arrives a moment late, so a ticket opened again in between must not be dropped */
+$('tix').addEventListener('close',()=>{if($('tix').open)return;going=false;if($('hello').open)return;ticket=null;greet()});
 /* Pip on the Home Screen. A browser that can open its own install box does. The others get a picture guide.
    Safari hides its layout from the page, so the guide goes by version and names the other button it could be */
 let box=null,going=false;
