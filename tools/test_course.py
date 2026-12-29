@@ -292,6 +292,10 @@ with sync_playwright() as p:
         def add(name, hue): click('[data-w=add]'); g.fill('#nick', name); click(f'[data-h="{hue}"]'); click('#nform .go2')
         # a new visitor may play without a name, and is not asked again
         assert g.is_visible('#hello'), 'a new visitor does not see the welcome page'
+        assert "Pip's science lab" in g.inner_text('#hibox') and 'Welcome!' in g.inner_text('#hibox'), 'the welcome page does not say whose site it is'
+        size = g.viewport_size; g.set_viewport_size({'width': 360, 'height': 640})
+        assert g.evaluate("(e=>e.scrollHeight<=e.clientHeight&&e.scrollWidth<=e.clientWidth)(document.getElementById('hello'))"), 'the welcome page does not fit a small phone'
+        g.set_viewport_size(size)
         click('[data-w=play]'); g.reload(wait_until='domcontentloaded'); assert not g.is_visible('#hello'), 'the welcome page came back'
         # a child from before there were players keeps the finished chapters as the first player
         old = {'gravity': [1, 1, 1], 'circuit': [1, 1, 1], 'sound': [1, 0, 0], 'last': 'sound'}
