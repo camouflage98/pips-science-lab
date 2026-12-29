@@ -1,6 +1,6 @@
 # Pip's science lab
 
-A free interactive science game for ages 8 to 10. 49 guided chapters: an introduction and six subjects.
+A free interactive science game for ages 8 to 10. 62 guided chapters: an introduction and six subjects.
 
 - Intro: meet Pip, and find tiny sea life with a pair of goggles
 - Physics: gravity, circuits, sound, magnets, friction, floating, levers, light, static electricity, heat. Level 2: energy on a roller coaster
