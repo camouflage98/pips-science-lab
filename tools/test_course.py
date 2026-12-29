@@ -8,7 +8,7 @@
 Voice lines are shortened so the run is quick. When you add a chapter, add its steps
 and the index of its right answer to PLAY.
 """
-import functools, http.server, json, re, subprocess, sys, tempfile, threading
+import concurrent.futures, functools, http.server, json, os, re, subprocess, sys, tempfile, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -20,8 +20,10 @@ SOON = [c for _, _, soon in COURSE for c in soon]
 SUBJECTS = [(n, ids) for n, ids, _ in COURSE if ids]
 if len(sys.argv) == 1:
     parts = [['page'], ['players'], ['iphone'], ['touch'], ['level2'], ['ticket'], ['home']] + [[f'subject{i}'] for i in range(len(SUBJECTS))] + ([SOON[i:i + 4] for i in range(0, len(SOON), 4)])
-    runs = [subprocess.Popen([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for a in parts]
-    for r in runs: print(r.communicate()[0], end='')
+    # one part per processor core: more at once makes the drawing too slow for the checks that move things by hand
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+        runs = list(pool.map(lambda a: subprocess.run([sys.executable, __file__, *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True), parts))
+    for r in runs: print(r.stdout, end='')
     sys.exit('Something failed. See above.' if any(r.returncode for r in runs) else print('All chapters pass.'))
 
 
@@ -313,6 +315,7 @@ with sync_playwright() as p:
         click('#acts [data-o="1"]'); click('#acts [data-o="1"]'); click('#acts [data-o="0"]'); g.wait_for_selector('[data-a=redo]', timeout=25000)
         assert get('pip-lab-1')['gravity'] == [1, 1, 1] and get('pip-lab-1')['tries'] == {'gravity': 2} and get('pip-lab')['sound'] == [1, 0, 0], 'progress was mixed up'
         g.reload(wait_until='domcontentloaded'); assert g.is_visible('#hello') and g.locator('.kid[data-p]').count() == 2, 'two players are not asked who is playing'
+        assert g.evaluate("getComputedStyle(document.documentElement).overflowY") == 'hidden', 'the lesson behind the welcome page has its own scroll bar'
         g.keyboard.press('Escape'); assert g.is_visible('#hello')
         # the progress page waits for the adult question every time
         click('[data-w=parent]'); assert not g.locator('.rep').count(); adult(False); assert not g.locator('.rep').count(), 'a wrong sum opened the progress page'
@@ -445,12 +448,14 @@ with sync_playwright() as p:
         v = g.context.browser.new_context(viewport={'width': 390, 'height': 900}, has_touch=True).new_page(); v.on('pageerror', lambda e: errors.append(str(e)))
         v.goto(URL + '?preview', wait_until='domcontentloaded'); cdp = v.context.new_cdp_session(v)
         val = lambda i: float(v.evaluate('i=>document.getElementById(i).value', i))
-        def go(name): v.evaluate("n=>document.querySelector(`[data-id=${n}]`).click()", name); v.wait_for_timeout(300)
+        # a busy computer draws late, so wait for frames as well as for time
+        drawn = lambda: v.evaluate("()=>new Promise(r=>{let n=4;const f=()=>n--?requestAnimationFrame(f):r();f()})")
+        def go(name): v.evaluate("n=>document.querySelector(`[data-id=${n}]`).click()", name); v.wait_for_timeout(300); drawn()
         def finger(a, b):
             send = lambda kind, *at: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y} for x, y in at]})
             send('touchStart', a)
             for n in range(1, 11): send('touchMove', (a[0] + (b[0] - a[0]) * n / 10, a[1] + (b[1] - a[1]) * n / 10)); v.wait_for_timeout(16)
-            send('touchEnd'); v.wait_for_timeout(100)
+            send('touchEnd'); v.wait_for_timeout(100); drawn()
         def stage(x, y):
             v.evaluate("document.getElementById('stage').scrollIntoView({block:'center'})"); b = v.locator('#stage').bounding_box(); return b['x'] + x * b['width'] / 800, b['y'] + y * b['height'] / 500
         def dial(i, u, y=30):
@@ -462,7 +467,8 @@ with sync_playwright() as p:
         # a counting slider shows only as many things as it counts
         go('float'); tone = lambda n: v.evaluate("n=>{const e=document.querySelector('.dial:has(#ma) canvas');return [...e.getContext('2d').getImageData(e.width*(n+.5)/11,e.height/2,1,1).data].join()}", n)
         empty = tone(8); finger(dial('ma', .05), dial('ma', 8.5 / 11)); v.wait_for_timeout(100)
-        assert val('ma') == 8 and tone(8) != empty and tone(9) == empty and '8 marbles' in v.inner_text('#read'), 'the marbles do not follow the slider'
+        seen = (val('ma'), empty, tone(8), tone(9), v.inner_text('#read'))
+        assert val('ma') == 8 and tone(8) != empty and tone(9) == empty and '8 marbles' in v.inner_text('#read'), f'the marbles do not follow the slider: {seen}'
         if 'meet' in PUBLIC + SOON: go('meet'); finger(stage(590, 405), stage(416, 120)); assert '1 of 3' in v.inner_text('#read'), 'the goggles do not follow the finger'
         go('friction'); finger(stage(180, 345), stage(80, 345)); assert val('pu') == 30, 'pulling the sled back does not press the spring'
         v.wait_for_timeout(2500); assert 'slid 0.00' not in v.inner_text('#read'), 'letting go does not launch the sled'
