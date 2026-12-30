@@ -5,7 +5,7 @@ A free, guided science course for children aged 8 to 10. Pop, a small octopus, t
 - Live site: https://popgoesscience.com/
 - The site was called Pip's science lab, starring Pip, until the end of 2026. `pip` in code names, file names and `localStorage` keys is the same octopus. Never rename the `localStorage` keys.
 - `pipssciencelab.com` is the old address. Tickets families saved point there, so keep paying for it. The lab is closed there. A landing page sends people here, and offers a ticket for chapters finished there, so that page has its own copy of `ORDER`. A saved ticket link goes straight here.
-- Hosting: GitHub Pages, from the root of `main`. A push to `main` goes live in a minute or two. There is no build step.
+- Hosting: GitHub Pages, from the root of `main`. A push to `main` goes live in a minute or two. There is no build step. If it takes much longer, look at the "pages build and deployment" run under Actions. A run can stay queued after a GitHub outage, and a restarted one can get stuck too. The next push starts a fresh run.
 - This repository is public. Never commit passwords, keys, account details or paid content.
 
 ## Working with the owner
