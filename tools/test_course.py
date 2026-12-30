@@ -294,7 +294,7 @@ with sync_playwright() as p:
         def add(name, hue): click('[data-w=add]'); g.fill('#nick', name); click(f'[data-h="{hue}"]'); click('#nform .go2')
         # a new visitor may play without a name, and is not asked again
         assert g.is_visible('#hello'), 'a new visitor does not see the welcome page'
-        assert "Pip's science lab" in g.inner_text('#hibox') and 'Welcome!' in g.inner_text('#hibox'), 'the welcome page does not say whose site it is'
+        assert "Pop Goes Science" in g.inner_text('#hibox') and 'Welcome!' in g.inner_text('#hibox'), 'the welcome page does not say whose site it is'
         size = g.viewport_size; g.set_viewport_size({'width': 360, 'height': 640})
         assert g.evaluate("(e=>e.scrollHeight<=e.clientHeight&&e.scrollWidth<=e.clientWidth)(document.getElementById('hello'))"), 'the welcome page does not fit a small phone'
         g.set_viewport_size(size)
@@ -383,6 +383,8 @@ with sync_playwright() as p:
         v.click('#tbox .kid[data-p="1"]'); assert finished(saved(v, 'pip-lab-1')) == set(PUBLIC[:9]) and finished(saved(v)) == {PUBLIC[20]} and 'Leo' in v.text_content('#who')
         v.evaluate("h=>location.hash=h", '#t-' + code); v.click('#tbox .kid[data-p="0"]'); assert finished(saved(v)) == {PUBLIC[20], *PUBLIC[:9]}, 'a ticket removed progress'
         v.evaluate("h=>location.hash=h", '#t-' + code); v.click('[data-t=new]'); v.fill('#nick', 'Ada'); v.click('#nform .go2'); assert finished(saved(v, 'pip-lab-2')) == set(PUBLIC[:9]); v.context.close()
+        # tickets printed before the site was renamed carry the old address
+        v = device(); v.click('[data-w=ticket]'); v.fill('#tcode', 'https://pipssciencelab.com/#t-' + code); v.click('#tform .go2'); v.click('[data-t=add]'); assert finished(saved(v)) == set(PUBLIC[:9]), 'an old ticket stopped working'; v.context.close()
         # saying no changes nothing, and a broken link says so
         v = device(at='#t-' + code); v.click('[data-t=shut]'); v.wait_for_selector('#hello', state='visible'); assert not finished(saved(v)); v.context.close()
         v = device(at='#t-ABCD'); assert 'not a whole ticket' in v.inner_text('#tmsg'); v.context.close()
@@ -413,9 +415,9 @@ with sync_playwright() as p:
         v = device('phone27', size=(414, 848)); v.click('#hs'); assert v.evaluate("(e=>e.scrollHeight<=e.clientHeight)(document.getElementById('tix'))"), 'the iPhone guide does not fit one screen'
         v.click('[data-t=pack]'); v.click('[data-t=home]'); assert v.locator('.how li').count() == 5 and 'Ticket ready' in v.inner_text('.first'); v.click('[data-t=shut]')
         v.click('#open'); v.wait_for_timeout(350); v.click('#tk'); v.wait_for_selector('.feed img'); assert not v.locator('[data-t=home]').count(); v.context.close()
-        # one tap where the browser has its own box, and no button once Pip is there
+        # one tap where the browser has its own box, and no button once Pop is there
         v = device('android'); v.evaluate("()=>{window.BOX=0;const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{BOX++;return{outcome:'accepted'}};dispatchEvent(e)}")
-        v.click('#hs'); assert v.evaluate('BOX') == 1 and not v.is_visible('#tix'); v.evaluate("dispatchEvent(new Event('appinstalled'))"); v.click('#open'); assert not v.is_visible('#hs'), 'the button stays after Pip is added'; v.context.close()
+        v.click('#hs'); assert v.evaluate('BOX') == 1 and not v.is_visible('#tix'); v.evaluate("dispatchEvent(new Event('appinstalled'))"); v.click('#open'); assert not v.is_visible('#hs'), 'the button stays after Pop is added'; v.context.close()
         v = device('computer', "navigator.install=async()=>{window.BOX=1};"); v.click('#hs'); assert v.evaluate('window.BOX') == 1 and not v.is_visible('#tix'); v.context.close()
         v = device('computer', "navigator.install=async()=>{throw new DOMException('','AbortError')};"); v.click('#hs'); v.wait_for_selector('.how'); v.context.close()
         v = device('phone27', "navigator.standalone=true;"); assert not v.is_visible('#hs') and v.is_visible('#tk'), 'the button shows inside the Home Screen app'; v.context.close()
@@ -570,7 +572,7 @@ with sync_playwright() as p:
     g.click('summary'); g.evaluate('scrollTo(0,0)')
     g.click('#help'); g.wait_for_function("()=>{const r=document.getElementById('support').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}")
     assert g.evaluate("document.activeElement.id==='sum'&&document.activeElement.matches(':focus-visible')"), 'the answer box is not ready to type in'
-    assert g.is_visible('#gate') and not g.is_visible('#pay'), 'Support Pip skipped the adult question'
+    assert g.is_visible('#gate') and not g.is_visible('#pay'), 'Support Pop skipped the adult question'
     g.fill('#sum', '1'); g.click('#gate button'); assert not g.is_visible('#pay'), 'a wrong sum opened the donation link'
     a, b = re.findall(r'\d+', g.inner_text('#ask')); g.fill('#sum', str(int(a) * int(b))); g.click('#gate button')
     assert g.is_visible('#pay'), 'the right sum did not open the donation link'
@@ -578,4 +580,4 @@ with sync_playwright() as p:
     assert not missing, missing
     assert not outside, outside
     assert not errors, errors
-    print('Menu, saved progress, preview and Support Pip pass.')
+    print('Menu, saved progress, preview and Support Pop pass.')

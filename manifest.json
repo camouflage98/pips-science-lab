@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Pip's science lab",
-  "short_name": "Pip's Lab",
-  "description": "A free science game for ages 8 to 10, with Pip the octopus.",
+  "name": "Pop Goes Science",
+  "short_name": "Pop",
+  "description": "A free science game for ages 8 to 10, with Pop the octopus.",
   "lang": "en-US",
   "start_url": "/",
   "scope": "/",

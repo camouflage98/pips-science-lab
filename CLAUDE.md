@@ -1,8 +1,10 @@
-# Pip's science lab: handoff
+# Pop Goes Science: handoff
 
-A free, guided science course for children aged 8 to 10. Pip, a small octopus, teaches each chapter aloud like a one-on-one teacher.
+A free, guided science course for children aged 8 to 10. Pop, a small octopus, teaches each chapter aloud like a one-on-one teacher.
 
-- Live site: https://camouflage98.github.io/pips-science-lab/
+- Live site: https://popgoesscience.com/
+- The site was called Pip's science lab, starring Pip, until the end of 2026. `pip` in code names, file names and `localStorage` keys is the same octopus. Never rename the `localStorage` keys.
+- `pipssciencelab.com` is the old address. Tickets families saved point there, so keep paying for it. Its one page sends visitors here and offers a ticket for the chapters finished there. That page needs its own copy of `ORDER`.
 - Hosting: GitHub Pages, from the root of `main`. A push to `main` goes live in a minute or two. There is no build step.
 - This repository is public. Never commit passwords, keys, account details or paid content.
 
@@ -17,8 +19,8 @@ The owner is a designer, not a developer. Write short, plain replies with number
 | `index.html` | The whole site: styles, page, chapters, lesson engine. Plain HTML, CSS and JavaScript, no framework |
 | `voice/<chapter>-<n>.mp3` | Recorded lines. One file holds many lines |
 | `fonts/` | Fredoka and Nunito with their licenses. The page loads nothing from other sites |
-| `apple-touch-icon.png`, `icon.svg` | Pip's icon for the phone Home Screen (180 px, square corners, because the phone rounds them) and for the browser tab |
-| `manifest.json`, `home-screen/` | What a phone or computer needs to install Pip: the name, the yellow color and three PNG icons made from `icon.svg` |
+| `apple-touch-icon.png`, `icon.svg` | Pop's icon for the phone Home Screen (180 px, square corners, because the phone rounds them) and for the browser tab |
+| `manifest.json`, `home-screen/` | What a phone or computer needs to install Pop: the name, the yellow color and three PNG icons made from `icon.svg` |
 | `ticket/` | Two open-source helpers for the progress ticket, loaded only when needed: `make-code.js` draws a QR code (MIT), `read-code.js` reads one from a picture (Apache 2.0) |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
@@ -27,23 +29,23 @@ The owner is a designer, not a developer. Write short, plain replies with number
 
 - `COURSE` lists the subjects and the chapter order. In each subject, `ids` are the chapters children see and `soon` are chapters waiting for the owner's approval. Waiting chapters show only with `?preview`, marked "new".
 - 62 chapters are public. Intro: meet. Physics: gravity, circuit, sound, magnet, friction, float, lever, color, static, heat, and coaster in Level 2. Earth and life: matter, shadow, plant, rain, moon, food, heart, dig, erode, quake. Space: spin, year, season, launch, star, far, sign, eclipse, lineup, crater. Your body: breath, arm, eye, tummy, germs, ear, react, bones, sweat, teeth. Animals: hide, beak, warm, grow, fly, herd, pups, homes, bat, bees. Machines: bridge, gears, pulley, wind, chute, ramp, solar, wheel, screw, fling. Nothing is waiting. The owner wants every chapter to have its voice before it goes public. The owner wants 10 Level 1 chapters in every subject, and every subject has them now.
-- **Intro** is the first category in the menu and holds one chapter, `meet`, Pip's own made-up story. It runs like any other chapter, and its last button leads to the first unfinished chapter, Physics for a new child. A new visitor starts there. `nextUp()` never sends a child back to it, so a child who started before it existed is not interrupted.
+- **Intro** is the first category in the menu and holds one chapter, `meet`, Pop's own made-up story. It runs like any other chapter, and its last button leads to the first unfinished chapter, Physics for a new child. A new visitor starts there. `nextUp()` never sends a child back to it, so a child who started before it existed is not interrupted.
 - **Level 2** teaches new topics from US school standards, never a Level 1 idea again. `two` in a subject lists which of its chapters are Level 2. They show under their own heading in the menu and open when every Level 1 chapter of that subject is finished. Level 2 is optional: the end of Level 1 offers both Level 2 and the next subject. Once a child has started Level 2, a Level 1 chapter added later does not lock it again. The test part `level2` checks this with the waiting chapters released.
 - To release a waiting chapter, move its id from `soon` to `ids`, and update the number of chapters in the page description and `README.md`. The test finds it by itself. A subject with no `ids` stays hidden from children.
 - Each chapter runs: introduction, challenge 1, challenge 2, quiz, recap. All three steps are required to open the next chapter in that subject. Chapter 1 of each subject is always open, and finished chapters can be replayed.
 - The Chapters button opens a menu that slides in from the right. One subject is open at a time, starting with the current one.
 - Progress is in `localStorage` under `pip-lab`, as `{chapterId: [1,1,1]}`, plus `last` (chapter), `day` (last played) and `tries` (quiz tries per chapter). Keep this format and the chapter ids, or returning children lose progress.
 - Players: `pip-players` holds `{list: [{id, name, hue}], on, asked}`, up to 6. Player 0 uses `pip-lab`, so progress from before there were players goes to the first player. Others use `pip-lab-<id>`. Nothing leaves the device.
-- "Who is playing?" shows on a first visit, and on every visit when there are two or more players. The player button at the top opens it any time. "Play without a name" is always possible. `brand()` puts Pip, the site name and a welcome at the top.
-- **Progress ticket:** "Get my ticket" in the Chapters menu makes a picture with a QR code and a typed code. "Use a ticket" is on that page and on "Who is playing?". A ticket holds only which chapters are finished: no name, no quiz tries, no half-finished chapters. The link is `pipssciencelab.com/#t-CODE`, and the part after # never reaches the web host. A ticket adds chapters to a player and never removes any.
+- "Who is playing?" shows on a first visit, and on every visit when there are two or more players. The player button at the top opens it any time. "Play without a name" is always possible. `brand()` puts Pop, the site name and a welcome at the top.
+- **Progress ticket:** "Get my ticket" in the Chapters menu makes a picture with a QR code and a typed code. "Use a ticket" is on that page and on "Who is playing?". A ticket holds only which chapters are finished: no name, no quiz tries, no half-finished chapters. The link is `popgoesscience.com/#t-CODE`, and the part after # never reaches the web host. A ticket adds chapters to a player and never removes any.
 - `ORDER` in `index.html` is part of every ticket already printed. Add each new chapter id at its end, and never move or remove one. The test checks this.
 - On an iPhone, a picture reaches Photos only through the share sheet ("Save Image"). A scanned link opens in Safari, which does not share progress with the Home Screen app, so the app needs "Use a ticket".
-- **Home Screen button:** "Put Pip on my Home Screen" ("on my computer" there) sits under the ticket in the Chapters menu. `putPip()` opens the browser's own install box where there is one: the `beforeinstallprompt` event, or `navigator.install()`. Everywhere else `guide()` shows picture steps from `STEPS`, chosen by `gadget()`. Safari does not say which layout it has, so the guide goes by version (iOS 27: three lines, iOS 26: three dots, older: the Share square) and names the other button below the steps. Chrome on an iPhone and Safari on iOS 26 are drawn from the owner's screenshots; the others are not confirmed on a real device. The pictures in `GP` copy the real buttons and the address bar with the site name in it. A yellow ring marks the button to tap. Check these when a new iOS comes out. The button is hidden inside the installed app.
-- On an iPhone, an iPad and in Safari on a Mac, the installed Pip keeps its own progress, so the guide asks for a ticket first. In Chrome and Edge the progress is shared.
+- **Home Screen button:** "Put Pop on my Home Screen" ("on my computer" there) sits under the ticket in the Chapters menu. `putPip()` opens the browser's own install box where there is one: the `beforeinstallprompt` event, or `navigator.install()`. Everywhere else `guide()` shows picture steps from `STEPS`, chosen by `gadget()`. Safari does not say which layout it has, so the guide goes by version (iOS 27: three lines, iOS 26: three dots, older: the Share square) and names the other button below the steps. Chrome on an iPhone and Safari on iOS 26 are drawn from the owner's screenshots; the others are not confirmed on a real device. The pictures in `GP` copy the real buttons and the address bar with the site name in it. A yellow ring marks the button to tap. Check these when a new iOS comes out. The button is hidden inside the installed app.
+- On an iPhone, an iPad and in Safari on a Mac, the installed Pop keeps its own progress, so the guide asks for a ticket first. In Chrome and Edge the progress is shared.
 - The progress page for parents opens from "For grown-ups" or from "Who is playing?". It asks the multiplication question every time. Rename, clear and remove are only there.
 - Visitor counter: `COUNTER` in `index.html` is the owner's GoatCounter code. Empty means off. When on, the page sends only a visit and chapter events such as `gravity/1-started`, `gravity/4-finished` and `gravity/quiz-missed`. Never send nicknames or anything about a player. The note for parents appears by itself when it is on. It does not count in preview, on a local copy, or when the browser asks not to be tracked.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button above the lesson. It does not read or save progress.
-- `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pip explains a success.
+- `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pop explains a success.
 
 ## Adding a chapter
 
@@ -76,8 +78,8 @@ The owner's rule: every control looks like the thing it stands for, and where it
 
 ## Phones
 
-- On a phone the goal, the experiment, Pip's words and every control fit one screen. The styles are in the last `<style>` block of `index.html`. The laptop layout is separate.
-- The bar at the top and the experiment stay in view when a smaller phone still has to scroll. `ui()` brings the goal back into view when a step changes. Support Pip sits below the lesson.
+- On a phone the goal, the experiment, Pop's words and every control fit one screen. The styles are in the last `<style>` block of `index.html`. The laptop layout is separate.
+- The bar at the top and the experiment stay in view when a smaller phone still has to scroll. `ui()` brings the goal back into view when a step changes. Support Pop sits below the lesson.
 - On a short screen, such as Safari with its bars, an action button sits beside its slider or choices.
 - The test checks that every chapter fits at 414 by 848, an iPhone 11 from the Home Screen. Keep new controls few enough to pass, and look at 390 by 664 too.
 
@@ -99,7 +101,7 @@ The owner's rule: every control looks like the thing it stands for, and where it
 - **GitHub Pages is not for selling.** Donation links are fine. Paid chapters or a store need another host.
 - **Accurate science:** real values where possible, and say when a model is simplified. Home experiments must be safe: no wall sockets, no looking at the Sun.
 - **Kind feedback:** no timers, and wrong answers cost nothing.
-- **Original art only:** Pip is an original character. Use no known characters or brands.
+- **Original art only:** Pop is an original character. Use no known characters or brands.
 - **Look:** yellow and plum, Fredoka and Nunito, big touch targets, readable at 360 px wide, light and dark themes, reduced motion respected. Avoid emoji icons and decorative punctuation in text. US spelling and meters.
 
 ## Ideas discussed, not started
