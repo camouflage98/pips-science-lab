@@ -471,7 +471,7 @@ with sync_playwright() as p:
         empty = tone(8); finger(dial('ma', .05), dial('ma', 8.5 / 11)); v.wait_for_timeout(100)
         seen = (val('ma'), empty, tone(8), tone(9), v.inner_text('#read'))
         assert val('ma') == 8 and tone(8) != empty and tone(9) == empty and '8 marbles' in v.inner_text('#read'), f'the marbles do not follow the slider: {seen}'
-        if 'meet' in PUBLIC + SOON: go('meet'); finger(stage(590, 405), stage(416, 120)); assert '1 of 3' in v.inner_text('#read'), 'the goggles do not follow the finger'
+        if 'meet' in PUBLIC + SOON: go('meet'); v.evaluate("()=>{const e=document.getElementById('gx');e.value=600;e.dispatchEvent(new Event('input',{bubbles:true}))}"); v.wait_for_timeout(300); drawn(); assert v.inner_text('#say').startswith('I grew up'), 'moving the goggles does not skip the hello'; finger(stage(600, 405), stage(416, 120)); assert '1 of 3' in v.inner_text('#read'), 'the goggles do not follow the finger'
         go('friction'); finger(stage(180, 345), stage(80, 345)); assert val('pu') == 30, 'pulling the sled back does not press the spring'
         v.wait_for_timeout(2500); assert 'slid 0.00' not in v.inner_text('#read'), 'letting go does not launch the sled'
         go('circuit'); v.touchscreen.tap(*stage(140, 295)); assert 'off' in v.inner_text('#sw'), 'the switch in the picture does not work'

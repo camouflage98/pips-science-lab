@@ -489,6 +489,22 @@ const globe=(i,r)=>{if(i===2)return earth(r);const f=['#a9a4a0','#f0cf8a','','#d
 /* four star pictures: the stars, then the lines that join them. The brightest star comes first */
 const PICS=[['Hunter',[[-22,-32],[20,-36],[-9,3],[0,0],[9,-3],[-20,38],[24,34]],[[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[0,1]]],['Lion',[[28,-6],[22,-26],[32,-38],[44,-34],[-18,-14],[-46,2],[-20,12]],[[3,2],[2,1],[1,0],[1,4],[4,5],[5,6],[6,0]]],['Scorpion',[[22,-16],[40,-36],[46,-20],[42,-4],[12,2],[8,20],[-4,34],[-22,34],[-32,22],[-24,12]],[[0,1],[0,2],[0,3],[0,4],[4,5],[5,6],[6,7],[7,8],[8,9]]],['Flying horse',[[-22,-24],[20,-24],[20,16],[-22,16],[36,26],[48,14],[40,-38]],[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[1,6]]]];
 const starPic=(i,s=1,a=1)=>{const[,p,l]=PICS[i];c.save();c.globalAlpha=a;for(const[u,v]of l)line([p[u],p[v]],'#8fb4ff',2/s**.5);p.forEach((q,j)=>dot(...q,(j?3.4:5)/s**.4,j?'#fff':'#ffe9a8'));c.restore()};
+/* small helpers for the story in Meet Pop. pops: 0 to 1 with a little bounce, from second a on */
+const pops=(t,a)=>{const q=(t-a)/.32;return q<=0?0:q>=1||calm?1:1+2.2*(q-1)**3+1.2*(q-1)**2};
+const badge=(n,x,y,s)=>{if(s>0)lay(x,y,s,()=>{dot(0,0,17,'#ffcb2e');text(n,0,8.5,'#2b1240',24)})};
+const nameTag=(t,x,y,s)=>{if(s>0)lay(x,y,s,()=>{const f=Math.max(20,13/k);c.font=`600 ${f}px Fredoka,Nunito,sans-serif`;const w=c.measureText(t).width+f;rect(-w/2,-f*.8,w,f*1.6,'#2b1240',9);text(t,0,f*.36,'#fff',20)})};
+const heart3=(x,y,s)=>lay(x,y,s,()=>{c.translate(-20,-20);c.fillStyle='#ff4d5e';c.fill(new Path2D('M20 35C4 24 3 15 6 10c4-6 11-4 14 2 3-6 10-8 14-2 3 5 2 14-14 25z'));oval(11,13,3,4.5,'#ffffffa0')});
+const swipe=q=>{const X=-1050+q*1900;shape([[X,0],[X+1150,0],[X+1000,500],[X-150,500]],'#ff5a3d');shape([[X+45,0],[X+1105,0],[X+955,500],[X-105,500]],'#ffcb2e')};
+/* Pop says hello in the lab. q: seconds into the line about hearts and arms, or below 0. Each thing appears on its own word */
+const helloPop=(q,hop)=>{labRoom(true);const X=400,G=440,s=2.3,y=G-(calm?0:Math.abs(Math.sin(Math.max(0,1-hop/.9)*6))*40*Math.max(0,1-hop/.9)),s0=calm?0:time;oval(X,G+3,125,13,'#00000040');
+ const b=calm?q>7.1?1:0:clamp((q-7.1)/.35,0,1);
+ if(b>0)[[-88,-58],[0,-122],[88,-58]].forEach(([u,v],i)=>{const w=calm?0:Math.sin(s0*5+i*2)*5,a=[];for(let j=0;j<=8;j++){const e=j/8*b;a.push([X+(u*e+(calm?0:Math.sin(e*3+s0*4+i))*w*e)*s,y+(-30+(v+30)*e)*s])}line(a,'#d9432b',36);badge(i+6,...a[8],pops(q,7.35+i*.3)*1.2)});
+ pip(c,X,y,s,true);
+ const out=1-clamp((q-4.9)/.25,0,1);for(let i=0;i<3;i++)if(q>2)heart3(290+i*62,205,(q<4?pops(q,2.05+i*.2):out)*(1.35+(calm?0:.14*Math.max(0,Math.sin(s0*9-i*.7)))));
+ if(q>3){const o=q<4.5?pops(q,3.1):out;if(o>0)lay(500,205,o,()=>drop(24,'#2f8fff'))}
+ for(let i=0;i<5;i++)badge(i+1,X+(-32+i*16)*s,y-20,pops(q,5.4+i*.26))};
+/* nine more tiny creatures, once Pop says the water was full of life */
+const TINY=[[60,95],[205,55],[500,55],[585,115],[742,80],[245,190],[525,235],[275,290],[745,320]];
 /* Meet Pop: three specks in a tide pool, the goggles, and the lab Pop built. PIPAT is where Pop sits, EYES where the goggles go */
 const SPECK=[[350,120],[660,215],[400,340]],PIPAT=[165,452,1.75],EYES=[165,452-45*1.75];
 const specks=[
@@ -503,10 +519,11 @@ const tide=()=>{sky('#5fd0dc','#0f7f9c');for(let i=0;i<5;i++)shape([[90+i*160,0]
  oval(400,520,560,84,'#f0d79a');oval(620,480,96,40,'#6a5a86');oval(590,470,50,24,'#8474a3');oval(700,490,60,34,'#54466e');for(let i=0;i<16;i++)dot(40+i*53%740,478+i*7%18,3,'#d2b06c');
  lay(330,470,1,()=>{const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*T/10,q=i%2?12:28;p.push([Math.cos(a)*q,Math.sin(a)*q])}line([...p,p[0]],'#ff8a3d',10);shape(p,'#ff8a3d')});
  for(let i=0;i<26;i++)dot((i*97+s*(4+i%3))%800,40+i*71%370,1.6,'#ffffff80')};
-const labRoom=()=>{sky('#5a3a86','#3f2766');rect(0,420,800,80,'#2b1840');dot(620,140,92,'#ffcb2e');dot(620,140,76,'#2fa9c0');c.save();c.beginPath();c.arc(620,140,76,0,T);c.clip();oval(620,226,90,34,'#f0d79a');const s=calm?0:time,x=560+(s*16)%150;oval(x,130,20,11,'#ff8a3d');shape([[x-16,130],[x-34,118],[x-34,142]],'#ff8a3d');line([[668,214],[664,180],[672,150]],'#53bf7d',10);c.restore();
+/* solo: only the shelf and the window, while Pop stands in the middle and says hello */
+const labRoom=solo=>{sky('#5a3a86','#3f2766');rect(0,420,800,80,'#2b1840');dot(620,140,92,'#ffcb2e');dot(620,140,76,'#2fa9c0');c.save();c.beginPath();c.arc(620,140,76,0,T);c.clip();oval(620,226,90,34,'#f0d79a');const s=calm?0:time,x=560+(s*16)%150;oval(x,130,20,11,'#ff8a3d');shape([[x-16,130],[x-34,118],[x-34,142]],'#ff8a3d');line([[668,214],[664,180],[672,150]],'#53bf7d',10);c.restore();
  rect(60,150,330,14,'#a86c38',5);for(const[x,f,h]of[[90,'#ff6b4e',54],[150,'#57d6ff',72],[210,'#8be0bd',46]]){rect(x,150-h,40,h,'#ffffff30',8);rect(x,150-h*.65,40,h*.65,f,8);rect(x+8,143-h,24,10,'#a86c38',3)}
  lay(318,132,.95,specks[2]);
- rect(300,322,270,18,'#c9803a',7);rect(326,340,18,100,'#8a5a34');rect(526,340,18,100,'#8a5a34');
+ if(solo)return;rect(300,322,270,18,'#c9803a',7);rect(326,340,18,100,'#8a5a34');rect(526,340,18,100,'#8a5a34');
  shape([[352,322],[432,322],[404,268],[404,236],[380,236],[380,268]],'#ffffff40');shape([[359,316],[425,316],[409,284],[375,284]],'#5fe0b0');rect(374,230,36,9,'#ffffff80',4);for(let i=0;i<3;i++)dot(384+i*8,276-(s*26+i*22)%64,4+i%2*2,'#8bf0cc');
  rect(470,308,60,14,'#2f7fd6',3);rect(476,295,56,13,'#ff6b4e',3);
  rect(622,404,12,60,'#8a5a34');rect(706,404,12,60,'#8a5a34');rect(604,388,132,20,'#ffcb2e',10);lay(670,364,.34,()=>goggles())};
@@ -576,14 +593,34 @@ const M=[
  gu:"Meet Pop: Pop's own story, and how the lessons work. The story is made up. The tiny living things in it are real, and a microscope is the best way to see them. They are not drawn to scale.",
  cm:{f:['A baby crab! It floats in the sea for weeks before it looks like a crab.','A copepod! It is as small as a grain of sand, and many fish eat it.','A diatom! It makes food from sunlight, like a plant, and its shell is made of glass.']},
  ctl:()=>slider('gx','Goggles: left to right',60,740,590)+slider('gy','Goggles: low to high',60,440,95),
- step(n){z={two:n,got:n?[1,1,1]:[0,0,0],x:590,y:405,s:1,lab:0,on:0};$('gx').value=590;$('gy').value=95},init(){this.step(0)},
- draw(dt){const X=V('gx'),Y=500-V('gy'),n=z.got.filter(Boolean).length;
-  if(phase!=='ready')SPECK.forEach(([a,b],i)=>{if(z.got[i]||Math.min(Math.hypot(X-66-a,Y-b),Math.hypot(X+66-a,Y-b))>30)return;z.got[i]=1;tone(880,.16,.05);if(z.got.every(Boolean))win(0);tell(this.cm.f[i])});
-  z.worn=n===3&&!(phase==='task'&&step===0)&&Math.hypot(X-EYES[0],Y-EYES[1])<95;
-  ease('x',z.worn?EYES[0]:X,z.worn?9:30,dt);ease('y',z.worn?EYES[1]:Y,z.worn?9:30,dt);ease('s',z.worn?.42:1,9,dt);z.on=z.worn?z.on+dt:0;z.lab=z.on>1?calm?1:Math.min(1,z.lab+dt*1.6):0;
-  if(z.lab<1){tide();SPECK.forEach(([x,y],i)=>{if(z.got[i]){dot(x,y,48,'#fff');dot(x,y,44,'#c9f3fa');lay(x,y,.8,specks[i])}else{dot(x,y,9+(calm?.5:.5+.5*Math.sin(time*3+i*2))*5,'#ffffff38');dot(x,y,3.5,'#fff')}});
-   pip(c,...PIPAT,n>0,0,true);lay(z.x,z.y,z.s,()=>goggles(x=>SPECK.forEach(([a,b],i)=>lay(a-z.x,b-z.y,.95,specks[i]))))}
-  if(z.lab>0){c.globalAlpha=z.lab;labRoom();pip(c,...PIPAT,true);c.globalAlpha=1}
+ step(n){z={two:n,got:n?[1,1,1]:[0,0,0],x:590,y:405,s:1,on:0,line:'',t:0,cue:0,skip:0,fall:n,wave:n?2:-1,life:n?9:0,tag:n?[9,9,9]:[0,0,0],view:'',wipe:1};$('gx').value=590;$('gy').value=95},init(){this.step(0)},
+ /* the story follows the voice. t is the time into the line that Pop is saying, so each picture arrives on its word */
+ draw(dt){const X=V('gx'),Y=500-V('gy'),n=z.got.filter(Boolean).length,moved=X!==590||Y!==405,L=now?.t||'',hi=L.startsWith("Hi! I'm Pop"),q=L===this.intro,go=L===this.say[0],full=L===this.done[0],built=L===this.done[1];
+  if(L!==z.line){z.line=L;z.t=z.cue=0}if(talking||!voice||$('vo').classList.contains('bad'))z.t+=dt*(voice?1:1.2);
+  /* a soft note as each thing appears */
+  const notes=q?[[2.05,392],[2.25,440],[2.45,494],[3.1,330],...[0,1,2,3,4].map(i=>[5.4+i*.26,440+i*50]),...[0,1,2].map(i=>[7.35+i*.3,740+i*80])]:go&&!z.two?[[4.6,220]]:built?[[1.75,660],[6.75,784]]:[];while(notes[z.cue]&&z.t>notes[z.cue][0])tone(notes[z.cue++][1],.12,.02);
+  /* a child who moves the goggles before the story is over goes straight to the tide pool */
+  const lab=!z.two&&!z.skip&&(phase==='ready'||phase==='task'&&!between&&(hi||q));
+  if(lab&&phase==='task'&&moved){z.skip=1;while(Q.length&&Q[0].t!==this.say[0])Q.shift();hushNow();next();return}
+  if(phase!=='ready'&&!lab){if(moved||calm&&(!go||z.t>3.5)||phase==='done')z.fall=1;else if(!go||z.t>3.75)z.fall=Math.min(1,z.fall+dt/.85);if(go&&!calm&&z.wave<0&&z.t>3.3&&!moved)z.wave=0;if(z.wave>=0)z.wave+=dt/1.5}
+  if(phase!=='ready'&&z.fall===1)SPECK.forEach(([a,b],i)=>{if(z.got[i]||Math.min(Math.hypot(X-66-a,Y-b),Math.hypot(X+66-a,Y-b))>30)return;z.got[i]=1;tone(880,.16,.05);if(z.got.every(Boolean))win(0);tell(this.cm.f[i])});
+  z.worn=n===3&&!(phase==='task'&&step===0)&&Math.hypot(X-EYES[0],Y-EYES[1])<95;z.got.forEach((g,i)=>{if(g)z.tag[i]+=dt});
+  if(n===3&&!(between&&step===0&&!(full&&z.t>1.95)))z.life+=dt;
+  ease('x',z.worn?EYES[0]:X,z.worn?9:30,dt);ease('y',z.worn?EYES[1]:Y,z.worn?9:30,dt);ease('s',z.worn?.42:1,9,dt);z.on=z.worn?z.on+dt:0;
+  /* three scenes: hello in the lab, the tide pool, and the lab with a place for you. A wipe changes them */
+  const want=lab?'hello':z.worn&&(built?z.t>4.75:phase!=='task'&&z.on>.6)?'lab':'pool';z.view||=want;if(want!==z.view&&z.wipe>=1)z.wipe=calm?1:0;if(z.wipe<1){z.wipe=Math.min(1,z.wipe+dt/.7);if(z.wipe>=.5)z.view=want}else z.view=want;
+  if(z.view==='hello')helloPop(q?z.t:-1,hi&&phase==='task'?z.t:9);
+  else if(z.view==='lab'){labRoom();pip(c,...PIPAT,true);if(built&&z.t>6.7||built&&calm){const y=calm?0:Math.sin(time*8)*6;arrow(670,262+y,670,322+y,'#2b1240',16);arrow(670,262+y,670,322+y,'#ffcb2e',8)}}
+  else{tide();TINY.forEach(([x,y],i)=>{const o=pops(z.life,i*.17);if(o>0){const w=calm?0:time;lay(x+Math.sin(w+i)*7,y+Math.cos(w*.8+i)*7,o*.5,()=>{dot(0,0,48,'#ffffffb0');dot(0,0,44,'#c9f3fa');lay(0,0,.8,specks[i%3])})}});
+   SPECK.forEach(([x,y],i)=>{if(z.got[i]){dot(x,y,48,'#fff');dot(x,y,44,'#c9f3fa');lay(x,y,.8,specks[i])}else{dot(x,y,9+(calm?.5:.5+.5*Math.sin(time*3+i*2))*5,'#ffffff38');dot(x,y,3.5,'#fff')}});
+   pip(c,...PIPAT,n>0,0,!(z.worn&&z.on>.35));
+   if(z.worn&&z.on>.35&&z.on<1.1&&!calm){const u=(z.on-.35)/.75;for(let i=0;i<8;i++){const a=i*T/8,C=Math.cos(a),D=Math.sin(a);line([[EYES[0]+C*(92+u*30),EYES[1]+D*(72+u*30)],[EYES[0]+C*(102+u*46),EYES[1]+D*(82+u*46)]],`rgba(255,226,46,${1-u})`,7)}}
+   if(z.fall>0&&!(z.worn&&z.on>.35)){const f=z.fall**2;lay(z.x,z.y-(1-f)*560,z.s,()=>goggles(x=>SPECK.forEach(([a,b],i)=>lay((a-z.x)/z.s,(b-z.y+(1-f)*560)/z.s,.95,specks[i]))),(1-z.fall)*-.3)}
+   /* one question, then a hundred more */
+   if(built)for(let i=0;i<12;i++){const a=z.t-(i?2.9+i*.13:1.75);if(a>0)lay(i?30+i*7%11*26:165,(i?262-i%3*30:282)-(calm?i%2*60:a*(i?55:10)),pops(a,0),()=>{dot(0,0,21,'#fff');text('?',0,10,'#d9301a',30)})}
+   ['Baby crab','Copepod','Diatom'].forEach((t,i)=>nameTag(t,SPECK[i][0],SPECK[i][1]+(Math.min(Math.hypot(z.x-66-SPECK[i][0],z.y-SPECK[i][1]),Math.hypot(z.x+66-SPECK[i][0],z.y-SPECK[i][1]))<50?88:72),pops(z.tag[i],.1)));
+   if(z.wave>=0&&z.wave<1){const y0=-190+Math.sin(z.wave*Math.PI)*330,a=[];for(let x=-20;x<=840;x+=24)a.push([x,y0+Math.sin(x/70+time*7)*16]);shape([[-20,-300],...a,[840,-300]],'#e6fbffd0');line(a,'#fff',9)}}
+  if(z.wipe<1)swipe(z.wipe);
   hold(1,z.worn,dt);read(z.worn?'Pop can see clearly':n<3?`${n} of 3 found`:'Now Pop wants to look')}},
 {id:'matter',name:'Melt it',title:'Melt it, boil it',ic:'<path d="M12 3h16M15 3v11L6 32a4 4 0 0 0 4 5h20a4 4 0 0 0 4-5L25 14V3" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M12 25h16l4 8a2 2 0 0 1-2 3H10a2 2 0 0 1-2-3z" fill="#2fa8e0"/>',
  goals:["Melt the ice into liquid water.", "Boil the water into gas, then cool it back to ice."],point:["temp", "temp"],
@@ -2151,7 +2188,7 @@ const degrees=(face,ticks=[])=>bar((w,u,v,x)=>{glass(w,x,v>0?'#e5301c':'#2f7fd6'
 const sunny=(w)=>groove(w,fade(w,'#1b1f52','#5b6fb5','#8fdcff','#fff0a0'),24);
 const LOOK={
 meet:{...Object.fromEntries(['gx','gy'].map(i=>[i,bar(w=>{groove(w,i==='gx'?fade(w,'#0f7f9c','#5fd0dc'):fade(w,'#f0d79a','#0f7f9c','#5fd0dc'),24)},()=>lay(0,0,.125,()=>goggles()),{bg:'#fff3d1'})])),
- drag:()=>z.worn?[]:[{x:V('gx'),y:500-V('gy'),r:100,d:2,move(x,y,dx,dy,o){o.p??=[V('gx'),500-V('gy')];put('gx',o.p[0]+dx);put('gy',500-o.p[1]-dy)}}]},
+ drag:()=>z.worn||z.fall<1?[]:[{x:V('gx'),y:500-V('gy'),r:100,d:2,move(x,y,dx,dy,o){o.p??=[V('gx'),500-V('gy')];put('gx',o.p[0]+dx);put('gy',500-o.p[1]-dy)}}]},
 gravity:{wo:planets,
  pow:bar((w,u,v,x)=>{shape([[16,46],[w-16,14],[w-16,46]],'#22123a');shape([[16,46],[x,46-(x-16)/(w-32)*32],[x,46]],'#ff8a3d')},u=>{c.translate(0,19);c.scale(1+u*.22,1-u*.36);pip(c,0,0,.42,true)}),
  go:()=>{arrow(0,18,0,-15,'#26113b',7);line([[-14,20],[14,20]],'#26113b',5)},
