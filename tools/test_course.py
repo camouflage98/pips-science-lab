@@ -421,6 +421,8 @@ with sync_playwright() as p:
         v = device('computer', "navigator.install=async()=>{window.BOX=1};"); v.click('#hs'); assert v.evaluate('window.BOX') == 1 and not v.is_visible('#tix'); v.context.close()
         v = device('computer', "navigator.install=async()=>{throw new DOMException('','AbortError')};"); v.click('#hs'); v.wait_for_selector('.how'); v.context.close()
         v = device('phone27', "navigator.standalone=true;"); assert not v.is_visible('#hs') and v.is_visible('#tk'), 'the button shows inside the Home Screen app'; v.context.close()
+        # the name is filled in already, so nobody has to type it
+        app = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8')); assert app['name'] == app['short_name'] == 'Pop Goes Science' and 'apple-mobile-web-app-title" content="Pop Goes Science"' in SRC, 'the Home Screen name is not the full name'
         # the browser itself agrees that the page can be installed
         v = g.context.browser.new_context().new_page(); v.goto(URL, wait_until='load'); cdp = v.context.new_cdp_session(v)
         assert not cdp.send('Page.getAppManifest')['errors']; wrong = [e['errorId'] for e in cdp.send('Page.getInstallabilityErrors')['installabilityErrors'] if e['errorId'] != 'in-incognito']; assert not wrong, wrong
