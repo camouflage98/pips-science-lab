@@ -4,7 +4,7 @@ A free, guided science course for children aged 8 to 10. Pop, a small octopus, t
 
 - Live site: https://popgoesscience.com/
 - The site was called Pip's science lab, starring Pip, until the end of 2026. `pip` in code names, file names and `localStorage` keys is the same octopus. Never rename the `localStorage` keys.
-- `pipssciencelab.com` is the old address. Tickets families saved point there, so keep paying for it. Its one page sends visitors here and offers a ticket for the chapters finished there. That page needs its own copy of `ORDER`.
+- `pipssciencelab.com` is the old address. Tickets families saved point there, so keep paying for it. It forwards straight here, with no notice about the new name, as the owner asked.
 - Hosting: GitHub Pages, from the root of `main`. A push to `main` goes live in a minute or two. There is no build step.
 - This repository is public. Never commit passwords, keys, account details or paid content.
 
