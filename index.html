@@ -579,6 +579,32 @@ const beanbag=r=>{dot(0,0,r,'#8f5fd0');line([[-r*.6,-r*.4],[r*.6,r*.4]],'#ffcb2e
 const wheelTurn=()=>{wheel(14,4,0);c.strokeStyle='#26113b';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(0,0,21,-1.2,.6);c.stroke();shape([[21,16],[10,12],[22,5]],'#26113b')};
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
+/* ---- Time and maps ---- a clock face with its middle at 0,0. m: minutes since 12. o.five: small blue minute numbers outside, o.from: shade the time that passed since then */
+const clockFace=(r,m,o={})=>{const at=(a,q)=>[Math.sin(a)*q,-Math.cos(a)*q],a=m/60*T;dot(0,5,r*1.1,'#00000030');dot(0,0,r*1.1,'#5b3a86');dot(0,0,r,'#fffdf5');
+ if(o.from!==undefined&&m>o.from){c.fillStyle='#ffcb2e90';c.beginPath();c.moveTo(0,0);c.arc(0,0,r*.98,o.from/60*T-T/4,m/60*T-T/4);c.fill()}
+ for(let i=0;i<60;i++)line([at(i*T/60,r*.96),at(i*T/60,r*(i%5?.92:.88))],i%5?'#b7a6c9':'#2b1240',i%5?r*.012:r*.026);
+ if(!o.bare)for(let i=1;i<13;i++){const[x,y]=at(i*T/12,r*.73),f=Math.max(r*.19,13/k);text(i,x,y+f*.35,'#2b1240',f);if(o.five){const[X,Y]=at(i*T/12,r*1.1+22);text(i===12?'0':i*5,X,Y+Math.max(24,13/k)*.35,'#9fd4ff',24)}}
+ line([at(a/12+Math.PI,r*.1),at(a/12,r*.46)],'#e5301c',r*.085);line([at(a+Math.PI,r*.12),at(a,r*.8)],'#2f7fd6',r*.055);dot(0,0,r*.07,'#2b1240')};
+const oclock=m=>{const q=(Math.round(m)%720+720)%720;return`${Math.floor(q/60)||12}:${String(q%60).padStart(2,'0')}`};
+/* the shortest way from one angle, or time on a round dial, to another */
+const around=(x,p)=>x-p*Math.round(x/p);
+/* muffins (0) or a cake (1) on a tray, standing on 0,0. u: 0 raw, 1 just right, 2 burnt */
+const baked=(cake,u,s=1)=>lay(0,0,s,()=>{const f=u<1?mix([250,228,170],[222,150,66],u):mix([222,150,66],[52,34,28],u-1),h=.55+.45*Math.min(1,u*1.2);rect(-104,-8,208,10,'#8d97a6',4);
+ if(cake){oval(0,-14-52*h,76,22*h,f);rect(-76,-12-54*h,152,54*h,f,6);for(let i=0;i<4;i++)dot(-48+i*32,-26-22*h+i%2*10,5,u>1.3?'#2b1a14':'#e5301c');rect(-82,-30,164,24,'#6d748c',5)}
+ else for(const x of[-66,0,66]){oval(x,-32,31,26*h,f);for(const[p,q]of[[-12,-4],[6,-10],[14,2]])dot(x+p,-34+q*h,3.6,u>1.3?'#2b1a14':'#5b3a86');shape([[x-27,-32],[x+27,-32],[x+20,-6],[x-20,-6]],'#ff8fb0');for(const p of[-12,0,12])line([[x+p*1.1,-30],[x+p*.85,-8]],'#e0668c',2.5)}});
+const mitt=()=>{c.fillStyle='#26113b';c.beginPath();c.roundRect(-11,-19,20,28,10);c.fill();oval(12,-1,6,10,'#26113b',.5);rect(-12,11,22,8,'#26113b',2)};
+/* the calendar: three pages, each [name, first weekday, number of days], as in 2027 */
+const PAGES=[['August',0,31],['September',3,30],['October',5,31]],WEEK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const star5=(r,f)=>{const p=[];for(let i=0;i<10;i++){const a=-T/4+i*T/10,q=i%2?r*.48:r;p.push([Math.cos(a)*q,Math.sin(a)*q])}shape(p,f)};
+const libBook=(s=1)=>lay(0,0,s,()=>{rect(-17,-21,36,42,'#fffdf5',3);rect(-19,-23,34,42,'#2fb37c',4);rect(-19,-23,7,42,'#1f8a5c',3);star5(0,'#fff');lay(3,-3,1,()=>star5(9,'#ffcb2e'))});
+/* a compass with a card that turns, middle at 0,0. h: the way we face, in degrees from north */
+const compass=(r,h)=>{dot(0,6,r*1.12,'#00000040');dot(0,0,r*1.12,'#b98a2b');dot(0,0,r*1.04,'#ffd96a');dot(0,0,r*.95,'#fffdf5');c.save();c.rotate(-h/360*T);
+ for(let i=0;i<24;i++){const a=i*T/24,q=i%6?.88:.84;line([[Math.sin(a)*r*.93,-Math.cos(a)*r*.93],[Math.sin(a)*r*q,-Math.cos(a)*r*q]],'#8a6aa8',i%6?r*.015:r*.035)}
+ shape([[0,-r*.5],[r*.11,0],[-r*.11,0]],'#e5301c');shape([[0,r*.5],[r*.11,0],[-r*.11,0]],'#9aa6b8');
+ [['N','#d9301a'],['E','#2b1240'],['S','#2b1240'],['W','#2b1240']].forEach(([t,f],i)=>{const a=i*T/4,z1=Math.max(r*.26,13/k);c.save();c.translate(Math.sin(a)*r*.67,-Math.cos(a)*r*.67);c.rotate(h/360*T);text(t,0,z1*.35,f,z1);c.restore()});c.restore();dot(0,0,r*.07,'#2b1240')};
+/* the four things around the hill, at north, east, south and west, and the island: 7 steps wide and 5 high */
+const LAND=[()=>{shape([[-120,0],[-20,-170],[30,-110],[60,-140],[140,0]],'#7f8aa3');shape([[-48,-122],[-20,-170],[2,-143],[-14,-128],[-28,-136]],'#fff')},()=>{shape([[-24,0],[-16,-130],[16,-130],[24,0]],'#fff');for(const y of[-112,-64,-16])rect(-20-y*-.03,y,40+y*.06,22,'#e5301c');rect(-20,-152,40,24,'#ffe14d',4);shape([[-26,-150],[0,-178],[26,-150]],'#5b3a86')},()=>{for(const[x,s]of[[-70,1],[0,1.3],[74,1.05]])lay(x,0,s,()=>{line([[0,0],[0,-40]],'#7a4a22',11);for(const q of[0,1,2])shape([[-36+q*8,-30-q*26],[36-q*8,-30-q*26],[0,-78-q*20]],q%2?'#2f9e66':'#25834f')})},()=>{rect(-48,-70,96,70,'#e5301c',3);shape([[-60,-66],[0,-116],[60,-66]],'#8a4f1d');rect(-18,-40,36,40,'#fff3d1');line([[-18,-40],[18,0]],'#8a4f1d',4);line([[18,-40],[-18,0]],'#8a4f1d',4)}];
+const WAYS=['north','east','south','west'],CELL=64,isle=(x,y)=>[82+x*CELL,132+y*CELL];
 const M=[
 {id:'meet',name:'Meet Pop',title:'Meet Pop',ic:'<path d="M3 17h5M32 17h5" stroke="#2b1240" stroke-width="4" stroke-linecap="round"/><circle cx="13" cy="20" r="8" fill="#dff7ff" stroke="#2b1240" stroke-width="4"/><circle cx="27" cy="20" r="8" fill="#dff7ff" stroke="#2b1240" stroke-width="4"/>',
  goals:["Find three tiny living things with the goggles.", "Put the goggles on Pop."],point:["gx", "gx"],
@@ -2169,6 +2195,105 @@ const M=[
   if(z.r===1||z.r===3){oval(X,430,72,13,'#fff8dc');dot(X-26,427,12,'#ffcb2e');dot(X+34,429,10,'#ffcb2e')}
   if(z.go)for(const q of[-1,0,1])arrow(X+q*r*.6,Y-10,X+q*r*.6,Y-40,'#ffffffcc',5);
   rect(20,240,170,118,'#2b1240',18);text(on?(z.go?z.v:v).toFixed(1):'0.0',105,284,'#ffcb2e',42);text('meters',105,316,'#fff',18);text('a second',105,344,'#fff',18);pip(c,640,484,1.2,z.r===2);if(z.m)text('2× weight',X+B*.5+76,Y-B*.4,'#2b1240',22);read(z.r?z.r===2?'Safe landing':'Broken eggs':z.go?'Falling':'Ready to drop')}},
+{id:'clock',name:'Set it',title:'Read the clock',ic:'<circle cx="20" cy="20" r="16" fill="#fffdf5" stroke="#2b1240" stroke-width="3"/><path d="M20 20l7 4" stroke="#e5301c" stroke-width="4" stroke-linecap="round"/><path d="M20 20V9" stroke="#2f7fd6" stroke-width="3.5" stroke-linecap="round"/>',
+ goals:["Set the clock to 3 o'clock, when school ends.", "Set the clock to 7:25, when Pop's show starts."],point:["hh", "mm"],
+ intro:"A clock has two hands that go around and around. The short hand tells the hour, and the long hand tells the minutes.",
+ say:["School ends at 3 o'clock. Move the short red hand to the 3. Then move the long blue hand straight up, to the 12.", "My favorite show starts at 7:25. Look at the small blue numbers. From one big number to the next, the long hand counts 5 minutes."],
+ hint:["The short hand points to the 3, and the long hand points straight up to the 12.", "Count by fives from the top: 5, 10, 15, 20, 25. And the short hand goes just past the 7."],
+ done:["It is 3 o'clock! When the long hand points to the 12, a new hour is just beginning.", "Showtime! Did you see the short hand? It moved a little past the 7, because part of the hour has gone by."],
+ wrong:"Not quite. Look at the short hand first. Which number did it pass?",
+ recap:"So remember: the short hand shows the hour, and the long hand shows the minutes. Count by fives around the clock.",
+ q:'The short hand is between the 4 and the 5. The long hand is on the 6. What time is it?',o:['6:20','4:30','4:06'],a:1,why:'The short hand has passed the 4, so the hour is 4. Count by fives to the 6, and you get 30 minutes.',
+ home:'Look at a clock with hands when you wake up, when you eat and when you go to bed. Say the time out loud, then check it on a phone or another clock.',
+ gu:'Set it: telling time to the nearest 5 minutes on a clock with hands. The short hand moves slowly between the numbers, just as it does on a real clock.',
+ cm:{o:'The long hand points straight up. So it is exactly on the hour.',h:'The long hand points straight down. Half of the hour has gone by. We call this half past.',q:'The long hand is on the 3. That is 15 minutes. We call this a quarter past.',n:'Watch the short hand. It creeps to the next number while the long hand goes all the way around.'},
+ ctl:()=>slider('hh','Short hand: hours',1,12,10)+slider('mm','Long hand: minutes',0,55,10,5),
+ step(n){z.two=n},
+ init(){z={two:0,t:610}},
+ draw(dt){const m=this.cm,h=V('hh'),q=V('mm'),t=h%12*60+q;z.t+=around(t-z.t,720)*Math.min(1,dt*9);sky('#8a6ac0','#5b3a86');rect(0,440,W,60,'#3d2560');
+  lay(260,240,1,()=>clockFace(164,(z.t%720+720)%720,{five:1}));
+  rect(520,60,240,112,'#2b1240',18);rect(532,72,216,88,'#123524',10);text(oclock(t),640,138,'#7dffb0',62);
+  const L=(y,s,w,f,l)=>{line([[548,y],[548+l,y]],f,w);text(s,634,y+10,'#fff',26,'left')};L(212,'hours',14,'#e5301c',42);L(256,'minutes',9,'#6fb4ff',70);
+  pip(c,640,458,1.55,t===(z.two?445:180));read('The clock says '+oclock(t));hold(z.two,t===(z.two?445:180),dt);say(q===0?m.o:q===30?m.h:q===15?m.q:m.n)}},
+{id:'bake',name:'Time it',title:'How long is it?',ic:'<rect x="4" y="4" width="32" height="32" rx="5" fill="#dfe5ee" stroke="#2b1240" stroke-width="3"/><rect x="9" y="15" width="22" height="15" rx="3" fill="#ff8a3d" stroke="#2b1240" stroke-width="3"/><circle cx="12" cy="9.500" r="2" fill="#e5301c"/><circle cx="20" cy="9.500" r="2" fill="#e5301c"/><circle cx="28" cy="9.500" r="2" fill="#e5301c"/>',
+ goals:["The muffins went in at 4:00. Bake them for 20 minutes.", "The cake went in at 3:45. Bake it for 30 minutes."],point:["mi", "mi"],
+ intro:"Clocks don't only tell us what time it is. They also help us find out how much time has passed.",
+ say:["My muffins went into the oven at 4 o'clock, and they need 20 minutes. Move the long hand forward, then take them out at the right time.", "Now a cake! It went in at 3:45, and it needs 30 minutes. Careful, the long hand will pass the 12. What time will it be then?"],
+ hint:["The long hand starts at the 12. Every big number is 5 more minutes, so count by fives until you get to 20.", "First go 15 minutes, up to 4 o'clock. You still need 15 more."],
+ done:["Golden and soft! From 4:00 to 4:20 is 20 minutes.", "What a cake! 15 minutes took us to 4 o'clock, and 15 more made it 4:15. That is 30 minutes in all."],
+ wrong:"Not quite. Go to the next hour first. Then add the minutes that are left.",
+ recap:"So remember: an hour has 60 minutes. To find out how long something takes, count the minutes from the start to the end.",
+ q:'A show starts at 5:50 and lasts 20 minutes. When does it end?',o:['5:70','6:50','6:10'],a:2,why:'10 minutes take you to 6:00, and 10 more make it 6:10. No clock says 5:70, because an hour has only 60 minutes.',
+ home:'Guess how many minutes it takes to eat dinner. Write down the time when you start and the time when you finish. How close was your guess?',
+ gu:'Time it: finding how much time has passed, also across the hour. Baking times are typical for small muffins and a simple cake. Real ovens are hot, so children need a grown-up to help.',
+ cm:{r:'Still gooey in the middle! It needs more time.',b:'Oh no, that was too long. It is burnt!',s:'The oven is on. Move the long hand forward, and time will pass.',n:'The yellow part shows how much time has passed.',p:'The long hand passed the 12, so a new hour has begun.'},
+ ctl:()=>slider('mi','Time passing, in minutes',0,60,0,5)+'<button class="big" id="go">Take it out</button>',
+ step(n){z={two:n,t:0,r:0,o:0};$('mi').value=0},
+ init(){this.step(0);$('mi').oninput=()=>{z.r=0};$('go').onclick=()=>{const v=V('mi'),g=z.two?30:20,m=this.cm;if(z.r)return;z.r=v===g?2:v<g?1:3;tone(z.r===2?660:180,.16,.08);if(z.r===2)win(z.two);tell(z.r===1?m.r:z.r===3?m.b:'Just right!')}},
+ draw(dt){const m=this.cm,v=V('mi'),S=z.two?225:240,g=z.two?30:20;ease('t',v,8,dt);ease('o',z.r?1:0,7,dt);const u=z.t<=g?z.t/g:Math.min(2,1+(z.t-g)/20);
+  sky('#ffe3a3','#ffd079');rect(0,430,W,70,'#c9803a');for(let i=0;i<9;i++)line([[i*100,430],[i*100,500]],'#a86c38',4);
+  lay(206,222,1,()=>clockFace(150,S+z.t,{from:S}));rect(66,410,280,54,'#2b1240',14);text(`${z.two?'In at 3:45':'In at 4:00'}`,206,448,'#ffcb2e',30);
+  /* the oven, with its window */
+  rect(424,64,258,372,'#7d889a',18);rect(432,72,242,356,'#dfe5ee',14);rect(446,84,214,50,'#2b1240',10);text(z.two?'Cake: 30 min':'Bake: 20 min',553,120,'#ffcb2e',28);
+  rect(450,150,206,14,'#8d97a6',7);rect(450,176,206,170,'#4a4f63',14);const w=z.o>.5?'#3a2a2a':'#ff9a3d';rect(462,188,182,146,w,9);if(z.o<=.5)for(const x of[492,553,614])oval(x,328,18,5,'#ffe14d');for(const y of[230,300])line([[464,y],[642,y]],'#2b124050',4);
+  if(z.o<=.5)lay(553,300,.8,()=>baked(z.two,u));for(let i=0;i<3;i++){dot(490+i*63,390,17,'#5b6576');line([[490+i*63,390],[490+i*63,377]],'#fff',4)}
+  pip(c,738,470,1,z.r===2);if(z.o>.02)lay(553,484-Math.sin(z.o*Math.PI)*20,.4+z.o*.95,()=>{baked(z.two,u);if(z.r===3&&!calm)for(const x of[-50,10,60]){const y=(time*30+x)%60;dot(x,-92-y,9-y*.08,'#6d748c70')}});
+  const f=`${oclock(S)} to ${oclock(S+v)}`;read(z.r?`${f}: ${z.r===2?'just right':z.r===1?'too short':'too long'}`:f);if(!z.r)say(!v?m.s:z.two&&v>=15?m.p:m.n)}},
+{id:'dates',name:'Mark it',title:'Read a calendar',ic:'<rect x="4" y="7" width="32" height="29" rx="5" fill="#fffdf5" stroke="#2b1240" stroke-width="3"/><path d="M5.500 9h29v7h-29z" fill="#e5301c"/><path d="M12 3v7M28 3v7" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/><g fill="#8a6aa8"><circle cx="12" cy="22" r="2.200"/><circle cx="20" cy="22" r="2.200"/><circle cx="12" cy="30" r="2.200"/><circle cx="20" cy="30" r="2.200"/></g><circle cx="28" cy="26" r="4" fill="#ffcb2e" stroke="#2b1240" stroke-width="2"/>',
+ goals:["Put the star on the second Saturday in September.", "Put the book on the day exactly 2 weeks after the party."],point:["pg", "da"],
+ intro:"A calendar shows every day of the year. Each page is one month, each row is one week, and each column is one day of the week.",
+ say:["My party is on the second Saturday in September. Turn to the right page, find the Saturdays, and put the star on the second one.", "I have to take my library book back exactly 2 weeks after the party. Can you find that day, and put the book on it?"],
+ hint:["Look at the top of the page for the word Sat. Go down that column, and count the Saturdays: one, two.", "One week later is one row down, in the same column. So go down two rows from the party."],
+ done:["Party time! It is Saturday, September 11. A calendar tells us the month, the date and the day of the week.", "You found it! Two weeks are 14 days, and 11 plus 14 makes 25. It is a Saturday again."],
+ wrong:"Not quite. Remember, one week has 7 days. Count 7 days forward.",
+ recap:"So remember: a week has 7 days. Go down one row on the calendar, and it is the same day of the week, 7 days later.",
+ q:'Today is Tuesday the 5th. What date is it one week later?',o:['The 12th','The 6th','The 15th'],a:0,why:'A week has 7 days, and 5 plus 7 makes 12. One week later, it is Tuesday again.',
+ home:'Find today on a calendar at home. Then find your next birthday. Which day of the week is it, and how many weeks do you have to wait?',
+ gu:'Mark it: reading months, weeks and dates, and counting in weeks. The pages match August, September and October 2027, with weeks that start on Sunday, as on most US calendars.',
+ cm:{p:'This is another month. Look for the page that says September.',f:'That is the first Saturday. We need the second one.',l:'It is a Saturday, but not the second one. Count again from the top.',s:'This day is not a Saturday. Look for the column that says Sat.',w:'That is one week after the party. Go down one more row.',a:'Same day of the week! Now count the rows from the party.',o:'This is a different day of the week. After full weeks, we land in the same column.'},
+ ctl:()=>pick('pg',PAGES.map(p=>p[0]),0)+slider('da','Move the sticker to a date',1,31,1),
+ step(n){z.two=n;z.p=n?1:0;$('da').value=n?14:1;setPick('pg',z.p)},
+ init(){z={two:0,p:0,x:0,y:0,f:1};this.step(0);[z.x,z.y]=this.at(1);onpick('pg',i=>{if(i!==z.p){z.p=i;z.f=0}})},
+ /* the middle of a date on the open page, and the date under a point */
+ at(d){const i=PAGES[z.p][1]+d-1;return[72+i%7*76,134+Math.floor(i/7)*62]},
+ on(x,y){const i=clamp(Math.round((x-72)/76),0,6)+7*clamp(Math.round((y-134)/62),0,5);return clamp(i-PAGES[z.p][1]+1,1,PAGES[z.p][2])},
+ draw(dt){const m=this.cm,[n,s,N]=PAGES[z.p],d=Math.min(V('da'),N),[X,Y]=this.at(d),F=Math.max(26,13/k);ease('x',X,14,dt);ease('y',Y,14,dt);ease('f',1,6,dt);
+  sky('#8fd3f2','#d6f1ff');rect(0,470,W,30,'#c9803a');rect(24,14,556,474,'#00000028',16);rect(18,6,556,474,'#fffdf5',16);rect(18,6,556,58,'#e5301c',16);rect(18,40,556,24,'#e5301c');for(const x of[90,500]){dot(x,20,8,'#8a1f10');rect(x-4,-6,8,26,'#dfe5ee',4)}text(n,296,48,'#fff',38);
+  WEEK.forEach((w,i)=>text(w.slice(0,3),72+i*76,96,i===6?'#c22a14':'#5b3a86',24));c.save();c.globalAlpha=calm?1:z.f;
+  for(let i=0;i<=6;i++)line([[34,103+i*62],[558,103+i*62]],'#e4d8c0',2);for(let i=1;i<7;i++)line([[34+i*76,103],[34+i*76,475]],'#e4d8c0',2);
+  if(z.two&&z.p===1){const[x,y]=this.at(11);lay(x,y,1,()=>star5(35,'#ffcb2e'))}
+  for(let q=1;q<=N;q++){const[x,y]=this.at(q);text(q,x,y+F*.36,(s+q-1)%7===6?'#c22a14':'#2b1240',F)}c.restore();
+  lay(z.x,z.y,1,()=>{if(z.two){rect(-34,-28,68,56,'#2fb37c',9);rect(-34,-28,11,56,'#1f8a5c',5);rect(-20,-22,48,44,'#fffdf5',5)}else star5(37,'#ffcb2e');text(d,z.two?4:0,F*.36+(z.two?0:2),'#2b1240',F)});
+  const w=WEEK[(s+d-1)%7],ok=z.p===1&&d===(z.two?25:11);pip(c,688,466,1.5,ok);if(z.two){lay(690,250,2.1,()=>libBook());text('2 weeks',690,190,'#2b1240',28)}else{for(const[x,y,f]of[[640,150,'#e5301c'],[692,112,'#8f5fd0'],[742,156,'#ff8a3d']]){line([[x,y],[690,300]],'#5b3a86',2.5);oval(x,y,25,30,f);oval(x-8,y-10,5,8,'#ffffff80',.5)}}
+  read(`${w}, ${n} ${d}`);hold(z.two,ok,dt);const S=(s+d-1)%7===6;say(z.p!==1?m.p:z.two?d===18?m.w:S?m.a:m.o:!S?m.s:d===4?m.f:m.l)}},
+{id:'north',name:'Point it',title:'Follow a compass',ic:'<circle cx="20" cy="20" r="16" fill="#ffd96a" stroke="#2b1240" stroke-width="3"/><circle cx="20" cy="20" r="11.500" fill="#fffdf5"/><path d="M20 9.500l4 10.500h-8z" fill="#e5301c"/><path d="M20 30.500l4-10.500h-8z" fill="#8d97a6"/>',
+ goals:["Turn Pop around until the compass says north.", "Walk 3 steps east, then 2 steps south, to the treasure."],point:["tu", "tu"],
+ intro:"This is a compass. Inside it is a little magnet that can turn. Earth is like a giant magnet, and it makes the red tip point north.",
+ say:["The yellow arrow shows which way I am facing. Turn me around, and watch the compass. Stop when the letter N is at the yellow arrow.", "Now let's find a treasure! This is a map of my island. Walk 3 steps east, then 2 steps south. Turn me first, then press walk."],
+ hint:["Turn me until the red tip points straight up, at the yellow arrow.", "Turn me until the letter E is at the yellow arrow, and walk 3 times. Then turn to the S, and walk 2 times."],
+ done:["We are facing north! The red tip kept pointing the same way while I turned. It points close to the North Pole, but not exactly at it.", "Treasure! You went east and then south, and the compass showed you the way."],
+ wrong:"Not quite. Imagine a map with north at the top. Where is east?",
+ recap:"So remember: the red tip of a compass points north. When you face north, east is on your right, west is on your left, and south is behind you.",
+ q:'You are facing north. Where is east?',o:['Behind you','On your left','On your right'],a:2,why:'When you face north, east is on your right and west is on your left. South is behind you.',
+ home:'Ask a grown-up for a compass, or for the compass on a phone. Find north from your front door. Which way does your bedroom window face? Keep the compass away from magnets.',
+ gu:'Point it: the four directions, and how to follow them with a compass. A compass points to magnetic north, which is a little different from true north in most places. This compass has a card that turns with the needle.',
+ cm:{f:['We are facing north.','We are facing east.','We are facing south.','We are facing west.'],b:'We are between two directions. Keep turning until a letter is at the yellow arrow.',s:'Splash! That is the sea. Turn another way.',o:'Good step! Check the compass before you go on.'},
+ ctl:()=>slider('tu','Turn Pop around',0,345,120,15)+'<button class="big" id="go">Walk</button>',
+ step(n){z.two=n;z.x=1;z.y=1;z.X=1;z.Y=1;z.d=0;$('go').hidden=!n;$('go').style.display=n?'':'none';$('go').previousElementSibling.style.gridColumn=n?'':'1/-1';if(n)$('tu').value=0},
+ init(){z={h:120};$('tu').value=120;this.step(0);$('go').onclick=()=>{if(z.d)return;const v=V('tu'),q=Math.round(v/90)%4,m=this.cm;if(Math.abs(around(v-q*90,360))>1)return tell(m.b);const x=z.x+[0,1,0,-1][q],y=z.y+[-1,0,1,0][q];if(x<0||y<0||x>5||y>4){tone(200,.2,.06);return tell(m.s)}z.x=x;z.y=y;tone(420,.08,.05);if(x===4&&y===3){z.d=1;win(1)}else tell(m.o)}},
+ draw(dt){const m=this.cm,v=V('tu'),q=Math.round(v/90)%4,at=Math.abs(around(v-q*90,360))<1;z.h+=around(v-z.h,360)*Math.min(1,dt*8);sky('#ffe3a3','#ffcf85');
+  c.save();c.beginPath();c.roundRect(14,14,456,472,22);c.clip();
+  if(!z.two){const g=c.createLinearGradient(0,0,0,330);g.addColorStop(0,'#6fc1f0');g.addColorStop(1,'#e2f6ff');c.fillStyle=g;c.fillRect(14,14,456,472);const put1=(b,f)=>{const x=242+around(b-z.h,360)*4.4;if(x>-180&&x<680)lay(x,322,1,f)};
+   for(let i=0;i<6;i++)put1(i*60+20,()=>cloud(0,-215+i%3*28,.8));rect(0,318,W,182,'#6fbf62');put1(90,()=>rect(-210,-4,420,34,'#3b9fdc',16));for(let i=0;i<8;i++)put1(i*45+22,()=>oval(0,6,130,30,'#7fcf70'));LAND.forEach((f,i)=>put1(i*90,()=>lay(0,8,1.15,f)));
+   for(let i=0;i<24;i++)put1(i*15+4,()=>line([[0,60+i*37%90],[5,46+i*37%90]],'#4a9e4f',4));lay(242,512,1,()=>{c.save();c.scale(1.5,1.5);c.fillStyle='#d9432b';for(let i=0;i<5;i++){c.beginPath();c.ellipse(-32+i*16,-9,10,11,0,0,T);c.fill()}c.fillStyle='#ff6b4e';c.beginPath();c.moveTo(-38,-14);c.bezierCurveTo(-52,-100,52,-100,38,-14);c.fill();rect(-41,-50,82,9,'#2b1240',3);c.restore()});arrow(242,366,242,330,'#2b1240',15);arrow(242,366,242,330,'#ffcb2e',8)}
+  else{rect(14,14,456,472,'#3b9fdc');for(let i=0;i<14;i++)line([[24+i*67%430,30+i*97%440],[44+i*67%430,30+i*97%440]],'#8fd3f2',4);rect(38,88,408,346,'#f0d79a',40);rect(50,100,384,322,'#8ccf72',32);for(let x=0;x<6;x++)for(let y=0;y<5;y++)dot(...isle(x,y),4,'#ffffffa0');
+   for(const[x,y,s]of[[0,3,.32],[3,0,.32],[2,4,.32]]){const[a,b]=isle(x,y);lay(a,b+22,s,LAND[2])}lay(...isle(5,0).map((n,i)=>n+i*22),.32,LAND[1]);lay(...isle(5,4).map((n,i)=>n+i*20),.34,LAND[3]);
+   const[sx,sy]=isle(1,1);dot(sx,sy,13,'#fff');rect(74,24,336,50,'#2b1240',14);text('3 east, then 2 south',242,59,'#ffcb2e',28);
+   if(z.d){const[a,b]=isle(4,3);lay(a+4,b+30,1.1,()=>{rect(-34,-34,68,34,'#a8642a',6);rect(-38,-54,76,22,'#8a4f1d',9);for(const p of[-20,-2,16])dot(p,-34,10,'#ffcb2e');rect(-7,-24,14,14,'#ffcb2e',3)})}
+   ease('X',z.x,9,dt);ease('Y',z.y,9,dt);const[a,b]=isle(z.X,z.Y),r=z.h/360*T;lay(a,b-(z.d?40:0),1,()=>{lay(0,0,1,()=>shape([[0,-56],[17,-32],[-17,-32]],'#ffcb2e'),r);dot(0,0,30,'#ffffffb0');pip(c,0,24,.62,z.d)})}
+  c.restore();
+  lay(636,190,1,()=>compass(124,z.h));shape([[636,78],[614,34],[658,34]],'#2b1240');shape([[636,70],[622,40],[650,40]],'#ffcb2e');pip(c,636,474,1.35,z.two?z.d:at&&!q);
+  read(at?`Facing ${WAYS[q]}${z.two?z.d?', treasure found':'':''}`:`Facing between ${WAYS[Math.floor(v/90)]} and ${WAYS[(Math.floor(v/90)+1)%4]}`);if(!z.two){hold(0,at&&!q,dt)}say(at?m.f[q]:m.b)}},
 ];
 
 /* slider looks. u is the value from 0 to 1, v the value itself, x the place of the knob */
@@ -2187,6 +2312,20 @@ const waves=(w,F,A,f,g=3)=>{const p=[];for(let q=16;q<=w-16;q+=2)p.push([q,30-Ma
 const degrees=(face,ticks=[])=>bar((w,u,v,x)=>{glass(w,x,v>0?'#e5301c':'#2f7fd6');for(const[q,t]of ticks){const X=40+q*(w-80);line([[X,17],[X,43]],'#2b1240',2.5);if(Math.abs(X-x)>38)text(t,X,57,'#fff',13)}},face,{bg:(u,v)=>'#fff'});
 const sunny=(w)=>groove(w,fade(w,'#1b1f52','#5b6fb5','#8fdcff','#fff0a0'),24);
 const LOOK={
+clock:{hh:bar((w,u,v)=>{groove(w,'#22123a',30);for(let i=0;i<12;i++)line([[40+i*(w-80)/11,22],[40+i*(w-80)/11,38]],i<v?'#ff8a70':'#ffffff60',3)},(u,v)=>{dot(0,0,20,'#fffdf5');const a=v/12*T;line([[-Math.sin(a)*4,Math.cos(a)*4],[Math.sin(a)*12,-Math.cos(a)*12]],'#e5301c',6)},{bg:'#fffdf5'}),
+ mm:bar((w,u)=>{groove(w,'#22123a',30);for(let i=0;i<12;i++)line([[40+i*(w-80)/11,22],[40+i*(w-80)/11,38]],i/11<=u?'#8fc4ff':'#ffffff60',3)},(u,v)=>{const a=v/60*T;line([[-Math.sin(a)*5,Math.cos(a)*5],[Math.sin(a)*17,-Math.cos(a)*17]],'#2f7fd6',4.5);dot(0,0,3,'#2b1240')},{bg:'#fffdf5'}),
+ drag(){const t=z.t,f=(m,r)=>[260+Math.sin(m*T)*r,240-Math.cos(m*T)*r],[a,b]=f(t/60,130),[x,y]=f(t/720,74);return[{x:a,y:b,g:f(t/60,176),r:44,d:2,move(X,Y,dx,dy,o){const n=Math.round((Math.atan2(X-260,240-Y)/T+1)%1*12)%12*5,l=V('mm');if(l>=40&&n<=15)put('hh',V('hh')%12+1);if(l<=15&&n>=40)put('hh',(V('hh')+10)%12+1);put('mm',n)}},{x,y,r:40,d:2,move(X,Y){put('hh',Math.round(((Math.atan2(X-260,240-Y)/T+1)%1)*12-V('mm')/60+11.999)%12+1)}}]}},
+bake:{mi:bar((w,u,v,x)=>{groove(w,'#22123a',30);rect(14,15,Math.max(16,x-14),30,'#ffcb2e',14);for(let i=0;i<13;i++)line([[40+i*(w-80)/12,24],[40+i*(w-80)/12,36]],'#5b3a86',2.5)},(u,v)=>{const s=z.two?45:0;c.fillStyle='#ffcb2e';c.beginPath();c.moveTo(0,0);c.arc(0,0,19,s/60*T-T/4,(s+v)/60*T-T/4);c.fill();const a=(s+v)/60*T;line([[0,0],[Math.sin(a)*16,-Math.cos(a)*16]],'#2f7fd6',4.5);dot(0,0,3,'#2b1240')},{bg:'#fffdf5',live:1}),go:mitt,
+ drag(){if(z.r)return[];const S=z.two?225:240,a=(S+z.t)/60*T;return[{x:206+Math.sin(a)*120,y:222-Math.cos(a)*120,g:[206+Math.sin(a)*158,222-Math.cos(a)*158],r:50,d:2,move(X,Y,dx,dy,o){const n=((Math.atan2(X-206,222-Y)/T+2)%1*60-S%60+60)%60,l=V('mi');put('mi',l>40&&n<20?60:l<20&&n>40?0:n)}}]},
+ tap:()=>[[553,262,104,()=>$('go').click(),86]]},
+dates:{pg:PAGES.map((p,i)=>()=>{room(['#ffd98a','#bfe6b4','#ffc49a'][i]);rect(-27,-26,54,54,'#fffdf5',5);rect(-27,-26,54,15,'#e5301c',5);text(p[0].slice(0,3),0,-14.500,'#fff',11);for(let d=0;d<p[2];d++){const q=p[1]+d;dot(-20+q%7*6.700,-4+Math.floor(q/7)*6,1.900,q%7===6?'#e5301c':'#8a6aa8')}}),
+ da:bar(w=>{groove(w,'#fffdf5',32);for(let i=0;i<31;i++)line([[40+i*(w-80)/30,i%7?25:20],[40+i*(w-80)/30,i%7?35:40]],'#8a6aa8',2)},()=>z.two?libBook(.72):star5(17,'#ffb400'),{bg:'#fff3d1',live:1}),
+ drag:()=>[{x:z.x,y:z.y,r:42,g:[z.x+26,z.y+24],d:2,move(x,y){put('da',M[ix('dates')].on(x,y))}}],
+ tap:()=>PAGES[z.p]?Array.from({length:PAGES[z.p][2]},(_,i)=>{const[x,y]=M[ix('dates')].at(i+1);return[x,y,38,()=>{put('da',i+1);tone(420,.09,.05)},31]}):[]},
+north:{tu:bar(w=>{groove(w,'#7cba63',34);for(let i=0;i<12;i++)oval(30+i*(w-60)/11,i%2?23:37,5,3.500,'#4a8f45')},(u,v)=>{shape([[Math.sin(v*T/360)*20,-Math.cos(v*T/360)*20],[Math.sin(v*T/360+.6)*13,-Math.cos(v*T/360+.6)*13],[Math.sin(v*T/360-.6)*13,-Math.cos(v*T/360-.6)*13]],'#e08a00');pip(c,0,9,.24,true)},{bg:'#dff5c8'}),
+ go:()=>{for(const[x,y]of[[-7,8],[7,-6]]){oval(x,y,6,9,'#26113b');for(let i=0;i<3;i++)dot(x-5+i*5,y-12+Math.abs(i-1)*2,2.600,'#26113b')}},
+ drag(){if(!z.two)return[{x:242,y:410,r:90,g:[242,300],d:0,move(x,y,dx,dy,o){o.v??=V('tu');put('tu',Math.round((((o.v-dx/2.200)%360+360)%360)/15)%24*15)}}];if(z.d)return[];const[a,b]=isle(z.X,z.Y),r=z.h/360*T;return[{x:a+Math.sin(r)*46,y:b-Math.cos(r)*46,r:34,g:[a+Math.sin(r)*58,b-Math.cos(r)*58],d:2,move(x,y){put('tu',Math.round((Math.atan2(x-a,b-y)/T+1)%1*24)%24*15)}}]},
+ tap(){if(!z.two||z.d)return[];const[a,b]=isle(z.X,z.Y);return[[a,b,32,()=>$('go').click()]]}},
 meet:{...Object.fromEntries(['gx','gy'].map(i=>[i,bar(w=>{groove(w,i==='gx'?fade(w,'#0f7f9c','#5fd0dc'):fade(w,'#f0d79a','#0f7f9c','#5fd0dc'),24)},()=>lay(0,0,.125,()=>goggles()),{bg:'#fff3d1'})])),
  drag:()=>z.worn||z.fall<1?[]:[{x:V('gx'),y:500-V('gy'),r:100,d:2,move(x,y,dx,dy,o){o.p??=[V('gx'),500-V('gy')];put('gx',o.p[0]+dx);put('gy',500-o.p[1]-dy)}}]},
 gravity:{wo:planets,
@@ -2375,7 +2514,8 @@ const COURSE=[
  {name:'Space',ids:['spin','year','season','launch','star','far','sign','eclipse','lineup','crater'],soon:[]},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs','ear','react','bones','sweat','teeth'],soon:[]},
  {name:'Animals',ids:['hide','beak','warm','grow','fly','herd','pups','homes','bat','bees'],soon:[]},
- {name:'Machines',ids:['bridge','gears','pulley','wind','chute','ramp','solar','wheel','screw','fling'],soon:[]}
+ {name:'Machines',ids:['bridge','gears','pulley','wind','chute','ramp','solar','wheel','screw','fling'],soon:[]},
+ {name:'Time and maps',ids:[],soon:['clock','bake','dates','north']}
 ].map(s=>({...s,ids:preview?[...s.ids,...s.soon]:s.ids})).filter(s=>s.ids.length).map(s=>({...s,levels:[s.ids.filter(i=>!s.two?.includes(i)),s.ids.filter(i=>s.two?.includes(i))]}));
 /* soon: chapters waiting for the owner's approval. They show only with ?preview. To release one, move its id from soon to ids.
    two: which chapters of the subject are Level 2. They open when every Level 1 chapter of the subject is finished, and stay open once one is started */
@@ -2512,7 +2652,7 @@ $('hibox').onsubmit=e=>{e.preventDefault();const name=$('nick').value.trim();if(
  let id=0;while(P.list.some(p=>p.id===id))id++;P.list.push({id,name,hue});enter(id)};
 /* the progress ticket. It holds only which chapters are finished, as a short code: one bit per chapter, five bits to a letter, then two letters that catch a typing mistake.
    ORDER is part of every ticket already printed. Add new chapter ids at the end, and never move or remove one */
-const ORDER='meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute ear react bones sweat teeth herd pups homes bat bees ramp wheel screw solar fling'.split(' ');
+const ORDER='meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute ear react bones sweat teeth herd pups homes bat bees ramp wheel screw solar fling clock bake dates north'.split(' ');
 const ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ',LINK='https://popgoesscience.com/#t-';
 const seal=s=>{let n=7;for(const x of s)n=(n*33+ABC.indexOf(x)+1)%1021;return ABC[n>>5]+ABC[n&31]};
 const toCode=ids=>{let s='';for(let i=0;i<ORDER.length;i+=5){let n=0;for(let j=0;j<5;j++)n=n*2+(ids.includes(ORDER[i+j])?1:0);s+=ABC[n]}return(s+seal(s)).match(/.{1,4}/g).join('-')};

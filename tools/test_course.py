@@ -237,12 +237,33 @@ with sync_playwright() as p:
         slide(pu=7); click('#go'); step('Challenge 2'); click('#go'); g.wait_for_timeout(2800); assert 'wall' in g.inner_text('#read'), 'the wall does nothing'
         pick('an', 3); slide(pu=9); click('#go')
 
+    def clock():
+        slide(hh=3, mm=15); g.wait_for_timeout(1200); assert now() == 'Challenge 1', 'a quarter past 3 passes for 3 o\'clock'
+        slide(mm=0); step('Challenge 2'); slide(hh=5, mm=35); g.wait_for_timeout(1200); assert now() == 'Challenge 2', 'swapped hands pass'
+        slide(hh=7, mm=25)
+    def bake():
+        for v in (10, 40): slide(mi=v); click('#go'); g.wait_for_timeout(300); assert now() == 'Challenge 1' and 'too' in g.inner_text('#read'), f'{v} minutes bake the muffins'
+        slide(mi=20); click('#go'); step('Challenge 2'); slide(mi=15); click('#go'); g.wait_for_timeout(300); assert '3:45 to 4:00: too short' in g.inner_text('#read')
+        slide(mi=30); click('#go')
+    def dates():
+        slide(da=14); g.wait_for_timeout(1200); assert now() == 'Challenge 1' and 'Saturday, August 14' in g.inner_text('#read'), 'the wrong month passes'
+        pick('pg', 2); slide(da=4); g.wait_for_timeout(1200); assert now() == 'Challenge 1', 'the first Saturday passes'
+        slide(da=11); step('Challenge 2'); slide(da=18); g.wait_for_timeout(1200); assert now() == 'Challenge 2', 'one week is enough'
+        slide(da=25)
+    def north():
+        slide(tu=90); g.wait_for_timeout(1500); assert now() == 'Challenge 1' and g.inner_text('#read') == 'Facing east'
+        slide(tu=0); step('Challenge 2')
+        for way, n in ((45, 1), (0, 2), (90, 3), (180, 3)):  # between two directions nothing moves, and the second step north is in the sea
+            slide(tu=way)
+            for _ in range(n): click('#go'); g.wait_for_timeout(60)
+
     def meet():
         for x, y in ((416, 120), (594, 215)): slide(gx=x, gy=500 - y); g.wait_for_timeout(150)
         slide(gx=165, gy=127); g.wait_for_timeout(1200); assert now() == 'Challenge 1' and '2 of 3' in g.inner_text('#read'), 'two specks are enough'
         slide(gx=466, gy=160); step('Challenge 2'); g.wait_for_timeout(1200); assert now() == 'Challenge 2'; slide(gx=165, gy=127)
 
-    PLAY = dict(meet=(meet, 1), ramp=(ramp, 0), wheel=(wheel, 1), screw=(screw, 1), solar=(solar, 2), fling=(fling, 1),
+    PLAY = dict(clock=(clock, 1), bake=(bake, 2), dates=(dates, 0), north=(north, 2),
+                meet=(meet, 1), ramp=(ramp, 0), wheel=(wheel, 1), screw=(screw, 1), solar=(solar, 2), fling=(fling, 1),
                 herd=(herd, 1), pups=(pups, 0), homes=(homes, 1), bat=(bat, 2), bees=(bees, 0),
                 ear=(ear, 0), react=(react, 2), bones=(bones, 1), sweat=(two(dict(wa=4), dict(wa=4, br=100)), 1), teeth=(teeth, 2),
                 far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
@@ -481,6 +502,11 @@ with sync_playwright() as p:
         finger(dial('di', .5), dial('di', .1)); assert val('di') < 5, 'a picture slider does not follow the finger'
         a = dial('di', .8); finger(a, (a[0], a[1] - 200)); assert val('di') < 5, 'scrolling the page moved a slider'
         v.focus('#di'); v.keyboard.press('ArrowRight'); assert 0 < val('di') < 10, 'the arrow keys do not move a picture slider'
+        if 'clock' in PUBLIC + SOON:
+            go('clock'); v.evaluate("()=>{for(const[i,n]of[['hh',3],['mm',55]]){const e=document.getElementById(i);e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}}"); v.wait_for_timeout(900); drawn()
+            finger(stage(172, 88), stage(348, 88)); assert (val('hh'), val('mm')) == (4, 5), f"the hour does not follow the long hand past the 12: {val('hh')}:{val('mm')}"
+            go('dates'); v.wait_for_timeout(500); drawn(); finger(stage(72, 134), stage(300, 258)); assert val('da') == 18, 'the star does not follow the finger'
+            go('north'); v.wait_for_timeout(300); drawn(); finger(stage(242, 410), stage(110, 410)); assert val('tu') == 180, f"swiping the view does not turn Pop: {val('tu')}"
         # on an iPhone's Home Screen app, the goal, the experiment and every control fit without scrolling
         v.set_viewport_size({'width': 414, 'height': 848}); v.add_style_tag(content='#look{display:none!important}')
         for name in PUBLIC + SOON:
