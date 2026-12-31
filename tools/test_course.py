@@ -401,7 +401,7 @@ with sync_playwright() as p:
         # a ticket carries finished chapters, and nothing else, to another device
         order = re.search(r"const ORDER='([^']+)'", SRC).group(1).split()
         assert len(set(order)) == len(order) and set(PUBLIC + SOON) <= set(order), f'add these to the end of ORDER: {set(PUBLIC + SOON) - set(order)}'
-        assert order[:62] == 'meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute ear react bones sweat teeth herd pups homes bat bees ramp wheel screw solar fling'.split(), 'tickets already printed would open the wrong chapters'
+        assert order[:72] == 'meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute ear react bones sweat teeth herd pups homes bat bees ramp wheel screw solar fling powder sugar unmix fizz weigh cabbage undo rust crystal oil'.split(), 'tickets already printed would open the wrong chapters'
         full = {**{c: [1, 1, 1] for c in PUBLIC[:9]}, PUBLIC[9]: [1, 0, 0], 'last': PUBLIC[9]}
         def device(progress=None, players=None, at='', **k):
             v = g.context.browser.new_context(accept_downloads=True, **{'viewport': {'width': 390, 'height': 760}, **k}).new_page(); v.set_default_timeout(15000)
