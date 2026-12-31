@@ -579,6 +579,46 @@ const beanbag=r=>{dot(0,0,r,'#8f5fd0');line([[-r*.6,-r*.4],[r*.6,r*.4]],'#ffcb2e
 const wheelTurn=()=>{wheel(14,4,0);c.strokeStyle='#26113b';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(0,0,21,-1.2,.6);c.stroke();shape([[21,16],[10,12],[22,5]],'#26113b')};
 /* the roller coaster: pixels in a meter, and where a height is on the stage */
 const HILL=13.6,hillY=h=>434-h*HILL;
+/* ---- the chemistry kitchen ---- */
+/* a glass with its bottom middle at x,b: width, height, how full, color */
+const tumbler=(x,b,w,h,q,f,n=0)=>{const P=u=>w/2*(.84+.16*u);shape([[x-P(0),b],[x+P(0),b],[x+P(1),b-h],[x-P(1),b-h]],'#ffffff38');if(q>0){shape([[x-P(0)+4,b-4],[x+P(0)-4,b-4],[x+P(q)-4,b-h*q],[x-P(q)+4,b-h*q]],f);oval(x,b-h*q,P(q)-4,w*.055,'#ffffff60')}n&&n();line([[x-P(1),b-h],[x-P(0),b],[x+P(0),b],[x+P(1),b-h]],'#ffffffe0',Math.max(3,w*.04));line([[x-P(.8)+w*.13,b-h*.82],[x-P(.3)+w*.13,b-h*.3]],'#ffffff90',Math.max(2,w*.035))};
+/* a kitchen scale. Things stand on y. s is what it shows */
+const kscale=(x,y,s)=>{shape([[x-96,y+10],[x+96,y+10],[x+118,y+96],[x-118,y+96]],'#e5301c');rect(x-130,y,260,16,'#e9eef4',8);rect(x-84,y+28,168,54,'#2b1240',10);text(s,x,y+68,'#8bf0cc',38)};
+const bench=(a,b)=>{sky(a,b);rect(0,420,W,80,'#a8642a');rect(0,420,W,12,'#c9803a')};
+const sugarCube=s=>{shape([[-s,-s*.5],[0,-s],[s,-s*.5],[0,0]],'#fff');shape([[-s,-s*.5],[0,0],[0,s],[-s,s*.5]],'#e3e7f2');shape([[s,-s*.5],[0,0],[0,s],[s,s*.5]],'#c7cde0')};
+const lemonPic=r=>{oval(0,0,r*1.15,r*.86,'#f5c400');shape([[r*.95,-r*.35],[r*1.45,0],[r*.95,r*.35]],'#f5c400');oval(0,0,r*.92,r*.7,'#fff8c9');for(let i=0;i<8;i++){const a=i*T/8+.2;shape([[Math.cos(a)*r*.12,Math.sin(a)*r*.1],[Math.cos(a-.3)*r*.78,Math.sin(a-.3)*r*.58],[Math.cos(a+.3)*r*.78,Math.sin(a+.3)*r*.58]],'#ffe14d')}};
+/* an open paper box of baking soda */
+const sodaBox=s=>lay(0,0,s,()=>{rect(-20,-26,40,54,'#ff8a3d',4);shape([[-20,-26],[-28,-38],[-6,-34],[0,-26]],'#ffb27a');shape([[20,-26],[28,-38],[6,-34],[0,-26]],'#ffb27a');rect(-14,-10,28,24,'#fff3d1',4);oval(0,6,10,4,'#fff');oval(0,2,5,4,'#fff');line([[-10,20],[10,20]],'#fff3d1',4)});
+/* a bottle standing on 0,0: color of what is inside, and of its label */
+const flask=(s,f,l='#fff')=>lay(0,0,s,()=>{rect(-20,-56,40,56,'#ffffff90',9);rect(-16,-46,32,42,f,6);rect(-8,-76,16,24,'#ffffff90',4);rect(-10,-82,20,12,'#2b1240',4);rect(-16,-38,32,20,l,2)});
+const magPic=(s=1)=>lay(0,0,s,()=>magnet(1));
+const funnel=(s,q=0)=>lay(0,0,s,()=>{shape([[-34,-26],[34,-26],[6,14],[-6,14]],'#fffdf5');for(const x of[-18,0,18])line([[x,-24],[x*.2,10]],'#d9cfb8',2);if(q)shape([[-24*q,-10-6*q],[24*q,-10-6*q],[5,10],[-5,10]],'#d9a95a');line([[-36,-26],[-7,15],[-7,28]],'#8fb4d0',4);line([[36,-26],[7,15],[7,28]],'#8fb4d0',4)});
+const bubbles=(x,y,w,h,n,f='#ffffffd0',v=60)=>{for(let i=0;i<n;i++){const u=((calm?.3:time*v/100)+i*.618)%1;dot(x+(i*37%100/100-.5)*w,y-u*h,3+i%4*2,f)}};
+const eggPic=u=>{/* u: how cooked, 0 to 1 */curve([[-62,6],[-70,-34,-16,-32],[20,-46,54,-22],[80,4,44,24],[4,42,-26,28],[-58,28,-62,6]],u<.02?'#e9f0f0a0':`rgba(255,255,255,${.6+u*.4})`);dot(2,-4,20,mix([255,170,20],[255,205,70],u));oval(-4,-11,6,4,'#ffffffb0',-.4)};
+const breadPic=u=>{const f=mix([245,220,170],[150,86,34],u),e=mix([200,140,80],[96,50,20],u);curve([[-46,34],[-46,-6,-54,-10],[-58,-44,0,-44],[58,-44,54,-10],[46,-6,46,34],[0,40,-46,34]],e);curve([[-38,28],[-38,-8,-45,-14],[-46,-36,0,-36],[46,-36,45,-14],[38,-8,38,28],[0,32,-38,28]],f)};
+const butterPic=u=>{oval(0,24,30+u*44,5+u*12,u>.05?'#ffd94a':'#ffd94a00');if(u<1){const h=48*(1-u);rect(-32,24-h,64,h,'#ffe27a',5);rect(-32,24-h,64,Math.min(12,h),'#fff3b8',5)}};
+const COOK=[butterPic,eggPic,breadPic];
+/* a frying pan on a burner, with the middle of its floor at 0,0 */
+const panPic=()=>{line([[100,6],[210,-14]],'#2b1240',20);line([[106,5],[204,-13]],'#5b3a86',9);oval(0,8,122,40,'#2b1240');oval(0,0,122,38,'#4a4f63');oval(0,4,106,30,'#6d748c')};
+const chocPic=u=>{oval(0,8,40+u*52,10+u*16,'#5a2d14');if(u<1){const h=44*(1-u);for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=-52+i*36,y=8-h+j*h/2;rect(x,y,33,h/2-2,'#7a4020',4);rect(x+5,y+3,23,Math.max(1,h/2-11),'#96552e',3)}}else oval(-20,2,22,5,'#96552e',-.2)};
+/* a nail, head up. r: how rusty */
+const nailPic=(s,r=0)=>lay(0,0,s,()=>{const f=mix([160,172,188],[176,84,34],r),l=mix([225,232,240],[214,120,58],r);shape([[-6,-60],[6,-60],[6,46],[0,62],[-6,46]],f);line([[-2,-54],[-2,42]],l,3);rect(-17,-68,34,10,f,4);if(r>.2)for(let i=0;i<9;i++)dot((i*7%11)-5,-50+i*11,2+r*2.5,i%2?'#8a3a14':'#e08a4a')});
+/* three jars for the nail: dry air, no air, water and air */
+const jarPic=(i,r=0)=>{const w=62;if(i===1){rect(-w+5,-112,w*2-10,108,'#9fd4f0c0',10);rect(-w+5,-134,w*2-10,24,'#ffd23dd0',4)}if(i===2)rect(-w+5,-66,w*2-10,62,'#9fd4f0c0',10);lay(0,i===1?-56:-72,1,()=>nailPic(i===1?.74:.92,r),.16);c.strokeStyle='#ffffffe0';c.lineWidth=5;c.beginPath();c.roundRect(-w,-150,w*2,150,14);c.stroke();rect(-w-4,-166,w*2+8,18,i===0?'#e5301c':'#8d97a6',6);if(i===2)for(const x of[-34,0,34])dot(x,-157,5,'#2b1240')};
+/* a bike standing on 0,0. p: how much of the frame is painted, from the back. r: how rusty the rest is */
+const bikePic=(s,p,r)=>lay(0,0,s,()=>{for(const x of[-84,84]){c.strokeStyle='#2b1240';c.lineWidth=11;c.beginPath();c.arc(x,-54,48,0,T);c.stroke();for(let i=0;i<8;i++)line([[x,-54],[x+Math.cos(i*T/8)*42,-54+Math.sin(i*T/8)*42]],'#dfe5ee',2)}
+ const F=[[[-84,-54],[-10,-54]],[[-84,-54],[-34,-126]],[[-34,-126],[-10,-54]],[[-38,-118],[60,-126]],[[-10,-54],[62,-116]],[[84,-54],[54,-146]]],X=-90+p*190,go=(f,w)=>{for(const l of F)line(l,f,w)};
+ c.save();c.beginPath();c.rect(X,-200,400,260);c.clip();go(mix([128,140,156],[150,70,28],r),13);go(mix([214,222,232],[208,112,50],r),5);if(r>.15)for(const l of F)for(let i=0;i<5;i++){const u=(i+.5)/5;dot(l[0][0]+(l[1][0]-l[0][0])*u+i%2*4,l[0][1]+(l[1][1]-l[0][1])*u,2+r*5,i%2?'#7a3412':'#e0904a')}c.restore();
+ if(p>0){c.save();c.beginPath();c.rect(-300,-200,300+X,260);c.clip();go('#1f5fae',13);go('#6fb0ff',5);c.restore()}
+ dot(-10,-54,12,'#2b1240');rect(-58,-140,46,12,'#2b1240',6);line([[54,-146],[76,-158],[90,-148]],'#2b1240',9)});
+const brush=(s,f='#2f7fd6')=>lay(0,0,s,()=>{rect(-7,-52,14,36,'#c9803a',5);rect(-15,-20,30,14,'#aab4c2',3);shape([[-14,-6],[14,-6],[11,20],[0,28],[-11,20]],f)});
+/* sugar crystals on a string. s: size of one crystal, n: how many */
+const gems=(s,n,h=150)=>{line([[0,-h/2-60],[0,h/2]],'#c9a36a',5);for(let i=0;i<n;i++){const y=-h/2+h*(i+.5)/n,x=(i%2?1:-1)*s*.45;lay(x,y,1,()=>{shape([[-s*.7,-s*.4],[0,-s],[s*.7,-s*.4],[s*.7,s*.5],[0,s],[-s*.7,s*.5]],'#e6f4ff');shape([[-s*.7,-s*.4],[0,-s],[0,0]],'#fff');shape([[0,0],[s*.7,-s*.4],[s*.7,s*.5]],'#b4d4f0');shape([[0,0],[s*.7,s*.5],[0,s]],'#93bde4')},i*.9)}};
+const soapPic=s=>lay(0,0,s,()=>{rect(-19,-32,38,60,'#35b883',11);rect(-8,-46,16,16,'#fff',3);rect(-4,-54,8,9,'#e5301c',2);rect(-13,-16,26,28,'#fff',6);dot(-3,0,7,'#8fd8f8');dot(6,-6,4,'#8fd8f8')});
+const plate=(s,g=0,n=0)=>lay(0,0,s,()=>{dot(0,4,150,'#00000030');dot(0,0,150,'#fff');dot(0,0,112,'#e4ebf4');dot(0,0,106,'#f6f9fc');for(let i=0;i<Math.round(g*22);i++){const a=i*2.4,q=Math.sqrt((i+.5)/22)*112;oval(Math.cos(a)*q,Math.sin(a)*q,17+i%4*4,13+i%3*4,i%2?'#e8a72cd0':'#f2c14ed0',i)}n&&n()});
+/* purple cabbage juice, from pink with acid to green with base. a: 0 to 10 */
+const JUICE=[[232,60,120],[226,64,140],[204,66,160],[172,68,176],[142,66,186],[118,66,190],[98,74,196],[72,92,204],[48,124,206],[36,154,186],[42,168,150]];
+const juice=a=>{const i=Math.min(9,Math.floor(clamp(a,0,10)));return mix(JUICE[i],JUICE[i+1],a-i)};
 const M=[
 {id:'meet',name:'Meet Pop',title:'Meet Pop',ic:'<path d="M3 17h5M32 17h5" stroke="#2b1240" stroke-width="4" stroke-linecap="round"/><circle cx="13" cy="20" r="8" fill="#dff7ff" stroke="#2b1240" stroke-width="4"/><circle cx="27" cy="20" r="8" fill="#dff7ff" stroke="#2b1240" stroke-width="4"/>',
  goals:["Find three tiny living things with the goggles.", "Put the goggles on Pop."],point:["gx", "gx"],
@@ -1426,6 +1466,305 @@ const M=[
   /* the two kinds of energy share the height of the start */
   const top=run||z.run===2?z.top:z.h1,P=clamp(h(z.x)/top,0,1),F=Math.max(24,13/k),wide=F*8.9;rect(790-wide,16,wide,176,'#2b1240',18);for(const[i,t,q,f]of[[0,'potential',P,'#57d6ff'],[1,'kinetic',1-P,'#ffcb2e']]){const X=790-wide*(i?.25:.72),l=26+top*3.8;rect(X-24,150-l,48,l,'#ffffff24',8);if(q>.02)rect(X-24,150-l*q,48,l*q,f,8);text(t,X,180,'#fff',24)}
   read(z.run?`${Math.max(0,h(z.x)).toFixed(0)} m high, ${Math.abs(run?z.v:0).toFixed(0)} m/s`:`First hill ${V('h1')} m${z.trap?`, ${z.trap} m/s at the bottom`:z.two?'':`, second hill ${z.h2} m`}`)}},
+{id:'powder',name:'Test it',title:'Mystery powders',ic:'<path d="M4 21h32c0 9-7 14-16 14S4 30 4 21z" fill="#4b96f0" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M9 21c2-9 20-9 22 0z" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M20 3v5" stroke="#e39a12" stroke-width="4" stroke-linecap="round"/>',
+ goals:["Find the powder that fizzes in vinegar.", "Find the powder that makes water cloudy."],point:["go", "lq"],
+ intro:"Welcome to my kitchen lab! Chemistry is the science of what things are made of, and how they change. Today, we have a mystery to solve.",
+ say:["These three white powders are salt, baking soda and cornstarch, but the labels fell off! Baking soda fizzes in vinegar. Which bowl is it in?", "I cleaned the bowls and mixed them up. Now find the cornstarch. It does not vanish in water. It turns the water cloudy, like milk."],
+ hint:["Choose vinegar. Then test the bowls, one after another, and look for bubbles.", "Choose water, and test each bowl. Two powders vanish. One makes the water look like milk."],
+ done:["Bubbles! That is baking soda. Only one of the three powders fizzes in vinegar.", "Cloudy, like milk! That is cornstarch. Its tiny grains float in the water, but they do not dissolve."],
+ wrong:"Not quite. All three powders were white. What did you have to do to tell them apart?",
+ recap:"So remember: every material has its own properties. When things look the same, a test can tell you what they are.",
+ q:'Two powders look exactly the same. How can a scientist tell them apart?',o:['By guessing','By testing what each one does','By choosing the prettier one'],a:1,why:'Each material does its own thing in a test, like fizzing or dissolving.',
+ home:'With a grown-up, put a little salt, baking soda and cornstarch in three cups. Drip vinegar on each one. Which one fizzes? Do not taste them, because scientists never taste a test.',
+ gu:'Test it: finding out what a material is by its properties. Salt and baking soda both dissolve in water, but only baking soda fizzes in vinegar. Tell children never to taste or test unknown powders, and keep them away from cleaning products.',
+ cm:{r:[['The powder is vanishing in the water. It could be salt or baking soda.','No bubbles. This one just vanishes, so it is salt.'],['It vanished in the water. It could be salt or baking soda.','Look at it fizz! This one is baking soda.'],['The water looks like milk! This one is cornstarch.','No bubbles, and it turned cloudy. This one is cornstarch.']]},
+ ctl:()=>pick('bo',['Red bowl','Blue bowl','Green bowl'],0)+pick('lq',['Water','Vinegar'],0)+'<button class="big" id="go">Drip it in</button>',
+ step(n){z={two:n,b:0,l:0,x:200,t:-1,at:0,d:n?[1,0,2]:[0,2,1],m:[null,null,null]};setPick('bo',0);setPick('lq',0)},
+ init(){this.step(0);onpick('bo',i=>{z.b=i});onpick('lq',i=>{z.l=i});$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.at=z.b;z.m[z.b]={l:z.l,t:0};for(let i=0;i<4;i++)tone(700-i*40,.08,.05,'sine',.12+i*.16)}},
+ draw(dt){const m=this.cm,P=[200,400,600],K=(d,l)=>d===2?2:d===1&&l?3:1;
+  if(z.t>=0&&z.t<1){z.t=Math.min(1,z.t+dt*.62);z.m[z.at].t=clamp((z.t-.3)/.6,0,1);if(z.t>=1){const d=z.d[z.at],l=z.m[z.at].l;if(!z.two&&d===1&&l)win(0);if(z.two&&d===2)win(1);tell(m.r[d][l])}}
+  ease('x',P[z.t>=0&&z.t<1?z.at:z.b],9,dt);bench('#8fd3e8','#e9f9fb');rect(0,60,W,14,'#c9803a',4);for(const[x,f]of[[90,'#e5604a'],[150,'#ffcb2e'],[700,'#35b883']]){rect(x-22,8,44,52,f,7);rect(x-18,2,36,12,'#fff',4)}
+  P.forEach((x,i)=>{const s=z.m[i],q=s?s.t:0,d=z.d[i],e=s?K(d,s.l):0,f=['#d9432b','#2f7fd6','#2f9e66'][i],l=['#ff8a70','#8fc4ff','#8be0bd'][i],w=s&&s.l?'#f3e2a4':'#a6dcf5';
+   curve([[x-84,330],[x-78,420,x-30,424],[x+30,424],[x+78,420,x+84,330]],f);oval(x,330,86,25,l);oval(x,331,77,20,f);
+   if(q>0){oval(x,333,74*Math.min(1,q*2),18*Math.min(1,q*2),w);if(e===2){c.globalAlpha=q;oval(x,333,74,18,'#fff');oval(x-14,331,40,8,'#e4ebf4');c.globalAlpha=1}}
+   const h=e===2?1-q*.95:e?1-q:1;if(h>.03){curve([[x-60*(.4+h*.6),334],[x-20,334-88*h,x,334-56*h],[x+24,334-84*h,x+60*(.4+h*.6),334],[x,350,x-60*(.4+h*.6),334]],'#fff');for(let j=0;j<12;j++){const a=x-34+j*31%68,b=332-(j*17%30)*h;d===0?rect(a,b,5,5,j%2?'#c9d3e6':'#e6ecf6',1):dot(a,b,1.6,'#d8deea')}}
+   if(e===3&&q>0){for(let j=0;j<16;j++)dot(x-62+j*8.4,326-Math.sin(j*1.7+(calm?0:time*6))*7*q-q*10,(8+j%3*4)*q,'#fff');bubbles(x,318,110,70*q,12)}
+   if(e===1&&q>.9)line([[x-30,332],[x-6,328],[x+18,333]],'#ffffffc0',3);if(z.b===i&&!(z.t>=0&&z.t<1))shape([[x-13,456],[x+13,456],[x,438]],'#ffcb2e')});
+  const l=z.t>=0&&z.t<1?z.m[z.at].l:z.l,f=l?'#e8c04a':'#4aa8dd';lay(z.x,150,1,()=>{rect(-9,-10,18,74,'#ffffffb0',7);rect(-6,8,12,54,f,5);shape([[-8,62],[8,62],[3,86],[-3,86]],'#ffffffd0');curve([[-13,-8],[-24,-56,0,-60],[24,-56,13,-8]],'#e5301c');rect(-15,-14,30,10,'#a82a14',4)});
+  if(z.t>=0&&z.t<.8)for(let i=0;i<4;i++){const u=z.t*3.4-i*.55;if(u>0&&u<1)lay(z.x,244+u*76,1,()=>drop(8,f))}
+  pip(c,738,440,.95,z.m.some((s,i)=>s&&s.t>=1&&K(z.d[i],s.l)>1));const s=z.m[z.b];read(`${['Red','Blue','Green'][z.b]} bowl${!s||s.t<1?', '+['water','vinegar'][z.l]:': '+['','it vanished','cloudy','bubbles'][K(z.d[z.b],s.l)]}`)}},
+{id:'sugar',name:'Stir it',title:'The vanishing sugar',ic:'<path d="M9 5h22l-3 30H12z" fill="#dff4ff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M11 16h18l-2 17H13z" fill="#4db5e8"/><path d="M15 20l5-3 5 3v6l-5 3-5-3z" fill="#fff" stroke="#2b1240" stroke-width="2.5" stroke-linejoin="round"/>',
+ goals:["Make the sugar cube vanish in less than 30 seconds.", "Hide sugar in the water until the scale shows 220 grams."],point:["tw", "cb"],
+ intro:"Watch closely. I am going to make a sugar cube disappear, and it is not a magic trick. It is chemistry!",
+ say:["When sugar breaks into bits too small to see, we say it dissolves. Choose how warm the water is, and if you will stir. Can the cube vanish in less than 30 seconds?", "Is the sugar really gone? Let's ask the scale. The water weighs 200 grams. Add sugar cubes until the scale shows 220."],
+ hint:["Warm water and stirring both help. Try the two together.", "Each cube weighs 4 grams. Keep adding cubes, and watch the number."],
+ done:["Quick! In warm water, the water particles move faster and pull the sugar apart. Stirring brings fresh water to the cube.", "You cannot see the sugar, but the scale can feel it. All 20 grams are still in there."],
+ wrong:"Not quite. Think about the scale. What happened to the number when the sugar vanished?",
+ recap:"So remember: when sugar dissolves, it does not disappear. It breaks into pieces too small to see, and its weight stays.",
+ q:'A cube of sugar dissolves in a glass of water. Where is the sugar now?',o:['It is gone forever','It turned into water','It is still in the water, in tiny pieces'],a:2,why:'The water tastes sweet and weighs more, because all the sugar is still there.',
+ home:'Put a sugar cube in a glass of cold water, and one in a glass of warm tap water. Do not stir. Which one vanishes first? This one is safe to taste, if your glasses are clean.',
+ gu:'Stir it: dissolving, and why weight stays the same. A sugar cube is counted as 4 grams. The times come from a simplified model, and real cubes vary. Use warm tap water at home, not boiling water.',
+ cm:{c:'That took a while. Would warmer water help?',s:'Warm water helps, but the water around the cube is standing still.',b:'Still a bit slow. Make the water warmer.',f:'Whoosh! It vanished so fast.',a:'The cube is vanishing, but look at the number. It went up!',o:'Too heavy! Take some sugar out.'},
+ ctl:()=>'<div class="set" id="c0">'+slider('tw','Water: cold to warm',5,60,10,5)+pick('st',['Leave it still','Stir it'],0)+'<button class="big" id="go">Drop the cube in</button></div><div class="set" id="c1" hidden>'+slider('cb','Sugar cubes: 0 to 8',0,8,0)+'</div>',
+ step(n){z={two:n,st:0,t:-1,s:0,to:0,d:0,w:10};$('c0').hidden=n>0;$('c1').hidden=n<1;$('tw').value=10;$('cb').value=0;setPick('st',0)},
+ init(){const m=this.cm;this.step(0);const off=()=>{if(z.t>=1)z.t=-1};$('tw').oninput=off;onpick('st',i=>{z.st=i;off()});$('cb').oninput=()=>{if(V('cb')>5)say(m.o);else if(V('cb')>0)say(m.a)};
+  $('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.to=Math.round(300*Math.exp(-(V('tw')-5)*.022)/(z.st?5:1));tone(900,.06,.05,'sine');tone(300,.16,.06,'sine',.12)}},
+ draw(dt){const m=this.cm,X=400,B=300,run=z.t>=0&&z.t<1;
+  if(run){z.t=Math.min(1,z.t+dt/2.8);if(z.t>=1){const ok=z.to<30;if(ok)win(0);tell(ok?m.f:!z.st?V('tw')<35?m.c:m.s:m.b)}}
+  if(z.two){const n=V('cb');z.d=n<z.d?n:Math.min(n,z.d+dt*1.1);hold(1,z.d===5&&n===5,dt)}
+  bench('#ffc9a3','#fff0dc');rect(40,60,150,190,'#fff',10);rect(52,72,126,166,'#9fdcf5',5);lay(140,116,1,()=>sun(20));curve([[52,238],[52,196],[110,170,178,204],[178,238]],'#7cc168');
+  const T0=z.two?20:V('tw'),wm=(T0-5)/55,g=z.two?Math.round(200+4*Math.min(V('cb'),Math.ceil(z.d))):z.t>=0?204:200;kscale(X,B,g+' g');
+  const f=mix([92,176,232],[150,214,240],wm),p=z.t<0?0:clamp((z.t-.14)/.86,0,1),stir=!z.two&&z.st;
+  tumbler(X,B,170,210,.78,f,()=>{const n=z.two?z.d*22:p*46;for(let i=0;i<n;i++){const a=(calm?0:time*(.2+wm*.6+(stir&&run?3:0)))+i*2.4;dot(X+Math.cos(a)*(12+i*29%52),B-18-i*37%130+Math.sin(a*1.3)*6,2.6,'#ffffffd0')}
+   if(z.two){const n=Math.ceil(z.d),u=z.d-Math.floor(z.d)||1;if(z.d<V('cb'))lay(X,B-28,1,()=>sugarCube(24*(1-u)))}
+   else if(z.t>=0&&p<1){const y=z.t<.14?B-200+z.t/.14*170:B-30;lay(X+(stir&&run?Math.sin(time*9)*14:0),y,1,()=>sugarCube(26*(1-p)**.6))}});
+  if(!z.two&&z.t<0)lay(X,46,1,()=>sugarCube(26));if(stir)lay(X+20+(run&&!calm?Math.sin(time*9)*26:0),B-34,1,()=>spoon(0),.16);
+  if(wm>.3&&!calm)for(let i=0;i<3;i++){const q=[];for(let j=0;j<6;j++)q.push([X-46+i*46+Math.sin(time*2+j*.9+i)*6,B-216-j*9]);line(q,`rgba(255,255,255,${wm*.8})`,7)}
+  if(!z.two){rect(540,70,250,104,'#2b1240',18);text(z.t<0?'0 s':Math.round(z.to*z.t)+' s',665,122,z.t>=1&&z.to<30?'#8bf0cc':'#ffcb2e',46);text('goal: under 30 s',665,158,'#fff',22);}
+  else{rect(540,70,250,104,'#2b1240',18);text('220 g',665,122,'#ffcb2e',46);text('the goal',665,158,'#fff',22);for(let i=0;i<8;i++)if(i>=V('cb'))lay(80+i%4*46,384-(i>>2)*42,1,()=>sugarCube(20))}
+  pip(c,672,440,1.2,z.two?z.d===5:z.t>=1&&z.to<30);read(z.two?`${V('cb')} ${V('cb')===1?'cube':'cubes'}, ${g} grams`:`Water ${T0} degrees, ${z.t>=1?`vanished in ${z.to} s`:z.st?'stirring':'still'}`)}},
+{id:'unmix',name:'Sort it',title:'Un-mix it',ic:'<path d="M5 6h30L23 22v8h-6v-8z" fill="#fffdf5" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M11 11h18l-8 10h-2z" fill="#d9a95a"/><path d="M20 33v4" stroke="#2f8fd6" stroke-width="4" stroke-linecap="round"/>',
+ goals:["Take the iron bits out of the mixture.", "Get the salt back from the sand."],point:["t0", "t1"],
+ intro:"Oops! I dropped sand, salt and tiny bits of iron into one bowl. It is a mixture, which means they are together, but each one is still itself.",
+ say:["Picking out every little piece would take all day. Choose a tool. Which one can pull out just the iron?", "Now only sand and salt are left. Salt dissolves in water, but sand does not. Use the tools in the right order, and get clean, dry salt."],
+ hint:["Iron is a metal with a special power. What pulls on iron?", "First add water, so the salt hides in it. Then pour it through the paper filter. Last, let the Sun dry the water."],
+ done:["Click, click, click! Iron sticks to a magnet, but sand and salt do not.", "You did it! The filter caught the sand. Then the water dried up into the air, and left the salt behind."],
+ wrong:"Not quite. Think about the salty water. What went away in the sunshine, and what stayed?",
+ recap:"So remember: in a mixture, nothing new is made. You can take it apart again, if you know how each part behaves.",
+ q:'How can you get the salt out of salty water?',o:['Let the water dry up','Pour it through a filter','Use a magnet'],a:0,why:'The water goes into the air, and the salt stays. A filter does not work, because dissolved salt slips through with the water.',
+ home:'Stir a spoon of salt into a little warm water. Pour it on a dark plate, and leave it in a sunny window for a day or two. What is left on the plate?',
+ gu:'Sort it: mixtures, and taking them apart with a magnet, a filter and evaporation. Salt from this experiment should not be eaten, because the sand was not clean.',
+ cm:{f0:'All the dry bits stay on the paper. The filter needs water to help.',s0:'The bits get warm, but they are still all mixed up.',w:'The salt is dissolving. Now it is hiding in the water.',f1:'Nothing falls through. Both of them are dry.',s1:'There is no water to dry yet.',s2:'The water dried up, but now the sand and the salt are mixed again.',ok:'The sand stays on the paper. The salt went through with the water!',a:'The salt is already in water. What comes next?'},
+ ctl:()=>'<div id="c0">'+pick('t0',['Paper filter','Magnet','Sunshine'],-1)+'</div><div id="c1" hidden>'+pick('t1',['Sunshine','Add water','Paper filter'],-1)+'</div>',
+ step(n){z={two:n,on:-1,t:1,w:0,s:0,f:0,d:0,sun:0,mx:640,my:120,i:0,go:0};$('c0').hidden=n>0;$('c1').hidden=n<1;setPick('t0',-1);setPick('t1',-1)},
+ init(){const m=this.cm;this.step(0);onpick('t0',i=>{if(z.i>=1)return;if(z.t<1){setPick('t0',z.on);return}z.on=i;z.t=0;tone(300,.15,.05)});
+  onpick('t1',i=>{if(z.s===3)return;if(z.t<1){setPick('t1',z.on);return}z.on=i;z.t=0;tone(300,.15,.05);z.go=z.s===0?i===1?1:0:z.s===1?i===2?2:i===0?9:0:z.s===2&&i===0?3:0;
+   if(!z.go)tell(z.s===2?i===2?m.ok:m.a:z.s===1?m.a:i===2?m.f1:m.s1)})},
+ draw(dt){const m=this.cm;if(z.t<1){z.t=Math.min(1,z.t+dt/(z.two?2:1.8));const u=z.t;
+   if(!z.two){if(z.on===1)z.i=clamp((u-.35)/.5,0,1);if(u>=1){if(z.on===1){z.i=1;win(0)}else tell(z.on?m.s0:m.f0)}}
+   else{if(z.go===1)z.w=u;if(z.go===2)z.f=u;if(z.go===3)z.d=u;if(z.go===9)z.w=1-u;if(u>=1){if(z.go===1){z.s=1;tell(m.w)}if(z.go===2){z.s=2;tell(m.ok)}if(z.go===3){z.s=3;win(1)}if(z.go===9){z.s=0;tell(m.s2)}z.go=0}}}
+  const sunOn=z.t<1&&(z.two?z.on===0&&z.go:z.on===2)||z.two&&z.s===3;ease('sun',sunOn?1:0,5,dt);
+  sky(mix([124,190,226],[255,206,110],z.sun*.8),mix([226,246,250],[255,246,210],z.sun*.8));rect(0,420,W,80,'#a8642a');rect(0,420,W,12,'#c9803a');lay(690,30+z.sun*50,1,()=>sun(30+z.sun*14));
+  const G=(X,Y,w,n,q,o)=>{for(let i=0;i<n;i++){const a=X+((i*i*7+i*31)%101/50-1)*w*(1-i%7*.05),b=Y-(i*i*3+i*37)%101/100*q;o(a,b,i)}};
+  const sand=(a,b,i)=>dot(a,b,4.5,i%3?'#d9a95a':'#b98435'),salt=(a,b)=>rect(a-3,b-3,7,7,'#fff',1.5);
+  const X=z.two?230:330,bw=z.two?120:160;
+  /* the bowl */
+  curve([[X-bw-14,270],[X-bw,420,X-bw*.4,420],[X+bw*.4,420],[X+bw,420,X+bw+14,270]],'#ffffff50');
+  if(!z.two||z.s<2){const out=z.go===2?z.f:0;c.globalAlpha=1-out;if(z.w>0)curve([[X-bw-6+(1-z.w)*30,410-z.w*100],[X-bw,414,X-bw*.4,414],[X+bw*.4,414],[X+bw,414,X+bw+6-(1-z.w)*30,410-z.w*100]],'#6fc1f0b0');G(X,404,bw*.72,110,56,sand);const sa=z.two?z.go===9?1-z.w:z.s===0?1-z.w:0:1;c.globalAlpha=sa*(1-out);if(sa>0)G(X+4,398,bw*.7,54,58,salt);c.globalAlpha=1}
+  if(!z.two){const over=z.on===1&&z.t<1||z.i>=1,u=z.i;ease('mx',over?z.i>=1&&z.t>=1?600:X:600,7,dt);ease('my',over?z.i>=1&&z.t>=1?190:200:170,7,dt);
+   for(let i=0;i<46;i++){const a=X+((i*i*5+i*43)%101/50-1)*bw*.68,b=398-(i*i*3+i*29)%101/100*56,p=clamp(u*1.6-i/46*.6,0,1),A=z.mx+((i%2?1:-1)*(28+i%5*5)),B=z.my+46+(i%6)*5;dot(a+(A-a)*p,b+(B-b)*p,4.5,i%2?'#2b2f42':'#5d6675')}
+   lay(z.mx,z.my,1,()=>magPic(1.7));if(z.on===0&&z.t<1){lay(X,190,1,()=>funnel(2.4,.8))}}
+  line([[X-bw-14,270],[X-bw-8,330]],'#ffffffd0',6);line([[X-bw-20,270],[X+bw+20,270]],'#ffffffd0',7);
+  if(z.two){/* the dish under the filter */
+   const fx=520,fo=z.s>=2||z.go===2,dq=z.go===2?z.f:z.s>=2?1:0;if(fo&&z.d<.3||z.on===2&&z.t<1){lay(fx,250-(z.d>0?z.d*300:0),1,()=>funnel(2.6,dq));if(z.go===2)for(let i=0;i<3;i++)lay(fx,330+((calm?.4:time*1.6)+i/3)%1*60,1,()=>drop(7,'#4aa8dd'))}
+   curve([[fx-120,384],[fx-108,422,fx-60,422],[fx+60,422],[fx+108,422,fx+120,384]],'#5b3a86');oval(fx,385,120,17,'#7a52ad');const wq=dq*(1-z.d);if(wq>0)oval(fx,387,108*Math.sqrt(wq),13*Math.sqrt(wq),'#6fc1f0');if(z.d>0){c.globalAlpha=z.d;for(let i=0;i<60;i++)rect(fx-3+Math.cos(i*2.4)*Math.sqrt(i/60)*86,383+Math.sin(i*2.4)*Math.sqrt(i/60)*10,8,8,i%3?'#fff':'#dfe9f7',1.5);c.globalAlpha=1}
+   if(z.go===3||z.go===9)for(let i=0;i<5;i++){const x0=(z.go===3?fx:X)-70+i*35,q=[];for(let j=0;j<6;j++)q.push([x0+Math.sin((calm?0:time*3)+j*.9+i)*7,(z.go===3?368:290)-j*14-z.t*40]);line(q,'#ffffffb0',7)}
+   if(z.go===1)lay(X+118,180,1,()=>pail(1.3,0),-1.1),line([[X+58,206],[X+40,330]],'#6fc1f0',16)}
+  pip(c,720,448,1.05,z.two?z.s===3:z.i>=1);read(z.two?['Sand and dry salt','Sand in salty water','Salty water, no sand','Clean, dry salt'][z.s]:z.i>=1?'Sand and salt':'Sand, salt and iron')}},
+{id:'fizz',name:'Fizz it',title:'Fizzy volcano',ic:'<path d="M3 36l12-20h10l12 20z" fill="#a8642a" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M14 17c1 6 3 3 5 9 2-5 5-2 7-9z" fill="#ff5a3d" stroke="#2b1240" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="8" r="4" fill="#ff8a70" stroke="#2b1240" stroke-width="2.5"/><circle cx="24" cy="6" r="4.5" fill="#ff8a70" stroke="#2b1240" stroke-width="2.5"/>',
+ goals:["Make the foam spill over the top.", "Make a fizz with nothing left over."],point:["so", "vi"],
+ intro:"I built a volcano! There is no fire inside, only chemistry. We need two things from the kitchen: baking soda and vinegar.",
+ say:["When baking soda and vinegar meet, they make something new: a gas! Choose how much of each, and press the button. Can you make the foam spill over the top?", "This time, there are 4 spoons of baking soda in the volcano. How much vinegar will use up all of it, with no vinegar left over?"],
+ hint:["You need lots of both. Slide the baking soda up, and the vinegar too.", "Each spoon of baking soda needs about 1 cup of vinegar. Count the spoons."],
+ done:["Whoosh! The gas is called carbon dioxide. It makes bubbles, and the bubbles push the foam out.", "Perfect match! All the baking soda and all the vinegar changed into new things. Nothing was left to fizz."],
+ wrong:"Not quite. Think about the bubbles. Were they there before you mixed the two?",
+ recap:"So remember: when baking soda and vinegar mix, they change into something new. Scientists call that a chemical reaction.",
+ q:'What are the bubbles in the volcano made of?',o:['Air from the room','Boiling water','A new gas, made by the mix'],a:2,why:'Baking soda and vinegar react, and make a gas called carbon dioxide.',
+ home:'With a grown-up, put a cup in the sink. Add a spoon of baking soda and a little dish soap. Then pour in some vinegar, and watch it grow! Leave the cup open, and never put a lid on the fizz.',
+ gu:'Fizz it: a chemical reaction that makes a new gas, carbon dioxide. One tablespoon of baking soda needs a little less than one cup of vinegar, so one to one is rounded. Real volcanoes work differently: hot melted rock and gas push up from below. Never let children mix cleaning products.',
+ cm:{l:'A little fizz, but it stays inside. Use more of both.',s:'There is baking soda left. It ran out of vinegar.',v:'There is vinegar left. It ran out of baking soda.',b:'What an eruption!'},
+ ctl:()=>'<div id="c0">'+slider('so','Baking soda: 1 to 5 spoons',1,5,1)+'</div>'+slider('vi','Vinegar: 1 to 5 cups',1,5,1)+'<button class="big" id="go">Pour the vinegar</button>',
+ step(n){z={two:n,t:-1,f:0,n:0};$('so').value=n?4:1;$('vi').value=1;$('c0').hidden=n>0},
+ init(){this.step(0);const off=()=>{if(z.t>=1){z.t=-1;z.f=0}};$('so').oninput=$('vi').oninput=off;$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.f=0;z.s=V('so');z.v=V('vi');z.n=Math.min(z.s,z.v);tone(180,.6,.05,'sawtooth');for(let i=0;i<5;i++)tone(300+i*90,.1,.04,'sine',.4+i*.13)}},
+ draw(dt){const m=this.cm,X=400,run=z.t>=0&&z.t<1;
+  if(run){z.t=Math.min(1,z.t+dt/2.8);z.f=clamp((z.t-.25)/.6,0,1)*z.n;if(z.t>=1){const d=z.s-z.v;if(!z.two&&z.n>=3)win(0);if(z.two&&!d)win(1);tell(z.two?d>0?m.s:d<0?m.v:m.b:z.n>=3?m.b:d>0?m.s:d<0?m.v:m.l)}}
+  sky('#7a5bb0','#ffb98a');for(const x of[70,130,690,750])lay(x,404,.6,()=>treePic());rect(0,412,W,88,'#6fae4e');for(let i=0;i<9;i++)oval(i*100,414,70,20,'#7cc168');
+  shape([[X-230,430],[X-74,176],[X+74,176],[X+230,430]],'#8a4f2a');shape([[X-74,176],[X+10,176],[X-60,430],[X-230,430]],'#a8642a');for(const[a,b]of[[-120,350],[90,300],[130,390],[-30,390],[40,240]])oval(X+a,b,20,8,'#6f3d1e',.3);
+  oval(X,176,74,20,'#4a2412');
+  /* foam: it rises inside, then spills down the sides */
+  const h=z.f,co=['#ff5a3d','#ff8a70','#ffb39a'],b=i=>calm?0:Math.sin(time*7+i*1.9)*3;if(h>0){c.save();c.beginPath();c.moveTo(X-72,176);c.ellipse(X,176,72,19,0,Math.PI,0,true);c.lineTo(X+72,0);c.lineTo(X-72,0);c.clip();for(let i=0;i<16;i++)dot(X-60+i*8,204-Math.min(h,2.6)*13+i%3*7+b(i),16,co[i%3]);c.restore()}
+  if(h>2.4){const u=clamp((h-2.4)/2.6,0,1),L=40+u*190;for(let i=0;i<26;i++){const q=i/26*L/250,s=[-1,-.3,.45,1][i%4],x=X+s*(66+q*150*Math.abs(s)),y=178+q*250;dot(x+b(i),y,13+i%3*4,co[i%3])}for(let i=0;i<18;i++)dot(X-64+i*7.6,166-(i%4)*(5+u*12)+b(i),17,co[i%3]);if(run&&!calm)for(let i=0;i<12;i++){const q=(time*1.3+i*.29)%1;dot(X+(i*37%100-50)*q*2,150-q*(60+u*110)+q*q*60,5+i%3*3,co[i%3])}}
+  if(h>0&&run)bubbles(X,150,120,120,14,'#ffffffa0',90);
+  if(z.t<0)for(let i=0;i<V('so');i++)oval(X-44+i*22,178-i%2*5,16,8,'#fff');
+  if(run&&z.t<.32)lay(X+96,92,1,()=>{flask(1.3,'#e8c04a')},-2),line([[X+22,112],[X+4,170]],'#e8c04a',12);
+  /* what is left over */
+  rect(24,40,196,132,'#2b1240',18);text(z.t>=1?'Left over':'We use',122,74,'#ffcb2e',24);const ls=z.t>=1?z.s-z.n:V('so'),lv=z.t>=1?z.v-z.n:V('vi');lay(62,112,1,()=>sodaBox(.6));text(ls,62,162,'#fff',26);lay(152,132,1,()=>flask(.55,'#e8c04a'));text(lv,152,162,'#fff',26);
+  pip(c,682,452,1.2,z.f>=2.6);read(z.t>=1?`Left over: ${ls} soda, ${lv} vinegar`:`${V('so')} ${V('so')>1?'spoons':'spoon'}, ${V('vi')} ${V('vi')>1?'cups':'cup'}`)}},
+{id:'weigh',name:'Weigh it',title:'Weigh the fizz',ic:'<path d="M15 3h10v8l5 7v8H10v-8l5-7z" fill="#dff4ff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M12 19h16v5H12z" fill="#e8c04a"/><path d="M5 27h30l3 10H2z" fill="#e5301c" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/>',
+ goals:["Make 5 grams go missing.", "Make the fizz without losing any weight."],point:["bs", "li"],
+ intro:"Here is a puzzle. When the volcano fizzed, a gas came out. You cannot see it. So does a gas weigh anything at all?",
+ say:["This open bottle of vinegar stands on a scale. Choose how much baking soda to add, then start the fizz. Can you make 5 grams go missing?", "Where did the missing weight go? Let's find out. This time, choose what to put on top of the bottle before the fizz starts."],
+ hint:["More baking soda makes more gas. Slide it up high.", "The gas must not get out. Which top closes the bottle all the way?"],
+ done:["The scale went down, because the gas floated out of the bottle and took its weight along.", "The weight stayed the same! All the gas is still in the bottle. Nothing was lost."],
+ wrong:"Not quite. Think about the closed bottle. Did the number on the scale change?",
+ recap:"So remember: even a gas has weight. When things react, nothing is lost. It only changes into something else.",
+ q:'You mix two things in a closed bottle, and they make a gas. What does the scale show?',o:['Less weight than before','The same weight as before','No weight at all'],a:1,why:'The gas cannot get out, so all the weight is still there.',
+ home:'Pour a glass of fizzy water, and look at the bubbles. Each one is a little gas that leaves the water. Do not close any fizz in a bottle or bag at home, because it can burst.',
+ gu:'Weigh it: weight stays the same in a chemical reaction, as long as nothing gets out. 10 grams of baking soda make about 5 grams of carbon dioxide. The closed bottle here is a strong lab bottle. At home, never close vinegar and baking soda in a container, because the gas can make it burst.',
+ cm:{l:'A little gas got away. More baking soda makes more gas.',o:'The bottle is still open, so the gas floats away.',c:'The gas slips right through the cloth.',k:'Look, not one gram is missing!',s:'This is a strong bottle, made for a lab. Never close up fizz at home, because it can burst.'},
+ ctl:()=>'<div class="set" id="c0">'+slider('bs','Baking soda: 2 to 12 grams',2,12,2,2)+'</div><div id="c1" hidden>'+pick('li',['No top','Cloth','Screw cap'],0)+'</div><button class="big" id="go">Start the fizz</button>',
+ step(n){z={two:n,t:-1,li:0,k:0,g:0,n:n?10:2};$('c0').hidden=n>0;$('c1').hidden=n<1;$('bs').value=2;setPick('li',0)},
+ init(){const m=this.cm;this.step(0);const off=()=>{z.t=-1;z.g=0};$('bs').oninput=()=>{z.n=V('bs');off()};onpick('li',i=>{z.li=i;off();if(i===2)say(m.s)});$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.g=0;for(let i=0;i<8;i++)tone(320+i*37%200,.09,.04,'sine',.25+i*.2)}},
+ draw(dt){const m=this.cm,X=350,B=300,N=Math.round(z.n*.52),run=z.t>=0&&z.t<1,cap=z.two?z.li:0;
+  if(run){z.t=Math.min(1,z.t+dt/3);z.g=clamp((z.t-.18)/.75,0,1);if(z.t>=1){if(!z.two){if(N>=5)win(0);tell(N>=5?'':m.l)}else{if(cap===2)win(1);tell([m.o,m.c,m.k][cap])}}}ease('k',cap?1:0,8,dt);
+  const lost=cap===2?0:Math.round(N*z.g),was=400+z.n;bench('#a7a2e0','#ece9ff');rect(40,70,130,14,'#c9803a',5);for(const[x,f]of[[70,'#ff8a70'],[110,'#8be0bd'],[148,'#ffe07a']])lay(x,70,1,()=>flask(.6,f));
+  kscale(X,B,was-lost+' g');
+  /* the bottle */
+  const p=[[X-78,B],[X-78,B-130],[X-30,B-190],[X-30,B-236],[X+30,B-236],[X+30,B-190],[X+78,B-130],[X+78,B]];shape(p,'#ffffff50');shape([[X-72,B-5],[X-72,B-62],[X+72,B-62],[X+72,B-5]],'#f0d47a');const bub=run&&z.g>0&&z.g<1;
+  if(z.t<0)lay(X+96,B-262,1,()=>{oval(0,0,24,10,'#c9d3dc');line([[20,-4],[92,-34]],'#8593a5',9);oval(0,-4,8+z.n,3+z.n*.9,'#fff')});
+  if(z.t>=0&&z.t<.18)for(let i=0;i<8;i++)dot(X-14+i*4,B-230+z.t/.18*160-i%3*10,5,'#fff');
+  if(bub){for(let i=0;i<14;i++)dot(X-64+i*10,B-64-Math.abs(Math.sin(i*1.7+(calm?0:time*6)))*18,11,'#fffbe8');bubbles(X,B-10,120,56,16)}
+  const full=cap===2?z.g:z.g>0&&z.g<1?.6:0;if(full>0)for(let i=0;i<Math.round(full*34);i++){const a=(calm?0:time*1.4)+i*2.4,y=B-78-i*29%96;dot(X+Math.sin(a+i)*(y<B-140?22:60),y,6,'#8f7be0c0')}
+  if(cap!==2&&z.g>0)for(let i=0;i<Math.round(6+N*3);i++){const u=((calm?.5:time*.32)+i*.618)%1;if(run||u>.35)dot(X+Math.sin(i*2.1+u*3)*(16+u*110),B-240-u*150,6,`rgba(143,123,224,${(1-u)*(run?.9:.35)})`)}
+  line([...p,p[0]],'#ffffffe0',6);line([[X-60,B-120],[X-60,B-30]],'#ffffffa0',6);
+  if(cap===1)lay(X,B-236-(1-z.k)*40,1,()=>{curve([[-44,12],[-40,-14,0,-14],[40,-14,44,12],[30,22,24,8],[0,18,-24,8],[-32,22,-44,12]],'#ff8a70');line([[-32,4],[32,4]],'#d9432b',4)});if(cap===2)lay(X,B-236-(1-z.k)*40,1,()=>{rect(-38,-14,76,28,'#2f7fd6',6);for(let i=0;i<6;i++)line([[-28+i*11,-8],[-28+i*11,8]],'#8fc4ff',3)});
+  rect(536,60,236,164,'#2b1240',18);text('Before',610,100,'#fff',22);text('Now',710,100,'#fff',22);text(was,610,138,'#8bf0cc',34);text(was-lost,710,138,'#8bf0cc',34);text(lost?`${lost} g missing`:'0 g missing',654,196,lost?'#ffcb2e':'#fff',28);
+  pip(c,668,446,1.2,z.t>=1&&(z.two?cap===2:N>=5));read(`${z.n} grams of soda, ${lost} grams missing`)}},
+{id:'cabbage',name:'Color it',title:'Color-changing cabbage',ic:'<path d="M9 5h22l-3 30H12z" fill="#dff4ff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M10.5 14h19l-2 19h-15z" fill="#8f42ba"/><path d="M10.5 14h9.5v19h-7.5z" fill="#e8508c"/><circle cx="24" cy="21" r="2.5" fill="#fff"/><circle cx="16" cy="27" r="2" fill="#fff"/>',
+ goals:["Make one glass pink and one glass blue.", "Turn the pink juice back to purple."],point:["lq", "sp"],
+ intro:"This purple juice comes from a red cabbage. It smells a bit funny, but it can do something amazing. It changes color!",
+ say:["Some liquids are acids, and some are the opposite, called bases. Cabbage juice can show you which is which. Pour each one in. Which makes pink, and which makes blue?", "Here is a pink glass with lemon juice in it. Can you bring back the purple? Add just enough baking soda water."],
+ hint:["Try the sour one first. Then try the baking soda water.", "A base works against an acid. Add a little at a time. If it turns blue, you added too much."],
+ done:["Lemon juice is an acid, so the juice turned pink. Baking soda is a base, so it turned blue. Plain water changed almost nothing.", "Purple again! The base and the acid worked against each other, until neither one was stronger."],
+ wrong:"Not quite. Think about the lemon juice. Lemons are sour. What color did they make?",
+ recap:"So remember: acids and bases are opposites. Cabbage juice turns pink with an acid, and blue or green with a base.",
+ q:'You add a mystery liquid to cabbage juice, and it turns pink. What is the liquid?',o:['An acid','A base','Plain water'],a:0,why:'Acids, like lemon juice and vinegar, turn cabbage juice pink or red.',
+ home:'With a grown-up, soak chopped red cabbage in warm water for 10 minutes. Pour the purple water into cups. Add lemon juice to one, and baking soda to another. What colors do you see?',
+ gu:'Color it: acids, bases, and red cabbage juice as an indicator. Mixing an acid with a base until neither is stronger is called neutralizing. The colors are simplified. Test only kitchen foods, and never cleaning products such as bleach.',
+ cm:{r:['Pink! Lemon juice is an acid.','Still purple. Water is not an acid, and it is not a base.','Blue! Baking soda water is a base.'],p:'Still pink. The acid is still stronger.',b:'Too much! Now the base is stronger.'},
+ ctl:()=>'<div class="set" id="c0">'+pick('lq',['Lemon juice','Water','Baking soda'],1)+'<button class="big" id="go">Pour it in</button></div><div id="c1" hidden>'+slider('sp','Baking soda water: 0 to 10 spoons',0,10,0)+'</div>',
+ step(n){z={two:n,l:1,t:-1,at:1,a:[5,5,5],to:[5,5,5],y:n?.5:5,x:400};$('c0').hidden=n>0;$('c1').hidden=n<1;$('sp').value=0;setPick('lq',1)},
+ init(){const m=this.cm;this.step(0);onpick('lq',i=>{z.l=i});$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.at=z.l;z.t=0;tone(500,.12,.05,'sine');tone(420,.14,.05,'sine',.14)};
+  $('sp').oninput=()=>{const v=V('sp');tone(600,.06,.04,'sine');say(v>6?m.b:v>0&&v<5?m.p:'')}},
+ draw(dt){const m=this.cm,P=[190,400,610];
+  if(z.t>=0&&z.t<1){z.t=Math.min(1,z.t+dt*.8);z.a[z.at]=5+([.5,5,8.2][z.at]-5)*clamp((z.t-.3)/.7,0,1);if(z.t>=1){z.to[z.at]=1;tell(m.r[z.at]);if(!z.two&&z.a[0]<1&&z.a[2]>8)win(0)}}
+  bench('#bfe6c4','#f2fbe9');
+  /* half a red cabbage */
+  lay(z.two?120:60,384,z.two?1:.62,()=>{dot(0,-18,54,'#6a2a86');dot(0,-18,46,'#c98adf');for(let i=0;i<6;i++){c.strokeStyle='#7d3a9a';c.lineWidth=5;c.beginPath();c.arc(0,-6,10+i*6,Math.PI*1.06,Math.PI*1.94);c.stroke()}shape([[-7,32],[7,32],[3,-6],[-3,-6]],'#f6e6ff')});
+  if(!z.two){ease('x',P[z.t>=0&&z.t<1?z.at:z.l],9,dt);P.forEach((x,i)=>{const f=juice(z.a[i]);tumbler(x,420,132,190,.72+(z.a[i]!==5||z.to[i]===1?.06:0),f);lay(x,466,1,()=>{if(i===0)lemonPic(20);if(i===1)drop(15,'#8fd8f8');if(i===2)lay(0,2,.62,()=>sodaBox(1))})});
+   const l=z.t>=0&&z.t<1?z.at:z.l,f=['#ffe56a','#8fd8f8','#ffffff'][l],pour=z.t>=0&&z.t<.75;lay(z.x+(pour?52:0),pour?120:160,1,()=>{if(pour)c.rotate(-1.9);lay(0,36,1,()=>flask(1.15,f,['#ffe14d','#4aa8dd','#ff8a3d'][l]))});if(pour)line([[z.x+4,148],[z.x-2,290]],f,11)}
+  else{const v=V('sp');ease('y',.5+v*.9,5,dt);const f=juice(z.y),ok=v===5;tumbler(400,420,220,290,.6+v*.018,f,()=>{if(v)bubbles(400,410,150,150,v*2)});
+   if(v&&Math.abs(z.y-.5-v*.9)>.12)lay(400,150,1,()=>drop(11,'#fff'));lay(520,96,.9,()=>{line([[-104,16],[30,-22]],'#8593a5',10);oval(-118,20,30,13,'#c9d3dc');oval(-118,17,24,8,'#f3fbff')});
+   /* the color strip, with the goal marked */
+   rect(560,150,196,58,'#fff',14);for(let i=0;i<=22;i++)rect(570+i*7.7,160,8.7,38,juice(i/2.2));const sx=q=>570+clamp(q,0,10)*17.6;shape([[sx(z.y)-13,136],[sx(z.y)+13,136],[sx(z.y),156]],'#2b1240');text('acid',590,238,'#c2255c',24);text('base',728,238,'#0f7f74',24);
+   hold(1,ok&&Math.abs(z.y-5)<.2,dt)}
+  pip(c,z.two?690:742,444,z.two?1.2:.95,z.two?Math.abs(z.y-5)<.6:z.a[0]<1&&z.a[2]>8);const nm=a=>a<3.4?'pink':a<6.3?'purple':a<8.6?'blue':'blue-green';read(z.two?`${V('sp')} ${V('sp')===1?'spoon':'spoons'}: ${nm(z.y)}`:`${['Lemon juice','Water','Baking soda'][z.l]}: ${z.to[z.l]===1?nm(z.a[z.l]):'not tested yet'}`)}},
+{id:'undo',name:'Undo it',title:'Can you undo it?',ic:'<path d="M20 6c9 0 15 12 15 19 0 6-6 10-15 10S5 31 5 25C5 18 11 6 20 6z" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="24" r="7" fill="#ffb300"/><path d="M14 13l-5 1 1-6" fill="none" stroke="#d9301a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+ goals:["Melt the chocolate, then make it hard again.", "Find 2 foods that do not change back."],point:["te", "fd"],
+ intro:"Some changes can go backward. Others can never be undone. Today we cook, and find out which is which!",
+ say:["Here is a pan with a piece of chocolate. Warm it up until it melts. Then cool it down again, and see what happens.", "Now choose a food. We will heat it, then cool it back down. Does it go back to how it was? Find two foods that do not."],
+ hint:["Chocolate melts a little above 30 degrees. Go past that, wait for it to melt, then slide all the way back to cold.", "Try all three foods. Look at the small picture, and check if the food looks the same as before."],
+ done:["Hard again! Melting changed its shape, but it is still chocolate. This change can be undone.", "The egg and the bread stayed changed. Heat turned them into something new, and cooling cannot bring the old ones back."],
+ wrong:"Not quite. Think about the cooked egg. Did cooling turn it back?",
+ recap:"So remember: melting can be undone, because nothing new is made. Cooking makes new materials, so it cannot be undone.",
+ q:'Which of these can you undo?',o:['Baking a cake','Burning a piece of paper','Freezing water into ice'],a:2,why:'Ice melts back into the same water. The cake and the burned paper have turned into something new.',
+ home:'With a grown-up, look for changes in your kitchen. Melt an ice cube, toast some bread, and melt a little butter. Which ones can you turn back?',
+ gu:'Undo it: changes that can and cannot be reversed. Melting is a physical change. Cooking an egg and toasting bread are chemical changes. The temperatures are typical values in Celsius, so 30 degrees is about 86 Fahrenheit. Only a grown-up should use the stove.',
+ cm:{m:'It is melting! Now, can you make it hard again?',b:'The butter went hard again. It is a bit flat, but it is still butter!',e:'The egg is cold, but it is still white and firm. It did not change back.',t:'The toast is cold, but it is still brown. It did not change back.'},
+ ctl:()=>'<div id="c0">'+slider('te','Pan: cold to warm',5,60,15)+'</div><div class="set" id="c1" hidden>'+pick('fd',['Butter','Egg','Bread'],0)+'<button class="big" id="go">Heat it, then cool it</button></div>',
+ step(n){z={two:n,u:0,m:0,f:0,t:-1,T:15,got:[0,0,0]};$('c0').hidden=n>0;$('c1').hidden=n<1;$('te').value=15;setPick('fd',0)},
+ init(){this.step(0);onpick('fd',i=>{if(z.t>=0&&z.t<1){setPick('fd',z.f);return}z.f=i;z.t=-1});$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;tone(160,.7,.05,'sawtooth')}},
+ draw(dt){const m=this.cm,X=350,Y=310;let hot=0,cold=0;
+  if(!z.two){const v=V('te');z.T+=(v-z.T)*Math.min(1,dt*2.5);hot=clamp((v-20)/40,0,1);cold=v<20?1:0;const w=z.u;z.u=clamp(z.u+(z.T>33?dt*.6:z.T<24?-dt*.7:0),0,1);if(z.u>=1&&!z.m){z.m=1;tell(m.m)}if(z.m&&z.u<=0&&w>0)win(0)}
+  else if(z.t>=0){if(z.t<1){z.t=Math.min(1,z.t+dt/4.4);if(z.t>=1){z.got[z.f]=1;tell([m.b,m.e,m.t][z.f]);if(z.got[1]&&z.got[2])win(1)}}hot=z.t<.5?1:0;cold=z.t>=.5&&z.t<1?1:0;z.u=z.t<.5?z.t*2:z.f?1:Math.max(.42,1-(z.t-.5)*1.3)}else z.u=0;
+  bench('#ffd6b0','#fff2df');rect(60,40,W-120,26,'#e5604a',6);for(let i=0;i<8;i++)rect(100+i*82,66,40,32,i%2?'#fff':'#ffcb2e',4);
+  rect(X-190,372,380,56,'#dfe5ee',10);rect(X-190,372,380,12,'#fff',6);for(const q of[-130,130])dot(X+q,404,13,'#2b1240');rect(X-90,356,180,18,'#4a4f63',6);
+  if(hot>0)for(let i=0;i<6;i++)lay(X-75+i*30,362,1,()=>flame((8+hot*10)*(calm?1:1+Math.sin(time*11+i*2)*.12),'#2f8fe0','#a9e2ff'));
+  if(cold)for(let i=0;i<5;i++)lay(X-170+i*85,210+(calm?0:Math.sin(time*2+i)*8)+i%2*26,1,()=>flake(14,'#4aa8dd'));
+  lay(X,Y,1,panPic);if(!z.two)lay(X,Y-10,1.08,()=>chocPic(z.u));else lay(X,Y-(z.f===0?22:14),z.f===2?1:1.05,()=>{if(z.f===2)c.scale(1.15,.7);COOK[z.f](z.u)});
+  if(hot>.3&&!calm)for(let i=0;i<3;i++){const q=[];for(let j=0;j<6;j++)q.push([X-50+i*50+Math.sin(time*3+j*.9+i)*6,Y-60-j*13]);line(q,'#ffffffb0',8)}
+  if(!z.two){const Yt=t=>330-(t-5)*3.6;rect(622,110,36,240,'#fff',18);dot(640,346,27,'#fff');dot(640,346,19,'#e5301c');rect(632,Yt(z.T),16,346-Yt(z.T),'#e5301c',8);line([[614,Yt(32)],[666,Yt(32)]],'#2b1240',5);text('melts',676,Yt(32)+9,'#2b1240',26,'left')}
+  else{rect(572,130,196,190,'#2b1240',18);text('Before',670,164,'#ffcb2e',26);rect(586,176,168,130,'#fff3d1',12);lay(670,z.f===0?246:240,1.05,()=>COOK[z.f](0));
+   for(let i=0;i<3;i++)if(z.got[i]){lay(70+i*0,176+i*62,1,()=>{rect(-48,-28,108,54,'#e8c49c',12);lay(-18,i?0:-5,.36,()=>COOK[i](i?1:.42));if(i===0)line([[24,2],[32,10],[46,-10]],'#2f9e66',7);else{line([[26,-9],[44,9]],'#d9301a',7);line([[44,-9],[26,9]],'#d9301a',7)}})}}
+  pip(c,z.two?690:726,450,1.1,z.two?z.t>=1:z.m&&z.u<=0);read(z.two?`${['Butter','Egg','Bread'][z.f]}: ${z.t<0?'not heated yet':z.t<.5?'heating':z.t<1?'cooling':z.f?'still changed':'back to hard butter'}`:`${Math.round(z.T)} degrees, ${z.u<=0?'hard':z.u<1?z.T>33?'melting':'getting hard':'melted'}`)}},
+{id:'rust',name:'Protect it',title:'Stop the rust',ic:'<circle cx="10" cy="27" r="7.5" fill="none" stroke="#2b1240" stroke-width="3"/><circle cx="30" cy="27" r="7.5" fill="none" stroke="#2b1240" stroke-width="3"/><path d="M10 27l6-14h11l3 14M16 13l5 14h-11M21 27l6-14" fill="none" stroke="#c4622a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11h7M26 9l6-2" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/>',
+ goals:["Choose the jar where the nail will rust.", "Keep the bike free of rust for one year."],point:["ja", "pt"],
+ intro:"Did you ever see an old bike with orange, crumbly spots? That is rust. It eats iron, very slowly. Let's find out what it needs.",
+ say:["Here are three iron nails in three jars. One has dry air. One has water, but no air. One has both. Make your choice, then wait a week. Which nail will rust?", "This iron bike has to stand in the rain for a whole year. Paint keeps water and air away. How much of the bike do you need to paint?"],
+ hint:["Rust needs two things at the same time. Which jar has water and air?", "Rust starts wherever the iron is bare. Do not miss a spot."],
+ done:["Yes! Iron joins with water and a gas in the air, called oxygen. Together, they turn into rust.", "Not one orange spot! The paint is like a raincoat. Water and air could not reach the iron."],
+ wrong:"Not quite. Think about the nail that rusted. What was in its jar?",
+ recap:"So remember: iron rusts when water and air both reach it. Keep one of them away, and the iron stays strong.",
+ q:'Why do people paint iron bridges?',o:['To make them lighter','To keep water and air off the iron','To make them warmer'],a:1,why:'Without water and air on the iron, no rust can form.',
+ home:'With a grown-up, put a plain steel wool pad on a wet plate, and another one on a dry plate. Look at them after two days. Which one turned orange? Do not touch the rusty one, because it can prick your fingers.',
+ gu:'Protect it: rusting is a slow chemical reaction between iron, water and oxygen. The water in the middle jar was boiled to take out the air, and the oil on top keeps new air away. Real bikes rust at different speeds.',
+ cm:{n:'Look at the nails. A different one turned orange. Choose again!',y:'You were right! This is the rusty one.',b:'Oh no, so much rust! The rain and the air reached the bare iron.',s:'The paint worked, but rust grew where you did not paint.',g:'It still looks new!'},
+ ctl:()=>'<div class="set" id="c0">'+pick('ja',['Dry air','Water, no air','Water and air'],-1)+'<button class="big" id="go">Wait one week</button></div><div class="set" id="c1" hidden>'+slider('pt','Paint: none to all of the bike',0,100,0,10)+'<button class="big" id="wy">Wait one year</button></div>',
+ step(n){z={two:n,j:-1,t:-1,r:0,p:0,n:0};$('c0').hidden=n>0;$('c1').hidden=n<1;$('pt').value=0;setPick('ja',-1)},
+ init(){this.step(0);const go=()=>{if(z.t>=0&&z.t<1)return;if(!z.two&&z.j<0){z.n=1.2;tone(200,.12,.05);return}z.t=0;z.r=0;z.p=V('pt');tone(260,.3,.05);tone(330,.3,.05,'triangle',.3)};onpick('ja',i=>{if(z.t>=0&&z.t<1){setPick('ja',z.j);return}z.j=i;z.t=-1;z.r=0});$('pt').oninput=()=>{if(z.t>=0&&z.t<1)return;z.t=-1;z.r=0};$('go').onclick=$('wy').onclick=go},
+ draw(dt){const m=this.cm,run=z.t>=0&&z.t<1;z.n=Math.max(0,z.n-dt);
+  if(run){z.t=Math.min(1,z.t+dt/3.2);z.r=clamp((z.t-.2)/.7,0,1);if(z.t>=1){if(!z.two){if(z.j===2)win(0);tell(z.j===2?m.y:m.n)}else{if(z.p>=100)win(1);tell(z.p>=100?m.g:z.p>=50?m.s:m.b)}}}
+  if(!z.two){bench('#c3cdf2','#f1f3ff');rect(560,40,200,84,'#2b1240',16);text(z.t<0?'Day 0':`Day ${Math.round(z.t*7)}`,660,94,'#ffcb2e',36);
+   [150,370,590].forEach((x,i)=>{if(z.j===i){rect(x-92,178,184,252,'#ffcb2e',22);rect(x-84,186,168,236,'#fff3d1',16)}else if(z.n>0&&!calm)rect(x-88,182,176,244,`rgba(255,203,46,${.3+.3*Math.sin(z.n*14)})`,20);lay(x,418,1.15,()=>jarPic(i,i===2?z.r:0))});
+   [['dry air',150],['no air',370],['water + air',590]].forEach(([t,x])=>text(t,x,466,'#fff',26))}
+  else{sky('#7d93ad','#cfdbe6');for(const[x,y,s]of[[150,60,1.3],[400,46,1.5],[650,64,1.2]])cloud(x,y,s,'#aebccb');rect(0,418,W,82,'#6b7a6a');for(let i=0;i<6;i++)oval(60+i*140,452+i%2*20,60,9,'#8fa6b4');
+   const pt=run||z.t>=1?z.p:V('pt'),px=pt/100;lay(330,424,1,()=>bikePic(1.75,px,z.r));
+   if(z.t<0&&px<1)lay(330+1.75*(-96+px*190),150+Math.sin(px*Math.PI)*-10,1,()=>brush(1.35),.35);
+   for(let i=0;i<34;i++){const x=i*83%800,y=(i*57+(calm?0:time*380))%430;line([[x,y],[x-4,y+20]],'#e3f2ffb0',3)}
+   rect(588,120,192,92,'#2b1240',16);text(z.t<0?'Month 0':`Month ${Math.round(z.t*12)}`,684,178,'#ffcb2e',36)}
+  pip(c,z.two?690:734,z.two?452:446,z.two?1.15:.95,z.t>=1&&(z.two?z.p>=100:z.j===2));read(z.two?`Paint: ${V('pt')}%${z.t>=1?z.p>=100?', no rust':', rusty':''}`:z.j<0?z.n>0?'Choose a jar first':'Which nail will rust?':`Your choice: ${['dry air','water, no air','water and air'][z.j]}`)}},
+{id:'crystal',name:'Sparkle it',title:'Grow a crystal',ic:'<path d="M20 3l11 9-4 21-7 4-7-4-4-21z" fill="#a9dcff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M20 4l-5 11 5 21 5-21z" fill="#fff"/><path d="M9 12l6 3h10l6-3M20 4l-5 11M20 4l5 11" fill="none" stroke="#2b1240" stroke-width="2" stroke-linejoin="round"/>',
+ goals:["Dissolve 3 cups of sugar in 1 cup of water.", "Grow crystals more than 1 centimeter wide."],point:["tc", "pl"],
+ intro:"Have you ever eaten rock candy? It is made of big sugar crystals, and nobody carved them. They grew all by themselves!",
+ say:["To grow crystals, we first need water that is packed with sugar. Add 3 cups of sugar. Cold water cannot hold that much, so what could help?", "Our sugar water is full. As it cools and dries, the sugar comes back out and sticks to the string. Choose a place for the jar, and how many days to wait."],
+ hint:["Slide the sugar up to 3 cups. Then make the water hotter, until no sugar is left at the bottom.", "Big crystals need time and peace. Put the jar on the quiet shelf, and wait many days."],
+ done:["Every bit is dissolved! Hot water can hold much more sugar than cold water.", "Look at them sparkle! The sugar pieces had time to line up in a neat pattern, layer after layer."],
+ wrong:"Not quite. Think about the two jars. Which one had time to build big crystals?",
+ recap:"So remember: a crystal grows when tiny pieces line up in a pattern. Slow and quiet makes big crystals. Fast makes small ones.",
+ q:'How do you grow the biggest crystals?',o:['Cool the sugar water very fast','Shake the jar every day','Let it cool slowly, and wait'],a:2,why:'The tiny pieces need time to find their place in the pattern.',
+ home:'Ask a grown-up to make very hot, sugary water, with 3 cups of sugar in 1 cup of water. Pour it in a jar, and hang a string in it. Wait one week, and do not move it. Only a grown-up should touch the hot sugar water.',
+ gu:'Sparkle it: how much sugar water can hold, and how crystals grow. One cup of water at room temperature holds a little more than 2 cups of sugar. The growth speed is simplified. Hot sugar water causes bad burns, so an adult must make it.',
+ cm:{l:'Some sugar is stuck at the bottom. This water is full.',a:'All dissolved! There is room for even more sugar.',i:'It cooled too fast. We got lots of tiny crystals.',s:'They are growing nicely, but they need more days.',b:'Wow, giant crystals!'},
+ ctl:()=>'<div class="set" id="c0">'+slider('tc','Water: cool to very hot',20,90,20,5)+slider('su','Sugar: 0 to 4 cups',0,4,1)+'</div><div class="set" id="c1" hidden>'+pick('pl',['Ice water','Quiet shelf'],0)+slider('da','Days to wait: 1 to 10',1,10,2)+'<button class="big" id="go">Wait and see</button></div>',
+ step(n){z={two:n,d:1,b:0,T:20,p:0,t:-1,s:0,to:0,n:0};$('c0').hidden=n>0;$('c1').hidden=n<1;$('tc').value=20;$('su').value=1;$('da').value=2;setPick('pl',0)},
+ init(){this.step(0);const off=()=>{if(z.t>=1||z.t<0){z.t=-1;z.s=0}};onpick('pl',i=>{if(z.t>=0&&z.t<1){setPick('pl',z.p);return}z.p=i;off()});$('da').oninput=off;$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.s=0;z.D=V('da');z.to=z.p?z.D*.15:Math.min(.3,.12+z.D*.02);tone(500,.4,.04,'sine');tone(750,.5,.04,'sine',.35)}},
+ draw(dt){const m=this.cm;
+  if(!z.two){const X=390,B=356,v=V('tc'),su=V('su');ease('T',v,3,dt);const cap=2.2+(z.T-20)/70*2.4,to=Math.min(su,cap),ok=su-cap<.02;z.d=clamp(z.d,0,su);z.d+=clamp(to-z.d,-dt*1.2,dt*.9);const left=Math.max(0,su-z.d),wm=(z.T-20)/70;
+   bench('#d9c2f0','#f6eeff');if(left>.02&&!(su<=cap))say(m.l);else if(left<.02&&su>0&&su<3)say(m.a);
+   rect(X-150,B+16,300,48,'#dfe5ee',10);rect(X-80,B,160,18,'#4a4f63',6);for(const q of[-110,110])dot(X+q,B+42,10,'#2b1240');if(wm>.05)for(let i=0;i<6;i++)lay(X-62+i*25,B+4,1,()=>flame((6+wm*10)*(calm?1:1+Math.sin(time*11+i*2)*.12),'#2f8fe0','#a9e2ff'));
+   tumbler(X,B-8,230,250,.5+su*.06,mix([120,190,238],[222,232,238],z.d/4.5),()=>{for(let i=0;i<z.d*26;i++){const a=(calm?0:time*(.3+wm))+i*2.4;dot(X+Math.cos(a)*(10+i*37%84),B-24-i*41%110+Math.sin(a*1.3)*6,2.6,'#ffffffc0')}if(left>.03){const h=14+left*30;curve([[X-90,B-12],[X-50,B-12-h*1.5,X,B-12-h*1.25],[X+50,B-12-h*1.5,X+90,B-12]],'#fff');for(let i=0;i<14;i++)rect(X-66+i*10,B-20-i*7%12,5,5,'#d5dcea',1)}});
+   if(wm>.3&&!calm)for(let i=0;i<4;i++){const q=[];for(let j=0;j<6;j++)q.push([X-72+i*48+Math.sin(time*2+j*.9+i)*6,B-262-j*9]);line(q,`rgba(255,255,255,${wm})`,8)}
+   const Yt=t=>330-(t-20)*2.7;rect(622,110,36,240,'#fff',18);dot(640,346,27,'#fff');dot(640,346,19,'#e5301c');rect(632,Yt(z.T),16,346-Yt(z.T),'#e5301c',8);for(let i=0;i<4;i++){const y=370-(i%4)*0,x=50+i*56;c.globalAlpha=i<su?.25:1;lay(x,404,1,()=>{curve([[-22,-34],[-20,-58,0,-52],[20,-58,22,-34]],'#fff');shape([[-24,-36],[24,-36],[19,14],[-19,14]],'#ff8a3d')});c.globalAlpha=1}
+   hold(0,su>=3&&left<.02&&z.d>=2.95,dt);pip(c,728,450,1.05,left<.02&&su>=3);read(`${Math.round(z.T)} degrees, ${su} ${su===1?'cup':'cups'}${left>.02?', some at the bottom':su?', all dissolved':''}`)}
+  else{const run=z.t>=0&&z.t<1;if(run){z.t=Math.min(1,z.t+dt/3.4);z.s=z.to*z.t;if(z.t>=1){const ok=z.to>1;if(ok)win(1);tell(ok?m.b:z.p?m.s:m.i)}}
+   ease('b',z.p,8,dt);sky(mix([150,205,240],[250,214,170],z.b),mix([226,244,255],[255,242,222],z.b));const X=350,B=402;rect(0,416,W,84,'#a8642a');rect(0,416,W,12,'#c9803a');
+   if(z.p){for(const x of[70,520])rect(x,200,16,220,'#8a5a34',3);rect(50,190,506,16,'#c9803a',5);for(const[x,f,h]of[[110,'#e5604a',74],[140,'#2fb37c',88],[170,'#4b96f0',66],[480,'#8f5fd0',80],[512,'#ffcb2e',70]])rect(x,190-h,26,h,f,3)}
+   else{curve([[X-190,300],[X-180,426,X-120,426],[X+120,426],[X+180,426,X+190,300]],'#2f7fd6');curve([[X-178,316],[X-168,414,X-114,414],[X+114,414],[X+168,414,X+178,316]],'#a9e2ff');for(let i=0;i<10;i++)lay(X-160+i*35.5,318+i%2*12,1,()=>rect(-14,-14,28,28,'#ffffffd0',6),i*.7)}
+   tumbler(X,B,190,250,.8,'#e9d7a0c0',()=>{const mm=z.s,n=z.p?7:26,s=z.t<0?0:z.p?mm*30:Math.max(3,mm*24);lay(X,B-104,1,()=>gems(s,s>0?n:0,150))});rect(X-120,B-262,240,13,'#a86c38',6);
+   rect(574,120,204,132,'#2b1240',18);text(`Day ${z.t<0?0:Math.round(z.t*z.D)}`,676,162,'#ffcb2e',34);text(`${z.s.toFixed(1)} cm`,676,206,'#8bf0cc',34);text('goal: over 1',676,238,'#fff',22);
+   pip(c,680,452,1.15,z.s>1);read(`${z.p?'Quiet shelf':'Ice water'}, ${V('da')} ${V('da')>1?'days':'day'}${z.t>=1?`: ${z.to.toFixed(1)} cm`:''}`)}}},
+{id:'oil',name:'Blend it',title:'Oil and water',ic:'<path d="M15 3h10v7c5 2 7 5 7 9v14a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V19c0-4 2-7 7-9z" fill="#fff" stroke="#2b1240" stroke-width="3" stroke-linejoin="round"/><path d="M10 25h20v8a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#4aa8dd"/><path d="M10 18h20v7H10z" fill="#ffcb2e"/>',
+ goals:["Make the oil and water stay mixed.", "Wash away more than 90% of the grease."],point:["ad", "dr"],
+ intro:"Oil and water are not good friends. Look at this bottle. The oil sits on top, and the water stays below.",
+ say:["Let's shake the bottle, and see if they mix. If they come apart again, choose something to add. What can keep them together?", "Look at this greasy plate! Water alone just slides off the grease. Choose how much dish soap to use, then scrub and rinse."],
+ hint:["Shake it first with nothing added. Then try each helper. What do you use to wash greasy dishes?", "One drop is not enough for so much grease. Try more soap."],
+ done:["They stay mixed! One end of each soap particle holds on to water, and the other end holds on to oil.", "So clean! The soap grabbed the grease, and the water washed both of them away."],
+ wrong:"Not quite. Think about the bottle with soap. What was the soap holding on to?",
+ recap:"So remember: oil and water do not mix. Soap can hold on to both, so it helps water wash oil away.",
+ q:'Why does soap help you wash greasy hands?',o:['It holds on to oil and to water','It makes the water heavier','It turns oil into water'],a:0,why:'Soap grabs the oil with one end and the water with the other, so the water can carry the oil away.',
+ home:'Put some water and a spoon of cooking oil in a jar. Close it and shake it. Wait, and watch. Then add a little dish soap, and shake it again. What is different?',
+ gu:'Blend it: why oil and water stay apart, and how soap works. Oil floats because it is lighter than the same amount of water. The amounts of grease are simplified, and with real soap, a soapy mix can slowly separate after hours or days.',
+ cm:{n:'They came apart again. The oil floated back to the top.',s:'Salt did not help. It dissolved in the water, but the oil still floats on top.',k:'Look, they stay together!',w:'Most of the grease is still there. Water needs help.',m:'Better! But some grease is left. Try more soap.',c:'Squeaky clean!'},
+ ctl:()=>'<div class="set" id="c0">'+pick('ad',['Nothing','Salt','Dish soap'],0)+'<button class="big" id="go">Shake it!</button></div><div class="set" id="c1" hidden>'+slider('dr','Dish soap: 0 to 5 drops',0,5,0)+'<button class="big" id="ri">Scrub and rinse</button></div>',
+ step(n){z={two:n,a:0,t:-1,m:0,g:1,to:1,n:0};$('c0').hidden=n>0;$('c1').hidden=n<1;$('dr').value=0;setPick('ad',0)},
+ init(){this.step(0);onpick('ad',i=>{if(z.t>=0&&z.t<1){setPick('ad',z.a);return}z.a=i;z.t=-1;z.m=0});$('dr').oninput=()=>{if(z.t>=1){z.t=-1;z.g=1}};$('go').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;for(let i=0;i<5;i++)tone(180+i%2*60,.1,.06,'triangle',i*.16)};$('ri').onclick=()=>{if(z.t>=0&&z.t<1)return;z.t=0;z.g=1;z.n=V('dr');z.to=z.n?.45**z.n:.92;for(let i=0;i<6;i++)tone(500+i%2*120,.09,.03,'sine',i*.2)}},
+ draw(dt){const m=this.cm,run=z.t>=0&&z.t<1;
+  if(!z.two){if(run){z.t=Math.min(1,z.t+dt/4.2);z.m=z.t<.34?z.t/.34:z.a===2?1:1-(z.t-.34)/.6;z.m=clamp(z.m,0,1);if(z.t>=1){if(z.a===2)win(0);tell([m.n,m.s,m.k][z.a])}}
+   bench('#a8e0d5','#ecfaf5');rect(40,60,150,14,'#c9803a',5);lay(76,60,.8,()=>flask(1,'#ffcb2e'));lay(130,60,.8,()=>flask(1,'#4aa8dd'));
+   const X=400,B=412,sh=run&&z.t<.34,dx=sh?Math.sin(z.t*90)*(calm?6:26):0;c.save();c.translate(X+dx,B);if(sh)c.rotate(Math.sin(z.t*90)*(calm?.02:.09));
+   const bp=()=>{c.beginPath();c.moveTo(-104,-14);c.quadraticCurveTo(-104,0,-90,0);c.lineTo(90,0);c.quadraticCurveTo(104,0,104,-14);c.lineTo(104,-200);c.bezierCurveTo(104,-250,38,-240,38,-290);c.lineTo(-38,-290);c.bezierCurveTo(-38,-240,-104,-250,-104,-200);c.closePath()};bp();c.fillStyle='#ffffff50';c.fill();c.save();bp();c.clip();const u=z.m;
+   rect(-110,-130,220,134,mix([74,168,221],[240,226,150],u));rect(-110,-206,220,77,mix([255,203,46],[240,226,150],u));
+   if(u>.02)for(let i=0;i<70;i++){const x=(i*i*7+i*31)%101/50-1,y=(i*i*3+i*37)%101/100,o=i%3,Y0=o?-10-y*190:-10-y*190,home=o?-150-y*50:-20-y*100,big=z.a===2?4+i%3:7+i%4*3;dot(x*98+(sh?Math.sin(time*20+i)*8:0),home+(Y0-home)*u,big*(.3+.7*u),o?'#ffd95a':'#6fbfe8')}
+   if(z.a===2){const f=z.t>=0?1:0;if(f)for(let i=0;i<13;i++)dot(-96+i*16,-208-i%3*7,13,'#fff')}if(z.a===1&&z.t<.1)for(let i=0;i<16;i++)rect(-60+i*8,-212-i%3*5,6,6,'#fff',1);
+   if(z.a===2&&z.t<0)for(let i=0;i<3;i++)oval(-30+i*30,-208,14,6,'#35b883');c.restore();bp();c.strokeStyle='#ffffffe8';c.lineWidth=7;c.stroke();rect(-46,-318,92,34,'#e5301c',8);line([[-84,-190],[-84,-40]],'#ffffff90',7);c.restore();
+   if(z.m<.05){const s=26;text('oil',560,B-160,'#7a5a00',s);line([[532,B-168],[508,B-168]],'#7a5a00',4);text('water',578,B-60,'#1b5f8f',s);line([[532,B-68],[508,B-68]],'#1b5f8f',4)}
+   pip(c,680,450,1.2,z.a===2&&z.t>=1);read(`${['Nothing','Salt','Dish soap'][z.a]} added${z.t<0?'':z.t<.34?': shaking':z.t<1&&z.a!==2?': coming apart':z.a===2?': mixed':': apart again'}`)}
+  else{if(run){z.t=Math.min(1,z.t+dt/2.8);z.g=1+(z.to-1)*clamp(z.t/.75,0,1);if(z.t>=1){const ok=z.to<.1;if(ok)win(1);tell(ok?m.c:z.n?m.m:m.w)}}
+   sky('#8fc4e8','#d9f0fb');rect(0,0,W,500,'#b9d9ec');for(let i=0;i<9;i++)line([[i*100,0],[i*100,500]],'#ffffff70',3);for(let i=0;i<6;i++)line([[0,i*100],[800,i*100]],'#ffffff70',3);rect(70,60,520,410,'#8d9fb3',40);rect(90,80,480,370,'#c5d2de',30);
+   const X=330,Y=268,n=run?z.n:V('dr');lay(X,Y,1.12,()=>plate(1,z.g,()=>{if(z.t<0)for(let i=0;i<n;i++)lay(-60+i*30,-20+i%2*40,1,()=>drop(12,'#2fb37c'))}));
+   if(run){const a=z.t*24,sx=X+Math.cos(a)*78,sy=Y+Math.sin(a)*60;for(let i=0;i<z.n*9;i++)dot(X+Math.cos(i*2.4)*Math.sqrt(i/45)*150,Y+Math.sin(i*2.4)*Math.sqrt(i/45)*140,9+i%4*5,'#ffffffd8');lay(sx,sy,1,()=>{rect(-52,-32,104,64,'#ffcb2e',14);rect(-52,8,104,24,'#35b883',12);for(const[x,y]of[[-28,-14],[0,-6],[26,-16]])dot(x,y,5,'#e0a82a')});if(z.t>.7)for(let i=0;i<4;i++)line([[X-60+i*40,0],[X-60+i*40,Y+90]],'#6fc1f090',12)}
+   if(z.t>=1&&z.to<.1)for(const[x,y]of[[-90,-70],[80,-40],[-20,90]])lay(X+x,Y+y,1,()=>{line([[0,-20],[0,20]],'#ffcb2e',5);line([[-20,0],[20,0]],'#ffcb2e',5)});
+   rect(604,60,176,128,'#2b1240',18);text(Math.round(z.g*100)+'%',692,122,z.g<.1?'#8bf0cc':'#ffcb2e',46);text('grease left',692,164,'#fff',24);lay(692,276,1.25,()=>soapPic(1));pip(c,692,470,1.15,z.t>=1&&z.to<.1);read(`${V('dr')} ${V('dr')===1?'drop':'drops'}, ${Math.round(z.g*100)}% grease left`)}}},
 {id:'shadow',name:'Shade it',title:'Chase the shadow',ic:'<circle cx="20" cy="20" r="9" fill="#ffd84a" stroke="#2b1240" stroke-width="3"/><path d="M20 2v5M20 33v5M2 20h5M33 20h5M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4" stroke="#2b1240" stroke-width="3" stroke-linecap="round"/>',
  goals:["Find the time with the shortest shadow.", "Make a shadow that points east and is over 3 times as long as the pole."],point:["hr", "hr"],
  intro:"A shadow is a place where light is blocked. This pole stands in the sunlight all day, so its shadow can tell us where the Sun is.",
@@ -2273,6 +2612,48 @@ coaster:{h1:bar((w,u,v,x)=>{groove(w,'#22123a',42);const Y=q=>47-Math.sin((q-18)
  go:()=>{const p=[];for(let q=-18;q<=18;q+=3)p.push([q,Math.sin(q/36*Math.PI)*13+2]);line(p,'#26113b',5);arrow(-6,-13,13,2,'#26113b',4.5)},
  drag:()=>z.run?[]:[{x:62,y:hillY(z.h1)-30,g:[128,hillY(z.h1)-26],r:64,d:1,move(x,y,dx,dy,o){o.v??=V('h1');put('h1',o.v-dy/HILL)}}],
  tap:()=>z.run?[]:[[62,hillY(z.h1)-30,50,()=>$('go').click()]]},
+powder:{bo:['#d9432b','#2f7fd6','#2f9e66'].map(f=>()=>{room('#cdeef6');curve([[-34,-2],[-30,26,-12,28],[12,28],[30,26,34,-2]],f);oval(0,-2,34,9,'#ffffff90');curve([[-26,-1],[-10,-32,0,-22],[14,-32,26,-1],[0,6,-26,-1]],'#fff')}),
+ lq:[()=>{room('#cdeef6');lay(0,28,1,()=>tumbler(0,0,46,54,.7,'#4aa8dd'))},()=>{room('#cdeef6');lay(0,32,.74,()=>flask(1,'#e8c04a','#fff3d1'));lay(0,8,.8,()=>{oval(-3,3,4,5,'#7ab648');oval(4,1,4,5,'#7ab648')})}],
+ go:()=>{lay(-2,-6,.45,()=>{rect(-10,-10,20,34,'#26113b',5);curve([[-13,-8],[-24,-44,0,-48],[24,-44,13,-8]],'#26113b')});lay(-2,14,1,()=>drop(6,'#26113b'))},
+ tap:()=>z.t>=0&&z.t<1?[]:[200,400,600].map((x,i)=>[x,360,82,()=>{$('bo').children[i].click();$('go').click()}])},
+sugar:{tw:degrees(u=>u<.3?flake(14):u<.65?lay(0,2,1,()=>drop(11)):lay(0,3,1,()=>flame(12)),[[0,'5°'],[1,'60°']]),
+ st:[()=>{room('#ffe3cc');lay(0,28,1,()=>tumbler(0,0,54,56,.75,'#5cb0e8'));lay(0,16,1,()=>sugarCube(9))},()=>{room('#ffe3cc');lay(0,28,1,()=>tumbler(0,0,54,56,.75,'#5cb0e8',()=>{c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.ellipse(0,-22,15,6,0,.4,5.4);c.stroke()}));lay(6,16,.24,()=>spoon(0),.22)}],
+ go:()=>{lay(0,-6,1,()=>sugarCube(12));arrow(0,10,0,20,'#26113b',4)},cb:row((i,s)=>sugarCube(Math.min(13,s*17)),{lit:'#ff9a70'}),
+ tap:()=>z.two?[[400,190,90,()=>{put('cb',(V('cb')+1)%9);tone(420,.09,.05)}]]:z.t<0?[[400,46,46,()=>$('go').click()]]:[]},
+unmix:{t0:[()=>{room('#cdeef6');lay(0,2,1.05,()=>funnel(1,.8))},()=>{room('#cdeef6');lay(0,2,1.15,()=>magPic(1))},()=>{room('#8fd3f2');sun(16)}],
+ t1:[()=>{room('#8fd3f2');sun(16)},()=>{room('#cdeef6');lay(0,-6,.8,()=>pail(1,1))},()=>{room('#cdeef6');lay(0,2,1.05,()=>funnel(1,.8))}],
+ drag:()=>!z.two&&z.i<1&&z.t>=1?[{x:z.mx,y:z.my,r:70,g:[z.mx,z.my+58],d:2,move(x,y,dx,dy,o){if(!o.did&&Math.hypot(x-330,y-240)<150){o.did=1;$('t0').children[1].click()}}}]:[]},
+fizz:{so:row((i,s)=>lay(0,2,Math.min(1,s),()=>{line([[4,4],[22,-14]],'#8593a5',5);oval(-4,6,15,8,'#c9d3dc');oval(-4,2,12,8,'#fff')}),{lit:'#ff9a70'}),
+ vi:row((i,s)=>lay(0,18*Math.min(1,s),Math.min(1,s),()=>tumbler(0,0,30,34,.8,'#e8c04a')),{lit:'#8f6fc0'}),
+ go:()=>lay(-6,18,1,()=>{shape([[-14,2],[-3,-14],[13,-14],[24,2]],'#26113b');for(const[x,y,r]of[[-2,-21,5],[8,-26,6],[14,-19,4]])dot(x,y,r,'#26113b')}),
+ tap:()=>z.t>=0&&z.t<1?[]:[[400,250,130,()=>$('go').click()]]},
+weigh:{bs:bar((w,u,v,x)=>{groove(w,'#22123a',14);shape([[18,36],[x,36],[x,34-u*20]],'#fff')},u=>{line([[4,2],[20,-14]],'#8593a5',5);oval(-3,5,14,8,'#c9d3dc');oval(-3,4-u*5,8+u*5,3+u*7,'#fff')},{bg:'#c9bff0'}),
+ li:[0,1,2].map(i=>()=>{room('#d8d4f5');shape([[-26,40],[-26,16],[-12,-4],[-12,-18],[12,-18],[12,-4],[26,16],[26,40]],'#ffffffb0');line([[-26,40],[-26,16],[-12,-4],[-12,-18]],'#6a5a9a',3);line([[26,40],[26,16],[12,-4],[12,-18]],'#6a5a9a',3);if(i===0)for(const[x,y]of[[-4,-24],[6,-28],[0,-12]])dot(x,y,3.5,'#8f7be0');if(i===1)curve([[-22,-8],[-18,-27,0,-27],[18,-27,22,-8],[12,-6,0,-10],[-12,-6,-22,-8]],'#ff8a70');if(i===2){rect(-17,-27,34,15,'#2f7fd6',3);for(let j=0;j<4;j++)line([[-11+j*7,-23],[-11+j*7,-16]],'#8fc4ff',2)}}),
+ go:()=>{for(const[x,y,r]of[[-8,8,9],[8,10,7],[2,-6,8],[-9,-13,5],[11,-15,4]]){dot(x,y,r,'#26113b');dot(x-r*.3,y-r*.3,r*.25,'#fff')}},
+ tap:()=>z.t>=0&&z.t<1?[]:[[350,170,90,()=>$('go').click()]]},
+cabbage:{lq:[()=>{room('#d8f0d6');lay(-8,0,1,()=>lemonPic(22))},()=>{room('#d8f0d6');lay(0,28,1,()=>tumbler(0,0,46,54,.7,'#8fd8f8'))},()=>{room('#d8f0d6');lay(-20,4,.9,()=>sodaBox(1));lay(22,28,1,()=>tumbler(0,0,34,40,.7,'#f3f9ff'))}],
+ go:()=>{lay(16,-18,.42,()=>flask(1,'#26113b','#26113b'),-2);line([[-6,-4],[-9,16]],'#26113b',5)},
+ sp:bar(w=>groove(w,fade(w,juice(.5),juice(2.5),juice(5),juice(7.3),juice(9.5)),26),u=>{line([[4,0],[20,-14]],'#8593a5',5);oval(-4,4,14,8,'#c9d3dc');oval(-4,3,10,5,'#fff')},{bg:'#eef9ec'}),
+ tap:()=>z.two||z.t>=0&&z.t<1?[]:[190,400,610].map((x,i)=>[x,330,80,()=>{$('lq').children[i].click();$('go').click()}])},
+undo:{te:degrees(u=>lay(0,2,.42,()=>{lay(0,-4,1,()=>chocPic(z.u||0))}),[[27/55,'32°']]),live:[],
+ fd:COOK.map((f,i)=>()=>{room('#ffe6cc');lay(0,i?0:-4,i===1?.6:.66,()=>f(0))}),
+ go:()=>{lay(-9,3,1,()=>flame(12,'#26113b','#d9301a'));lay(12,3,1,()=>flake(9,'#26113b'))},
+ tap:()=>z.two&&!(z.t>=0&&z.t<1)?[[350,300,120,()=>$('go').click()]]:[]},
+rust:{ja:[0,1,2].map(i=>()=>{room('#d5dbf5');lay(0,30,.36,()=>jarPic(i))}),
+ go:()=>{rect(-18,-16,36,34,'#26113b',5);rect(-14,-5,28,19,'#fff',2);text('7',0,11,'#d9301a',18)},wy:()=>{rect(-18,-16,36,34,'#26113b',5);rect(-14,-5,28,19,'#fff',2);text('365',0,10,'#d9301a',14)},
+ pt:bar((w,u,v,x)=>{groove(w,'#a8673a',18);rect(14,21,Math.max(16,x-14),18,'#2f7fd6',9)},()=>lay(0,4,.55,()=>brush(1),.5),{bg:'#eef3ff'}),
+ drag:()=>z.two?z.t>=0?[]:[{x:330+1.75*(-96+V('pt')*1.9),y:160,r:66,g:[330+1.75*(-96+V('pt')*1.9),104],d:0,move(x){put('pt',Math.round((x-162)/33.25)*10)}}]:[],
+ tap:()=>z.two?[]:[150,370,590].map((x,i)=>[x,310,96,()=>$('ja').children[i].click()])},
+crystal:{tc:degrees(u=>u<.3?lay(0,2,1,()=>drop(11)):lay(0,3,1,()=>flame(8+u*6)),[[0,'20°'],[1,'90°']]),
+ su:row((i,s)=>lay(0,0,Math.min(1,s),()=>{curve([[-14,-6],[-12,-19,0,-16],[12,-19,14,-6]],'#fff');shape([[-15,-7],[15,-7],[11,16],[-11,16]],'#ff8a3d')}),{lit:'#c9aaf5'}),
+ pl:[()=>{room('#cfe8f8');curve([[-36,0],[-34,30,-20,30],[20,30],[34,30,36,0]],'#2f7fd6');for(const[x,y,a]of[[-22,-2,.2],[20,-1,.7],[-8,2,.4]])lay(x,y,1,()=>rect(-7,-7,14,14,'#fff',3),a);lay(2,22,1,()=>tumbler(0,0,26,42,.8,'#ecd9a0'))},()=>{room('#ffe9cf');rect(-50,20,100,8,'#a8642a',2);lay(0,20,1,()=>tumbler(0,0,30,44,.8,'#ecd9a0'));for(const[x,f,h]of[[-42,'#e5604a',32],[-32,'#2fb37c',38],[28,'#8f5fd0',34]])rect(x,20-h,9,h,f,1)}],
+ da:row((i,s,on)=>{const q=Math.min(1,s*1.3);rect(-10*q,-12*q,20*q,25*q,'#fff',2);rect(-10*q,-12*q,20*q,8*q,'#e5301c',2);text(i,0,9*q,'#2b1240',11*q)},{lit:'#ffe9cf'}),
+ go:()=>lay(0,0,1,()=>{shape([[-13,-6],[0,-20],[13,-6],[0,20]],'#26113b');line([[-13,-6],[13,-6]],'#ff8a70',2.5);line([[-4,-6],[0,18],[4,-6]],'#ff8a70',2)})},
+oil:{ad:[()=>{room('#d0f0e8');c.strokeStyle='#8fb8ae';c.lineWidth=6;c.beginPath();c.arc(0,0,17,0,T);c.stroke();line([[-12,12],[12,-12]],'#8fb8ae',6)},()=>{room('#d0f0e8');rect(-14,-10,28,34,'#fff',5);rect(-14,-24,28,15,'#8d97a6',6);for(const x of[-6,0,6])dot(x,-18,1.8,'#2b1240');text('S',0,13,'#2f7fd6',20)},()=>{room('#d0f0e8');lay(0,8,.72,()=>soapPic(1))}],
+ go:()=>{rect(-9,-9,18,26,'#26113b',5);rect(-5,-18,10,8,'#26113b',2);for(const s of[-1,1])for(const q of[0,1])line([[s*(14+q*5),-7+q*2],[s*(17+q*5),2],[s*(14+q*5),11-q*2]],'#26113b',3)},
+ dr:row((i,s)=>lay(0,3,1,()=>drop(Math.min(12,s*16),'#2fb37c')),{lit:'#dff7ec'}),
+ ri:()=>{rect(-18,-8,36,16,'#26113b',5);rect(-18,2,36,8,'#8a2a14',4);for(const[x,y,r]of[[-12,-15,4],[2,-17,5],[13,-14,3.5]])dot(x,y,r,'#26113b')},
+ tap:()=>z.t>=0&&z.t<1?[]:z.two?[[330,268,150,()=>$('ri').click()]]:[[400,270,130,()=>$('go').click()]]},
 circuit:{mat:stuff.map(f=>()=>{room('#e4ddf3');f()}),
  bat:row((i,s,on)=>lay(-3,0,Math.min(1.1,s*.95),()=>{rect(-30,-14,46,28,'#2fb37c',5);rect(-30,-14,46,8,'#7fdcb0',4);rect(14,-14,13,28,'#ffcb2e',4);rect(27,-5,5,10,'#dfe5ee',1);text('+',20,6,'#2b1240',16);text('−',-20,6,'#fff',16)})),
  sw:()=>{rect(-20,6,40,11,'#2b1240',4);dot(-13,4,4.5,'#fff');dot(13,4,4.5,'#fff');line(on?[[-13,3],[13,3]]:[[-13,3],[9,-15]],'#fff',5)},live:['sw'],
@@ -2371,6 +2752,7 @@ const starCo=h=>{let i=1;while(i<5&&h>STAR[i][0])i++;return mix(STAR[i-1][1],STA
 const COURSE=[
  {name:'Intro',ids:['meet'],soon:[]},
  {name:'Physics',ids:['gravity','circuit','sound','magnet','friction','float','lever','color','static','heat','coaster'],soon:[],two:['coaster']},
+ {name:'Chemistry',ids:[],soon:['powder','sugar','unmix','fizz','weigh','cabbage','undo','rust','crystal','oil']},
  {name:'Earth and life',ids:['matter','shadow','plant','rain','moon','food','heart','dig','erode','quake'],soon:[]},
  {name:'Space',ids:['spin','year','season','launch','star','far','sign','eclipse','lineup','crater'],soon:[]},
  {name:'Your body',ids:['breath','arm','eye','tummy','germs','ear','react','bones','sweat','teeth'],soon:[]},
@@ -2512,7 +2894,7 @@ $('hibox').onsubmit=e=>{e.preventDefault();const name=$('nick').value.trim();if(
  let id=0;while(P.list.some(p=>p.id===id))id++;P.list.push({id,name,hue});enter(id)};
 /* the progress ticket. It holds only which chapters are finished, as a short code: one bit per chapter, five bits to a letter, then two letters that catch a typing mistake.
    ORDER is part of every ticket already printed. Add new chapter ids at the end, and never move or remove one */
-const ORDER='meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute ear react bones sweat teeth herd pups homes bat bees ramp wheel screw solar fling'.split(' ');
+const ORDER='meet gravity circuit sound magnet friction float lever color static heat coaster matter shadow plant rain moon food heart dig erode quake spin year season launch star far sign eclipse lineup crater breath arm eye tummy germs hide beak warm grow fly bridge gears pulley wind chute ear react bones sweat teeth herd pups homes bat bees ramp wheel screw solar fling powder sugar unmix fizz weigh cabbage undo rust crystal oil'.split(' ');
 const ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ',LINK='https://popgoesscience.com/#t-';
 const seal=s=>{let n=7;for(const x of s)n=(n*33+ABC.indexOf(x)+1)%1021;return ABC[n>>5]+ABC[n&31]};
 const toCode=ids=>{let s='';for(let i=0;i<ORDER.length;i+=5){let n=0;for(let j=0;j<5;j++)n=n*2+(ids.includes(ORDER[i+j])?1:0);s+=ABC[n]}return(s+seal(s)).match(/.{1,4}/g).join('-')};

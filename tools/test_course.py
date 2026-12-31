@@ -237,12 +237,64 @@ with sync_playwright() as p:
         slide(pu=7); click('#go'); step('Challenge 2'); click('#go'); g.wait_for_timeout(2800); assert 'wall' in g.inner_text('#read'), 'the wall does nothing'
         pick('an', 3); slide(pu=9); click('#go')
 
+    def powder():
+        pick('bo', 1); pick('lq', 2); click('#go'); g.wait_for_timeout(2300); assert now() == 'Challenge 1' and 'it vanished' in g.inner_text('#read'), 'salt fizzes'
+        pick('bo', 3); pick('lq', 1); click('#go'); g.wait_for_timeout(2300); assert now() == 'Challenge 1', 'baking soda fizzes in water'
+        pick('lq', 2); click('#go'); step('Challenge 2'); pick('lq', 1); pick('bo', 2); click('#go'); g.wait_for_timeout(2300); assert now() == 'Challenge 2' and 'it vanished' in g.inner_text('#read'), 'salt makes water cloudy'
+        pick('bo', 3); click('#go')
+    def sugar():
+        slide(tw=60); click('#go'); g.wait_for_timeout(3500); assert now() == 'Challenge 1', 'warm water alone is enough'
+        slide(tw=20); pick('st', 2); click('#go'); g.wait_for_timeout(3500); assert now() == 'Challenge 1', 'stirring alone is enough'
+        slide(tw=50); click('#go'); step('Challenge 2'); slide(cb=7); g.wait_for_timeout(1000); slide(cb=5)
+    def unmix():
+        for n in (1, 3): pick('t0', n); g.wait_for_timeout(2300); assert now() == 'Challenge 1', 'the wrong tool pulls out iron'
+        pick('t0', 2); step('Challenge 2')
+        pick('t1', 3); g.wait_for_timeout(2500); assert 'dry salt' in g.inner_text('#read') and now() == 'Challenge 2', 'the filter works on dry sand'
+        for n in (2, 1): pick('t1', n); g.wait_for_timeout(2500)
+        assert 'Sand and dry salt' == g.inner_text('#read'), 'drying without the filter takes the sand out'
+        for n in (2, 3, 1): pick('t1', n); g.wait_for_timeout(2500)
+    def fizz():
+        slide(so=5); click('#go'); g.wait_for_timeout(3500); assert now() == 'Challenge 1' and '4 soda, 0 vinegar' in g.inner_text('#read'), 'baking soda alone erupts'
+        slide(so=3, vi=3); click('#go'); step('Challenge 2'); slide(vi=5); click('#go'); g.wait_for_timeout(3500); assert now() == 'Challenge 2', 'left-over vinegar is fine'
+        slide(vi=4); click('#go')
+    def weigh():
+        slide(bs=6); click('#go'); g.wait_for_timeout(3700); assert now() == 'Challenge 1' and '3 grams missing' in g.inner_text('#read'), 'too little baking soda is enough'
+        slide(bs=10); click('#go'); step('Challenge 2')
+        for n in (1, 2): pick('li', n); click('#go'); g.wait_for_timeout(3700); assert now() == 'Challenge 2' and '5 grams missing' in g.inner_text('#read'), 'an open bottle keeps the gas'
+        pick('li', 3); click('#go')
+    def cabbage():
+        for n in (2, 1): pick('lq', n); click('#go'); g.wait_for_timeout(1700)
+        assert now() == 'Challenge 1', 'pink alone is enough'
+        pick('lq', 3); click('#go'); step('Challenge 2'); slide(sp=9); g.wait_for_timeout(1800); assert now() == 'Challenge 2' and 'blue' in g.inner_text('#read'), 'too much base stays purple'
+        slide(sp=5)
+    def undo():
+        slide(te=25); g.wait_for_timeout(1500); assert 'hard' in g.inner_text('#read'), 'the chocolate melts too early'
+        slide(te=55); g.wait_for_function("()=>document.getElementById('read').textContent.endsWith('melted')"); slide(te=10); step('Challenge 2')
+        for n in (1, 2): pick('fd', n); click('#go'); g.wait_for_timeout(5000); assert now() == 'Challenge 2', 'butter counts as a new material'
+        pick('fd', 3); click('#go')
+    def rust():
+        click('#go'); g.wait_for_timeout(200); assert 'Choose a jar' in g.inner_text('#read')
+        for n in (1, 2): pick('ja', n); click('#go'); g.wait_for_timeout(3800); assert now() == 'Challenge 1', 'the wrong nail rusts'
+        pick('ja', 3); click('#go'); step('Challenge 2'); slide(pt=90); click('#wy'); g.wait_for_timeout(3800); assert now() == 'Challenge 2' and 'rusty' in g.inner_text('#read'), 'a bare spot does not rust'
+        slide(pt=100); click('#wy')
+    def crystal():
+        slide(su=3); g.wait_for_timeout(3000); assert now() == 'Challenge 1' and 'at the bottom' in g.inner_text('#read'), 'cool water holds 3 cups'
+        slide(tc=70); step('Challenge 2'); slide(da=10); click('#go'); g.wait_for_timeout(4000); assert now() == 'Challenge 2', 'ice water grows big crystals'
+        pick('pl', 2); slide(da=5); click('#go'); g.wait_for_timeout(4000); assert now() == 'Challenge 2', 'five days are enough'
+        slide(da=8); click('#go')
+    def oil():
+        for n in (1, 2): pick('ad', n); click('#go'); g.wait_for_timeout(4800); assert now() == 'Challenge 1' and 'apart again' in g.inner_text('#read'), 'oil and water stay mixed'
+        pick('ad', 3); click('#go'); step('Challenge 2')
+        for n in (0, 2): slide(dr=n); click('#ri'); g.wait_for_timeout(3400); assert now() == 'Challenge 2', 'too little soap is enough'
+        slide(dr=4); click('#ri')
+
     def meet():
         for x, y in ((416, 120), (594, 215)): slide(gx=x, gy=500 - y); g.wait_for_timeout(150)
         slide(gx=165, gy=127); g.wait_for_timeout(1200); assert now() == 'Challenge 1' and '2 of 3' in g.inner_text('#read'), 'two specks are enough'
         slide(gx=466, gy=160); step('Challenge 2'); g.wait_for_timeout(1200); assert now() == 'Challenge 2'; slide(gx=165, gy=127)
 
-    PLAY = dict(meet=(meet, 1), ramp=(ramp, 0), wheel=(wheel, 1), screw=(screw, 1), solar=(solar, 2), fling=(fling, 1),
+    PLAY = dict(meet=(meet, 1), powder=(powder, 1), sugar=(sugar, 2), unmix=(unmix, 0), fizz=(fizz, 2), weigh=(weigh, 1),
+                cabbage=(cabbage, 0), undo=(undo, 2), rust=(rust, 1), crystal=(crystal, 2), oil=(oil, 0), ramp=(ramp, 0), wheel=(wheel, 1), screw=(screw, 1), solar=(solar, 2), fling=(fling, 1),
                 herd=(herd, 1), pups=(pups, 0), homes=(homes, 1), bat=(bat, 2), bees=(bees, 0),
                 ear=(ear, 0), react=(react, 2), bones=(bones, 1), sweat=(two(dict(wa=4), dict(wa=4, br=100)), 1), teeth=(teeth, 2),
                 far=(two(dict(ds=1.5, dg=4), dict(ds=4, dg=8)), 1), sign=(two(dict(mn=5), dict(mn=8)), 2), eclipse=(two(dict(an=180, hi=0), dict(an=0, hi=0)), 0), lineup=(lineup, 1), crater=(crater, 2),
