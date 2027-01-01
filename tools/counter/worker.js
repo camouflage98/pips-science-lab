@@ -24,10 +24,12 @@ async function add(request, env) {
   try { await save(); } catch (e) { await env.DB.prepare(TABLE).run(); await save(); }
 }
 
+/* spaces around the password are ignored, because pasting often adds one */
+const password = env => (env.KEY || '').trim();
+
 async function allowed(request, env) {
-  if (!env.KEY || env.KEY.length < 12) return false;
   const hash = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-  const [a, b] = await Promise.all([hash(request.headers.get('authorization') || ''), hash('Bearer ' + encodeURIComponent(env.KEY))]);
+  const [a, b] = await Promise.all([hash(request.headers.get('authorization') || ''), hash('Bearer ' + encodeURIComponent(password(env)))]);
   return a.reduce((d, x, i) => d | (x ^ b[i]), 0) === 0;
 }
 
@@ -50,6 +52,8 @@ export default {
     }
     if (request.method !== 'GET') return new Response('Not found', { status: 404, headers: quiet });
     if (url.pathname === '/totals') {
+      /* without a long enough password nobody gets in, so the page may say why */
+      if (password(env).length < 12) return new Response('Password not set', { status: 503, headers: quiet });
       if (!await allowed(request, env)) return new Response('Wrong password', { status: 401, headers: quiet });
       return Response.json(await totals(env, Math.min(3650, Math.max(0, parseInt(url.searchParams.get('days')) || 0))), { headers: quiet });
     }
@@ -76,7 +80,9 @@ button{cursor:pointer;border:0;padding:0 18px;background:var(--panel)}
 button[aria-pressed=true],#in button{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 #in{background:var(--panel);border-radius:24px;padding:24px;display:grid;gap:12px;max-width:420px}
-#in input{border:2px solid var(--ink);background:transparent;padding:0 14px;font-family:inherit;width:100%}
+#in input{border:2px solid var(--ink);background:transparent;padding:0 56px 0 14px;font-family:inherit;width:100%}
+.peek{position:relative}#in #eye{position:absolute;right:2px;top:0;width:48px;height:100%;padding:0;display:grid;place-items:center;background:none;color:inherit;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#eye svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#eye .open{fill:currentColor;stroke:none}#eye[data-on] .lid,#eye:not([data-on]) .open{display:none}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .keys div,.box{background:var(--panel);border-radius:24px;padding:18px 20px}
 .big{font-size:clamp(34px,6vw,52px);display:block}
@@ -95,7 +101,7 @@ small{font-size:15px}
 @media(max-width:760px){.keys{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}th+th,td+td{width:74px}}
 </style></head><body><main>
 <h1>Visits to Pop Goes Science</h1>
-<form id="in"><label for="key">Your password</label><input id="key" type="password" autocomplete="current-password" required><button>See my numbers</button><p id="msg" role="status"></p></form>
+<form id="in"><label for="key">Your password</label><div class="peek"><input id="key" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button id="eye" type="button" aria-label="Press and hold to see the password" title="Press and hold to see the password"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 14C6 8.5 10 6 14 6s8 2.5 11 8c-3 5.5-7 8-11 8S6 19.5 3 14Z"/><circle cx="14" cy="14" r="3.6"/><circle class="open" cx="14" cy="14" r="3.6"/><path class="lid" d="M5 23 23 5"/></svg></button></div><button id="go">See my numbers</button><p id="msg" role="status"></p></form>
 <div id="out" hidden style="display:grid;gap:20px">
 <div class="keys" id="keys"></div>
 <div class="row" id="range" role="group" aria-label="Days to show"></div>
@@ -111,7 +117,7 @@ const move=(d,n)=>{const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()+n);
 const nice=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'});
 const land=c=>{if(c==='XX'||c==='T1'||!c)return'Unknown';try{return new Intl.DisplayNames('en',{type:'region'}).of(c)}catch(e){return c}};
 /* chapter names come from the site itself, so a new chapter needs no change here */
-const load=async()=>{const r=await fetch('/totals?days='+days,{headers:{authorization:'Bearer '+encodeURIComponent(key)}});if(r.status===401)throw Error('That password is not right.');if(!r.ok)throw Error('The numbers could not load. Please try again.');return r.json()};
+const load=async()=>{const r=await fetch('/totals?days='+days,{headers:{authorization:'Bearer '+encodeURIComponent(key)}});if(r.status===401)throw Error('That password is not right.');if(r.status===503)throw Error('The password saved in Cloudflare is missing or shorter than 12 characters. Please save a longer one there.');if(!r.ok)throw Error('The numbers could not load. Please try again.');return r.json()};
 const learn=async()=>{const t=await(await fetch('https://popgoesscience.com/')).text();for(const m of t.matchAll(/\{id:'(\w+)',name:'(?:[^'\\]|\\.)+',title:'((?:[^'\\]|\\.)+)'/g))names[m[1]]=m[2].replace(/\\(.)/g,'$1')};
 function table(box,heads,rows,empty){box.textContent='';if(!rows.length){box.append(el('p',empty));return}
  const t=el('table'),h=el('tr'),top=Math.max(...rows.map(r=>r[1]),1);heads.forEach(x=>h.append(el('th',x)));t.append(h);
@@ -127,6 +133,10 @@ function draw(d){const by=Object.fromEntries(d.perDay.map(r=>[r.day,r.n])),sum=n
  const c={};for(const r of d.chapters){const[i,w]=r.name.split('/');(c[i]=c[i]||{started:0,finished:0})[w]=r.n}
  table($('chap'),['Chapter','Started','Finished'],Object.entries(c).sort((a,b)=>b[1].started-a[1].started).map(([i,v])=>[names[i]||i,v.started,v.finished]),'No chapters started yet.')}
 async function show(){try{const d=await load();try{sessionStorage.setItem('key',key)}catch(e){}$('in').hidden=true;$('out').hidden=false;draw(d)}catch(e){$('out').hidden=true;$('in').hidden=false;$('msg').textContent=e.message}}
-$('in').onsubmit=async e=>{e.preventDefault();key=$('key').value;$('msg').textContent='Loading.';show()};
+$('in').onsubmit=async e=>{e.preventDefault();key=$('key').value.trim();$('msg').textContent='Loading.';show()};
+const eye=$('eye'),peek=on=>{$('key').type=on?'text':'password';eye.toggleAttribute('data-on',on)};
+eye.onpointerdown=e=>{e.preventDefault();try{eye.setPointerCapture(e.pointerId)}catch(x){}peek(true)};
+eye.onpointerup=eye.onpointercancel=eye.onlostpointercapture=eye.onblur=window.onblur=()=>peek(false);
+eye.oncontextmenu=e=>e.preventDefault();eye.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();peek(true)}};eye.onkeyup=()=>peek(false);
 learn().catch(()=>{}).then(()=>{if(key)show()});
 }</script></body></html>`;
