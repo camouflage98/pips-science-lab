@@ -387,6 +387,9 @@ with sync_playwright() as p:
         before = g.evaluate('JSON.stringify(localStorage)'); g.goto(URL + '?preview', wait_until='domcontentloaded'); assert not g.is_visible('#hello')
         click('#who'); add('Test', 1); assert 'Test' in g.inner_text('#who') and g.evaluate('JSON.stringify(localStorage)') == before, 'preview saved a player'
         # the counter, when switched on, sends chapter names only
+        worker = (ROOT / 'tools/counter/worker.js').read_text(encoding='utf-8')
+        titled = re.findall(r"\{id:'(\w+)',name:'(?:[^'\\]|\\.)+',title:'(?:[^'\\]|\\.)+'", SRC)  # as the results page reads them
+        assert r"name:'(?:[^'\\]|\\.)+',title:'" in worker and not [c for c in PUBLIC + SOON if c not in titled or not re.fullmatch('[a-z0-9]{2,16}', c)], 'a chapter the counter cannot count or name'
         html = re.sub("const COUNTER='[^']*'", "const COUNTER='https://count.test/'", SRC); assert "count.test" in html
         v = g.context.browser.new_page(); sent = []
         v.route('https://pip.test/**', lambda r: r.fulfill(body=html, content_type='text/html') if r.request.url.endswith('test/') else r.abort())

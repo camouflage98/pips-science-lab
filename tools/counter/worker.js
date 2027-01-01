@@ -11,14 +11,16 @@ const NAME = /^(visit|[a-z0-9]{2,16}\/(started|finished))$/;
 const ROBOT = /bot|crawl|spider|slurp|headless|preview|lighthouse|facebookexternal|python|curl|wget|java\/|go-http|scrap|phantom|selenium|playwright|puppeteer/i;
 const today = (ago = 0) => new Date(Date.now() - ago * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
 const TABLE = 'CREATE TABLE IF NOT EXISTS totals (day TEXT, name TEXT, country TEXT, n INTEGER, PRIMARY KEY (day, name, country))';
-/* a day never holds more than 800 different totals, so nobody can fill the database with made-up names */
-const ADD = 'INSERT INTO totals SELECT ?1, ?2, ?3, 1 WHERE (SELECT COUNT(*) FROM totals WHERE day = ?1) < 800 ON CONFLICT (day, name, country) DO UPDATE SET n = n + 1';
+const MORE = 'UPDATE totals SET n = n + 1 WHERE day = ?1 AND name = ?2 AND country = ?3';
+/* a day never holds more than 3,000 different totals, enough for over 1,000 chapters, so nobody can fill the database with made-up names */
+const FIRST = 'INSERT INTO totals SELECT ?1, ?2, ?3, 1 WHERE (SELECT COUNT(*) FROM totals WHERE day = ?1) < 3000 ON CONFLICT (day, name, country) DO UPDATE SET n = n + 1';
 
 async function add(request, env) {
   const name = (await request.text()).slice(0, 40), browser = request.headers.get('user-agent') || '';
   if (!SITES.includes(request.headers.get('origin')) || !NAME.test(name) || !browser || ROBOT.test(browser)) return;
   const country = name === 'visit' ? request.cf?.country || 'XX' : '';
-  const save = () => env.DB.prepare(ADD).bind(today(), name, country).run();
+  const run = sql => env.DB.prepare(sql).bind(today(), name, country).run();
+  const save = async () => { if (!(await run(MORE)).meta.changes) await run(FIRST); };
   try { await save(); } catch (e) { await env.DB.prepare(TABLE).run(); await save(); }
 }
 
