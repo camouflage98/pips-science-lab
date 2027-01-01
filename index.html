@@ -276,7 +276,7 @@ const P={list:[],on:0,asked:false,...store.get('pip-players')},slot=id=>id?'pip-
 const keep=()=>store.set('pip-players',P),save=()=>store.set(slot(P.on),S),today=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
 S=store.get(slot(P.on))||{};
 /* visitor counter: the address of the owner's own counter (tools/counter/worker.js). Empty means off. It sends one word at a time, such as visit or gravity/started, and the counter adds 1 to that total: no nicknames, no cookies. Off in preview, on a local copy, for robots, and when the browser asks not to be tracked */
-const COUNTER='';
+const COUNTER='https://pop-counter.popgoesscience.workers.dev/';
 const count=name=>{if(!COUNTER||preview||/^(localhost|127\.)/.test(location.hostname)||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||navigator.webdriver)return;try{navigator.sendBeacon(COUNTER,name)}catch(e){}};
 /* a visit counts once per tab, after 5 seconds on screen or when a chapter starts */
 let stay=0;const visit=()=>{if(stay>=5)return;stay=5;try{if(sessionStorage.getItem('pop-visit'))return;sessionStorage.setItem('pop-visit','1')}catch(e){}count('visit')};
