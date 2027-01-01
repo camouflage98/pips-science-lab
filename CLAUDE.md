@@ -23,6 +23,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 | `manifest.json`, `home-screen/` | What a phone or computer needs to install Pop: the name, the yellow color and three PNG icons made from `icon.svg` |
 | `ticket/` | Two open-source helpers for the progress ticket, loaded only when needed: `make-code.js` draws a QR code (MIT), `read-code.js` reads one from a picture (Apache 2.0) |
 | `tools/add_voice.py` | Cuts a new recording into lines and connects it to the page |
+| `tools/counter/worker.js` | The visitor counter and its results page. It runs on Cloudflare, not on the site |
 | `tools/test_course.py` | Plays every chapter in a hidden browser. Run it before each push |
 
 ## How the course works
@@ -45,7 +46,7 @@ The owner is a designer, not a developer. Write short, plain replies with number
 - The owner wants the full name, Pop Goes Science, already filled in when a phone adds the icon. It comes from `short_name` in `manifest.json` and from `apple-mobile-web-app-title`; keep both the same. A phone may shorten it under the icon.
 - On an iPhone, an iPad and in Safari on a Mac, the installed Pop keeps its own progress, so the guide asks for a ticket first. In Chrome and Edge the progress is shared.
 - The progress page for parents opens from "For grown-ups" or from "Who is playing?". It asks the multiplication question every time. Rename, clear and remove are only there.
-- Visitor counter: `COUNTER` in `index.html` is the owner's GoatCounter code. Empty means off. When on, the page sends only a visit and chapter events such as `gravity/1-started`, `gravity/4-finished` and `gravity/quiz-missed`. Never send nicknames or anything about a player. The note for parents appears by itself when it is on. It does not count in preview, on a local copy, or when the browser asks not to be tracked.
+- Visitor counter: our own, chosen by the owner on 2027-01-01. `tools/counter/worker.js` runs on Cloudflare's free plan, apart from the site, and also serves the owner's results page behind a password. `COUNTER` in `index.html` is its address. Empty means off. The page sends one word at a time: `visit`, `gravity/started` or `gravity/finished`. The counter saves totals only, by day, plus the country for visits. Never send nicknames or anything about a player, and never save an internet address. The note for parents (`cnote`) appears by itself when it is on, and must always match what is collected. It does not count in preview, on a local copy, for robots, or when the browser asks not to be tracked. To set it up, paste `worker.js` into a Worker, connect a D1 database as `DB`, add the password as a secret named `KEY`, and switch the Worker's logs off, because they include internet addresses. GitHub does not update the Worker: after changing `worker.js`, paste it in again. New chapters need nothing: they are counted by their id, and the results page reads their titles from the live site. So keep ids to 2 to 16 small letters or digits, and keep `id`, `name` and `title` first and in that order in `M`. The test checks both.
 - Adding `?preview` to the address opens every chapter for checking, with a "Finish this step" button above the lesson. It does not read or save progress.
 - `phase` is `ready`, `task`, `quiz` or `done`. `step` is 0, 1 or 2. `between` is true while Pop explains a success.
 

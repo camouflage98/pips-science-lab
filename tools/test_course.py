@@ -387,12 +387,18 @@ with sync_playwright() as p:
         before = g.evaluate('JSON.stringify(localStorage)'); g.goto(URL + '?preview', wait_until='domcontentloaded'); assert not g.is_visible('#hello')
         click('#who'); add('Test', 1); assert 'Test' in g.inner_text('#who') and g.evaluate('JSON.stringify(localStorage)') == before, 'preview saved a player'
         # the counter, when switched on, sends chapter names only
-        html = SRC.replace("const COUNTER=''", "const COUNTER='demo'"); assert html != SRC or "const COUNTER='" in SRC
+        worker = (ROOT / 'tools/counter/worker.js').read_text(encoding='utf-8')
+        titled = re.findall(r"\{id:'(\w+)',name:'(?:[^'\\]|\\.)+',title:'(?:[^'\\]|\\.)+'", SRC)  # as the results page reads them
+        assert r"name:'(?:[^'\\]|\\.)+',title:'" in worker and not [c for c in PUBLIC + SOON if c not in titled or not re.fullmatch('[a-z0-9]{2,16}', c)], 'a chapter the counter cannot count or name'
+        html = re.sub("const COUNTER='[^']*'", "const COUNTER='https://count.test/'", SRC); assert "count.test" in html
         v = g.context.browser.new_page(); sent = []
         v.route('https://pip.test/**', lambda r: r.fulfill(body=html, content_type='text/html') if r.request.url.endswith('test/') else r.abort())
-        v.add_init_script("navigator.sendBeacon=u=>{(window.SENT=window.SENT||[]).push(u);return true}")
+        v.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false});navigator.sendBeacon=(u,b)=>{(window.SENT=window.SENT||[]).push([u,b]);return true}")
         v.goto('https://pip.test/', wait_until='domcontentloaded'); v.click('[data-w=add]'); v.fill('#nick', 'Secret'); v.click('#nform .go2'); v.click('[data-a=start]')
-        sent = v.evaluate('SENT'); assert len(sent) == 2 and f'{PUBLIC[0]}%2F1-started' in sent[1] and not any('Secret' in u for u in sent), sent
+        sent = v.evaluate('SENT'); assert sent == [['https://count.test/', 'visit'], ['https://count.test/', PUBLIC[0] + '/started']], sent
+        v.reload(wait_until='domcontentloaded'); v.wait_for_timeout(6500); assert not v.evaluate('window.SENT'), 'a reload counted as a new visit'
+        v.evaluate('sessionStorage.clear()'); v.reload(wait_until='domcontentloaded'); v.wait_for_timeout(2500); assert not v.evaluate('window.SENT'), 'a visit counted too early'
+        v.wait_for_function('window.SENT', timeout=8000); assert v.evaluate('SENT') == [['https://count.test/', 'visit']]
         assert v.locator('#cnote').get_attribute('hidden') is None and not v.evaluate('document.cookie'); v.close()
         assert not outside, outside
         assert not errors, errors
