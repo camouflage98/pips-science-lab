@@ -121,11 +121,11 @@ html:has(dialog[open]){overflow:hidden}
 .sheet{max-width:760px;min-height:100%;margin:auto;padding:28px 16px;display:grid;gap:20px;align-content:center;justify-items:center;text-align:center}
 .sheet h2{font-size:clamp(28px,6vw,42px);outline:none}.sheet p{font-weight:700;max-width:48ch}.sheet>p,#nmsg{text-wrap:balance}
 /* Pop, the name of the site and a welcome, at the top of "Who is playing?" */
-.brand{display:grid;justify-items:center;gap:4px}.brand canvas{width:132px;height:132px}.brand b{font:600 clamp(34px,9vw,56px)/1.05 Fredoka,Nunito,sans-serif}.brand p{font-size:19px;margin-top:4px}
+.brand{display:grid;justify-items:center;gap:4px}.brand canvas{width:132px;height:132px}.brand b{font:600 clamp(34px,9vw,56px)/1.05 Fredoka,Nunito,sans-serif}.brand p{font-size:19px;margin-top:4px;text-wrap:balance}
 .brand.sm{display:flex;align-items:center;gap:8px}.brand.sm canvas{width:44px;height:44px}.brand.sm b{font-size:24px}
 .brand:not(.sm)+h2{font-size:clamp(24px,5vw,30px)}
 @media(max-height:820px){.brand:not(.sm) canvas{width:96px;height:96px}#hibox{gap:14px;padding-block:16px}}
-@media(max-height:650px){.brand:not(.sm) canvas{width:72px;height:72px}}
+@media(max-height:650px){.brand:not(.sm) canvas{width:64px;height:64px}.brand p{font-size:17px;line-height:1.35}#hibox{gap:11px;padding-block:10px}}
 .kids{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
 .kid{background:var(--panel);border:0;border-radius:26px;padding:16px 12px 14px;width:154px;display:grid;justify-items:center;align-content:start;gap:4px;font-size:21px;overflow-wrap:anywhere}
 .kid canvas{width:96px;height:96px}.kid small{font:700 14px/1.3 Nunito,sans-serif}.kid.add{border:3px dashed var(--ink);background:none}
@@ -2907,14 +2907,14 @@ const brand=t=>`<div class="brand${t?'':' sm'}">${face(0)}<b>Pop Goes Science</b
 function hello(add){stop();const b=$('hibox'),n=P.list.length,old=doneIn(store.get('pip-lab')||{});
  if(add){const used=P.list.map(p=>p.hue);hue=Math.max(0,HUES.findIndex((h,i)=>!used.includes(i)));
   b.innerHTML=`${brand()}<h2 id="hi">New player</h2><form id="nform"><label for="nick">What should Pop call you?</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Nickname"><p id="nmsg" role="status">Use a nickname, not your full name. It stays on this device.</p><fieldset><legend>Pick your Pop</legend><div class="hues">${HUES.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hue}" aria-label="${h[0]}">${face(i)}</button>`).join('')}</div></fieldset><button class="go2">Start playing</button></form><button class="quiet" data-w="back">Go back</button>`}
- else b.innerHTML=`${brand(n||old?'Welcome back! Ready to explore?':"Welcome! Let's explore science.")}<h2 id="hi">Who is playing?</h2>${n?'':`<p>${old?`Your ${many(old,'finished chapter')} will stay with you.`:'Pick a nickname and a Pop, so your progress is saved just for you.'}</p>`}<div class="kids">${P.list.map(p=>`<button class="kid" data-p="${p.id}">${face(p.hue)}${esc(p.name)}<small>${many(doneIn(store.get(slot(p.id))||{}),'chapter')} done</small></button>`).join('')}${n<6?'<button class="kid add" data-w="add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></i>New player</button>':''}</div>${n?'':`<button class="go2" data-w="play">${old?'Keep playing':'Play without a name'}</button>`}<div class="acts" style="justify-content:center"><button class="quiet" data-w="ticket">Use a ticket</button><button class="quiet" data-w="mission">Our mission</button><button class="quiet" data-w="parent">For grown-ups: see progress</button></div>`;
+ else b.innerHTML=`${brand(n||old?'Welcome back! Ready to explore?':"Welcome! Free science lessons for ages 8 to 10. Learn by trying it!")}<h2 id="hi">Who is playing?</h2>${n?'':`<p>${old?`Your ${many(old,'finished chapter')} will stay with you.`:'Pick a nickname and a Pop, so your progress is saved just for you.'}</p>`}<div class="kids">${P.list.map(p=>`<button class="kid" data-p="${p.id}">${face(p.hue)}${esc(p.name)}<small>${many(doneIn(store.get(slot(p.id))||{}),'chapter')} done</small></button>`).join('')}${n<6?'<button class="kid add" data-w="add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></i>New player</button>':''}</div>${n?'':`<button class="go2" data-w="play">${old?'Keep playing':'Play without a name'}</button>`}<div class="acts" style="justify-content:center"><button class="quiet" data-w="ticket">Use a ticket</button><button class="quiet" data-w="parent">For grown-ups: see progress</button></div>`;
  faces(b);if(!$('hello').open)$('hello').showModal();$('hello').scrollTop=0;(b.querySelector('input')||b.querySelector('button')).focus()}
 $('who').onclick=()=>hello();
 $('hello').addEventListener('cancel',e=>{if(P.list.length>1&&!chosen)e.preventDefault()});
 $('hello').addEventListener('close',()=>{P.asked=true;keep();if(!$('tix').open)ticket=null});
 $('hibox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;
  if(b.dataset.p)enter(+b.dataset.p);else if(b.dataset.h){hue=+b.dataset.h;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b)}
- else if(w==='add')hello(true);else if(w==='back')hello();else if(w==='play')enter(0);else if(w==='parent')parent();else if(w==='ticket')useTicket();else if(w==='mission')mission()};
+ else if(w==='add')hello(true);else if(w==='back')hello();else if(w==='play')enter(0);else if(w==='parent')parent();else if(w==='ticket')useTicket();};
 $('hibox').onsubmit=e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';$('nick').focus();return}
  if(P.list.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('nmsg').textContent='Someone already has that name. Try another one.';$('nick').focus();return}
  let id=0;while(P.list.some(p=>p.id===id))id++;P.list.push({id,name,hue});enter(id)};
