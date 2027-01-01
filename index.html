@@ -28,7 +28,7 @@ h1{font-size:clamp(26px,4vw,40px)}
 .tools button{background:var(--panel);border:0;border-radius:22px;padding:0 16px;white-space:nowrap}
 .tools [aria-pressed=true]{background:var(--hot);color:var(--onhot)}
 .tools #who{display:flex;align-items:center;gap:8px;padding:0 14px 0 8px}.tools #who canvas{width:32px;height:32px}#who span{overflow:hidden;text-overflow:ellipsis;max-width:112px}
-.tools #help{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.tools #help,.tools #us{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
 #open{background:var(--ink)!important;color:var(--bg)}
 #open.pin{position:fixed;top:10px;right:10px;z-index:3;padding:0 18px;font-size:17px;box-shadow:0 0 0 3px var(--bg)}
 @media(max-width:1240px){#open.pin{width:48px;height:48px;padding:0;border-radius:50%;font-size:0;display:grid;place-content:center}#open.pin::before{content:"";width:22px;height:18px;background:linear-gradient(currentColor 0 0) 0 0/100% 4px no-repeat,linear-gradient(currentColor 0 0) 0 50%/100% 4px no-repeat,linear-gradient(currentColor 0 0) 0 100%/100% 4px no-repeat}}
@@ -39,7 +39,7 @@ h1{font-size:clamp(26px,4vw,40px)}
 </style>
 <div class="wrap">
 <header><canvas id="face" width="136" height="136" aria-hidden="true"></canvas><h1>Pop Goes Science</h1>
-<div class="tools"><button id="who"></button><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="help">Support Pop</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
+<div class="tools"><button id="who"></button><button id="vo" aria-pressed="true">Voice on</button><button id="snd" aria-pressed="true">Effects on</button><button id="us">Our mission</button><button id="help">Support Pop</button><button id="open" aria-expanded="false" aria-controls="menu">Chapters</button></div></header>
 <div class="app">
 <div id="look" hidden><p>Preview: every chapter is open and nothing is saved.<br><small id="diag"></small></p><button id="pass">Finish this step</button></div>
 
@@ -111,7 +111,7 @@ aside h2{font-size:24px;display:flex;justify-content:space-between;align-items:c
 </style>
 <div id="scrim"></div>
 <aside id="menu" aria-label="Chapters"><h2>Chapters <button id="shut">Close</button></h2><button id="tk"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h14v14H4zM26 4h14v14H26zM4 26h14v14H4z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M9 9h4v4H9zM31 9h4v4h-4zM9 31h4v4H9zM24 24h6v6h-6zM34 24h6v6h-6zM29 31h6v5h-6zM24 36h5v5h-5zM36 36h5v5h-5z" fill="currentColor"/></svg><span>Get my ticket<small>Take your finished chapters to another device</small></span></button><button id="hs"><i><img src="icon.svg" alt=""></i><span><span id="hsn">Put Pop on my Home Screen</span><small>Open Pop with one tap</small></span></button><div id="list"></div></aside>
-</div></div>
+</div><div id="low"></div></div>
 
 <style>
 /* full-screen pages: who is playing, and the progress page for parents */
@@ -184,6 +184,31 @@ html:has(dialog[open]){overflow:hidden}
 <dialog id="tix" aria-labelledby="th"><div class="sheet" id="tbox"></div></dialog>
 
 <style>
+/* Our mission: what the site is and why it exists, for parents and teachers */
+#mission{line-height:1.45}.in{max-width:1000px;margin:auto;padding:36px 16px}
+#mission h2{font-size:clamp(34px,5.6vw,56px);outline:none;text-wrap:balance}#mission h3{font-size:clamp(25px,3.6vw,34px)}#mission b{font:600 20px/1.15 Fredoka,Nunito,sans-serif;display:block}
+#mback{position:fixed;top:10px;right:max(10px,calc(50% - 484px));z-index:2;border:0;border-radius:22px;padding:0 20px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 3px var(--bg)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-top:72px}.hero>div{display:grid;gap:16px}.hero p{font-size:19px;font-weight:700}
+.hero canvas{width:100%;aspect-ratio:8/5;display:block;border-radius:26px;background:#3f2766}
+.aim{background:var(--case);color:#fff3d1}.aim .in{display:grid;gap:12px}.aim h3{color:#ffcb2e}.aim p{font:600 clamp(21px,3vw,30px)/1.3 Fredoka,Nunito,sans-serif;max-width:32em;text-wrap:balance}
+.fact .in,.why .in{display:grid;gap:20px}.fact{background:var(--panel)}
+.four{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.four li{display:grid;gap:8px;align-content:start;font-weight:600}.four svg{width:72px;height:72px;display:block}
+.why p{font-size:19px;font-weight:600;max-width:62ch;white-space:pre-line}.why .gap{border:3px dashed var(--ink);border-radius:20px;padding:18px 20px}
+.subs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.subs li{display:flex;align-items:center;gap:10px;background:#fff3d1;color:#2b1240;border-radius:18px;padding:8px 18px 8px 10px;font:600 18px Fredoka,Nunito,sans-serif}.subs svg{width:40px;height:40px;flex:none}
+@media(min-width:900px){.subs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.subs li{flex-direction:column;text-align:center;padding:14px 8px;line-height:1.15}.subs svg{width:56px;height:56px}}
+.bye .in{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.bye p{flex:1 1 300px;font-weight:700}.bye button:not(.go2){border:3px solid var(--ink);background:none;border-radius:18px;min-height:54px;padding:0 24px;font-size:20px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:20px}.in.hero{padding-top:64px}.hero canvas{order:-1}.in{padding-block:28px}.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.bye button{flex:1 1 100%}}
+</style>
+<dialog id="mission" aria-labelledby="mh"><button id="mback">Close</button>
+<div class="in hero"><div><h2 id="mh" tabindex="-1">Science for every curious child</h2><p>Pop Goes Science is a free science course for children aged 8 to 10. Pop, a small octopus, teaches each lesson aloud, and your child does the experiments.</p></div><canvas id="mpic" width="1200" height="750" role="img" aria-label="Pop the octopus in the science lab"></canvas></div>
+<div class="aim"><div class="in"><h3>Our mission</h3><p>We want children to discover science by trying it, not only by reading about it. The whole course is free, so any family or classroom can use it.</p></div></div>
+<div class="why" id="mwhy"><div class="in"><h3>Why we started</h3><p></p></div></div>
+<div class="fact"><div class="in"><h3>How a lesson works</h3><ul class="four"><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#9a6be0"/><path d="M15 29v14h9l13 10V19L24 29z" fill="#fff3d1" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 28a11 11 0 0 1 0 16M52 21a21 21 0 0 1 0 30" fill="none" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Listen</b><span>Pop explains one idea in a few short sentences.</span></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#ffcb2e"/><path d="M13 30h46" stroke="#6d4b8f" stroke-width="9" stroke-linecap="round"/><circle cx="42" cy="30" r="10" fill="#ff5a3d" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 57c-7-5-10-9-10-12 0-3 4-4 6-1l4 4V31c0-5 7-5 7 0v9l9 2c4 1 5 3 4 7l-2 9z" fill="#fff3d1" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Try it</b><span>Your child moves things and sees what happens, in two challenges.</span></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#4b96f0"/><rect x="15" y="17" width="42" height="15" rx="6" fill="#fff3d1" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="39" width="42" height="15" rx="6" fill="#35b883" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 46l5 4 9-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Answer</b><span>One quiz question checks what they learned.</span></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#ff9a80"/><path d="M14 35L36 17l22 18v21H14z" fill="#fff3d1" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 30h9M34 30v8l-7 13h19l-7-13v-8" fill="#fff" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 45h11l3 5H28z" fill="#35b883"/></svg><b>Do it at home</b><span>A safe experiment to try with real things.</span></li></ul></div></div>
+<div class="aim"><div class="in"><h3 id="mnum"></h3><ul class="subs" id="msubs"></ul></div></div>
+<div class="why"><div class="in"><h3>What we promise</h3><ul class="four"><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#ff6b4e"/><path d="M16 34h40v22H16zM12 24h48v11H12z" fill="#ffcb2e" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 24v32M36 24c-4-12-18-11-15-3 1 3 8 3 15 3zm0 0c4-12 18-11 15-3-1 3-8 3-15 3z" fill="#fff3d1" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Free lessons</b><span>Every chapter is free. There is nothing to buy in a lesson.</span></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#35b883"/><path d="M36 13l19 7v14c0 13-8 20-19 25-11-5-19-12-19-25V20z" fill="#fff3d1" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="33" width="18" height="14" rx="3" fill="#ffcb2e" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 33v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Safe and private</b><span>No ads and no accounts. Nicknames and progress stay on your device.</span></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#ffaed0"/><path d="M36 56C22 46 14 39 14 29c0-11 15-15 22-4 7-11 22-7 22 4 0 10-8 17-22 27z" fill="#ff5a3d" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 32v2M44 32v2M29 41c4 4 10 4 14 0" fill="none" stroke="#fff3d1" stroke-width="4" stroke-linecap="round"/></svg><b>Kind to learners</b><span>No timers. A wrong answer costs nothing, and Pop gives hints.</span></li><li><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#94c3ff"/><path d="M44 44l13 13" stroke="#2b1240" stroke-width="10" stroke-linecap="round"/><circle cx="31" cy="31" r="17" fill="#fff" stroke="#2b1240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 42V29M31 33c-8 0-9-4-9-8 6 0 9 3 9 8zm0-3c0-6 4-8 9-8 0 6-3 8-9 8z" fill="#35b883" stroke="#1f8a5c" stroke-width="3" stroke-linejoin="round"/></svg><b>Real science</b><span>We use real values where we can. The models are simplified, and the notes for grown-ups say so.</span></li></ul></div></div>
+<div class="fact bye"><div class="in"><p>Are you a parent or a teacher? We would love to hear your questions and ideas.</p><button id="mcall">Contact us</button><button class="go2" id="mgo">Start exploring</button></div></div></dialog>
+
+<style>
 footer{background:light-dark(#2b1240,#140720);color:#fff3d1;padding-block:20px 36px}
 summary{font:600 19px Fredoka,Nunito,sans-serif;cursor:pointer;min-height:44px;padding-block:10px}
 footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bottom:6px}
@@ -218,7 +243,7 @@ header>#face{display:none}header h1{font-size:18px;order:1;flex:1}
 #snd{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17.5V5.5l10-2v12'/%3E%3Cellipse cx='6.5' cy='17.5' rx='2.6' ry='2.2' fill='%23000'/%3E%3Cellipse cx='16.5' cy='15.5' rx='2.6' ry='2.2' fill='%23000'/%3E%3C/svg%3E")}
 #snd[aria-pressed=false]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17.5V5.5l10-2v12M3 3l18 18'/%3E%3Cellipse cx='6.5' cy='17.5' rx='2.6' ry='2.2' fill='%23000'/%3E%3Cellipse cx='16.5' cy='15.5' rx='2.6' ry='2.2' fill='%23000'/%3E%3C/svg%3E")}
 #open,#open.pin{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M4 5.5h16M4 12h16M4 18.5h16'/%3E%3C/svg%3E");position:static;width:44px;height:44px;box-shadow:none}
-.wrap>#help{display:block;margin:12px auto 0;background:none;border:2px solid var(--ink);font-size:16px;padding:0 24px;border-radius:22px}
+#low{display:flex;justify-content:center;gap:10px;margin-top:12px}#low button{background:none;border:2px solid var(--ink);font-size:16px;padding:0 24px;border-radius:22px}
 .glow{outline-width:3px;outline-offset:2px}
 .app{margin:0;gap:8px}
 main{grid-template-columns:minmax(0,1fr);border-radius:22px;padding:8px;gap:8px}
@@ -2788,8 +2813,8 @@ function card(){const m=M[cur],s=subj(m.id),l=lev(m.id);$('where').innerHTML=`<s
  for(const e of document.querySelectorAll('.glow'))e.classList.remove('glow');if(phase==='task'&&!between&&!acted){const e=$(m.point[step]);if(e)(e.closest('label')||e).classList.add('glow')}}
 /* on a phone, a new goal or a finished step brings the card back into view */
 const small=matchMedia('(max-width:680px),(max-height:500px) and (max-width:960px)');
-/* and the Support Pop button moves from the bar to below the lesson */
-const place=()=>small.matches?document.querySelector('.app').after($('help')):$('open').before($('help'));place();small.addEventListener?.('change',place);
+/* and the Our mission and Support Pop buttons move from the bar to below the lesson */
+const place=()=>small.matches?$('low').append($('us'),$('help')):$('open').before($('us'),$('help'));place();small.addEventListener?.('change',place);
 const ui=()=>{menu();card();if(small.matches&&$('card').getBoundingClientRect().top<52)scrollTo({top:0,behavior:calm?'auto':'smooth'})};
 const ask=()=>{const m=M[cur];return phase==='task'?[m.say[step]]:phase==='quiz'?[{t:m.q,c:'quiz:'+m.id}]:phase==='done'?[endLine()]:[]};
 const endLine=()=>{const s=subj(M[cur].id);return COURSE.every(s=>s.ids.every(i=>i==='meet'||fin(by(i))))?'You finished the whole course. You are a real scientist!':M[cur].id==='meet'?'Now we know each other! Press the red button to go on.':s.ids.every(i=>fin(by(i)))?`You finished every ${s.name} chapter! Pick another subject next.`:levelUp()?`You finished Level 1 of ${s.name}! Level 2 is open now. You can try it, or pick another subject.`:'Chapter complete! When you are ready, press next chapter.'};
@@ -2882,14 +2907,14 @@ const brand=t=>`<div class="brand${t?'':' sm'}">${face(0)}<b>Pop Goes Science</b
 function hello(add){stop();const b=$('hibox'),n=P.list.length,old=doneIn(store.get('pip-lab')||{});
  if(add){const used=P.list.map(p=>p.hue);hue=Math.max(0,HUES.findIndex((h,i)=>!used.includes(i)));
   b.innerHTML=`${brand()}<h2 id="hi">New player</h2><form id="nform"><label for="nick">What should Pop call you?</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Nickname"><p id="nmsg" role="status">Use a nickname, not your full name. It stays on this device.</p><fieldset><legend>Pick your Pop</legend><div class="hues">${HUES.map((h,i)=>`<button type="button" data-h="${i}" aria-pressed="${i===hue}" aria-label="${h[0]}">${face(i)}</button>`).join('')}</div></fieldset><button class="go2">Start playing</button></form><button class="quiet" data-w="back">Go back</button>`}
- else b.innerHTML=`${brand(n||old?'Welcome back! Ready to explore?':"Welcome! Let's explore science.")}<h2 id="hi">Who is playing?</h2>${n?'':`<p>${old?`Your ${many(old,'finished chapter')} will stay with you.`:'Pick a nickname and a Pop, so your progress is saved just for you.'}</p>`}<div class="kids">${P.list.map(p=>`<button class="kid" data-p="${p.id}">${face(p.hue)}${esc(p.name)}<small>${many(doneIn(store.get(slot(p.id))||{}),'chapter')} done</small></button>`).join('')}${n<6?'<button class="kid add" data-w="add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></i>New player</button>':''}</div>${n?'':`<button class="go2" data-w="play">${old?'Keep playing':'Play without a name'}</button>`}<div class="acts" style="justify-content:center"><button class="quiet" data-w="ticket">Use a ticket</button><button class="quiet" data-w="parent">For grown-ups: see progress</button></div>`;
+ else b.innerHTML=`${brand(n||old?'Welcome back! Ready to explore?':"Welcome! Let's explore science.")}<h2 id="hi">Who is playing?</h2>${n?'':`<p>${old?`Your ${many(old,'finished chapter')} will stay with you.`:'Pick a nickname and a Pop, so your progress is saved just for you.'}</p>`}<div class="kids">${P.list.map(p=>`<button class="kid" data-p="${p.id}">${face(p.hue)}${esc(p.name)}<small>${many(doneIn(store.get(slot(p.id))||{}),'chapter')} done</small></button>`).join('')}${n<6?'<button class="kid add" data-w="add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></i>New player</button>':''}</div>${n?'':`<button class="go2" data-w="play">${old?'Keep playing':'Play without a name'}</button>`}<div class="acts" style="justify-content:center"><button class="quiet" data-w="ticket">Use a ticket</button><button class="quiet" data-w="mission">Our mission</button><button class="quiet" data-w="parent">For grown-ups: see progress</button></div>`;
  faces(b);if(!$('hello').open)$('hello').showModal();$('hello').scrollTop=0;(b.querySelector('input')||b.querySelector('button')).focus()}
 $('who').onclick=()=>hello();
 $('hello').addEventListener('cancel',e=>{if(P.list.length>1&&!chosen)e.preventDefault()});
 $('hello').addEventListener('close',()=>{P.asked=true;keep();if(!$('tix').open)ticket=null});
 $('hibox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;
  if(b.dataset.p)enter(+b.dataset.p);else if(b.dataset.h){hue=+b.dataset.h;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b)}
- else if(w==='add')hello(true);else if(w==='back')hello();else if(w==='play')enter(0);else if(w==='parent')parent();else if(w==='ticket')useTicket()};
+ else if(w==='add')hello(true);else if(w==='back')hello();else if(w==='play')enter(0);else if(w==='parent')parent();else if(w==='ticket')useTicket();else if(w==='mission')mission()};
 $('hibox').onsubmit=e=>{e.preventDefault();const name=$('nick').value.trim();if(!name){$('nmsg').textContent='Type a nickname first.';$('nick').focus();return}
  if(P.list.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('nmsg').textContent='Someone already has that name. Try another one.';$('nick').focus();return}
  let id=0;while(P.list.some(p=>p.id===id))id++;P.list.push({id,name,hue});enter(id)};
@@ -2967,7 +2992,7 @@ function gotTicket(ids){stop();drawer(false);if($('hello').open)$('hello').close
 const redeem=ids=>{ids.fresh=ids.filter(i=>!fin(by(i))).length;for(const i of ids)S[i]=[1,1,1];const l=S.last&&by(S.last);if(!l||fin(l)||!sum(l))S.last=[0,1].flatMap(n=>COURSE.flatMap(s=>s.levels[n])).find(i=>i!=='meet'&&!fin(by(i))&&isOpen(i))||S.last;save()};
 const thanks=ids=>{bubble(ids.fresh?`Your ticket worked! ${ids.fresh===1?'1 chapter is':ids.fresh+' chapters are'} back.`:'You already have every chapter on that ticket.');if(ids.fresh){[523,659,784].forEach((q,j)=>tone(q,.18,.06,'triangle',j*.11));if(!calm)for(let j=0;j<60;j++)conf.push({x:400,y:230,vx:(R()-.5)*700,vy:-R()*520-80,c:['#ffe14d','#ff5a3d','#57d6ff','#fff'][j%4],l:1.8})}};
 /* a scanned or opened ticket link. The part after # is never sent to the web host, and it is taken out of the address at once */
-const linked=()=>{if(!/^#t-/i.test(location.hash))return false;const ids=fromLink(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(ids&&ids.length)gotTicket(ids);else{useTicket();note('That link is not a whole ticket. Try the picture or the code.')}return true};
+const linked=()=>{if(location.hash==='#mission'){mission();return true}if(!/^#t-/i.test(location.hash))return false;const ids=fromLink(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(ids&&ids.length)gotTicket(ids);else{useTicket();note('That link is not a whole ticket. Try the picture or the code.')}return true};
 addEventListener('hashchange',linked);
 $('tk').onclick=()=>myTicket();
 $('tbox').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)return enter(+b.dataset.p);const t=b.dataset.t;
@@ -3051,6 +3076,16 @@ $('reps').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const ca
 $('reps').onsubmit=e=>{e.preventDefault();const f=e.target,i=f.querySelector('input'),name=i.value.trim(),id=+f.closest('.rep').dataset.id;if(!name||P.list.some(p=>p.id!==id&&p.name.toLowerCase()===name.toLowerCase())){i.focus();i.select();return}
  const p=P.list.find(x=>x.id===id);if(p)p.name=name;else P.list.push({id:0,name,hue:0});keep();chip();report();$('ptitle').focus()};
 $('pclose').onclick=()=>$('parent').close();$('parent').addEventListener('close',()=>{$('reps').innerHTML='';if($('hello').open)hello()});$('seep').onclick=()=>parent();
+/* Our mission. WHY is the owner's own story, in the owner's words. While it is empty, only the preview shows its place */
+const WHY='';
+const mission=()=>{stop();drawer(false);const w=$('mwhy'),p=w.querySelector('p');w.hidden=!WHY&&!preview;p.textContent=WHY||'Your own words go here: who you are, what gave you the idea, and what you hope children take away. This box is only in the preview.';p.classList.toggle('gap',!WHY);
+ const s=COURSE.filter(s=>s.name!=='Intro');$('mnum').textContent=`${COURSE.reduce((n,s)=>n+s.ids.length,0)} chapters in ${s.length} subjects`;$('msubs').innerHTML=s.map(s=>`<li><svg viewBox="0 0 40 40" aria-hidden="true">${by(s.ids[0]).ic}</svg>${s.name}</li>`).join('');
+ const art=()=>{const C=c,K=k,t=talking;c=$('mpic').getContext('2d');k=1;talking=false;c.setTransform(1.5,0,0,1.5,0,0);try{helloPop(-1,9)}finally{c=C;k=K;talking=t}};art();document.fonts?.ready.then(art);
+ if(!$('mission').open)$('mission').showModal();$('mission').scrollTop=0;$('mh').focus({preventScroll:true})};
+$('us').onclick=()=>mission();$('mback').onclick=()=>$('mission').close();$('mgo').onclick=()=>$('mission').close();
+/* the address is behind the adult question, in the box that Support Pop opens */
+$('mcall').onclick=()=>{$('mission').close();if($('hello').open)$('hello').close();$('help').click()};
+$('mission').addEventListener('close',()=>{if(!$('hello').open&&!$('tix').open)greet()});
 if(COUNTER)$('cnote').hidden=false;
 resume();const greet=()=>{if(!preview&&!chosen&&(P.list.length>1||(!P.list.length&&!P.asked)))hello()};if(!linked())greet();
 let last=performance.now();
