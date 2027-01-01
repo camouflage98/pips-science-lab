@@ -195,7 +195,7 @@ footer ul{padding-left:20px;margin:0 0 16px;max-width:68ch}footer li{margin-bott
 .support .pay{background:#ffcb2e}.support a:not(.pay){color:#ffcb2e;overflow-wrap:anywhere}.support a:focus-visible{outline:4px solid #ff7d66;outline-offset:3px}
 </style>
 <footer><div class="wrap"><details id="adults"><summary>For grown-ups</summary><ul id="gu"></ul>
-<ul><li>Each chapter has an introduction, two hands-on challenges, one quiz question and a recap. The next chapter in a subject opens when the current one is finished.</li><li>There is no timer. Wrong answers cost nothing, and Pop gives a hint when a child is stuck.</li><li>The models are simplified. Distances, sizes and speeds of particles are not to scale.</li><li>Nicknames and progress are saved in this browser only, on this device. They are never sent to us. Clearing the browser's data removes them.</li><li>A progress ticket is made on this device. It holds only which chapters are finished, never a name. If you save or send one, anyone who has it can add those chapters to their own device.</li><li id="cnote" hidden>We count visits, and how many times each chapter is started and finished. We see totals only, never who played. The counting service is GoatCounter. It uses no cookies, and nicknames are never sent to it.</li></ul>
+<ul><li>Each chapter has an introduction, two hands-on challenges, one quiz question and a recap. The next chapter in a subject opens when the current one is finished.</li><li>There is no timer. Wrong answers cost nothing, and Pop gives a hint when a child is stuck.</li><li>The models are simplified. Distances, sizes and speeds of particles are not to scale.</li><li>Nicknames and progress are saved in this browser only, on this device. They are never sent to us. Clearing the browser's data removes them.</li><li>A progress ticket is made on this device. It holds only which chapters are finished, never a name. If you save or send one, anyone who has it can add those chapters to their own device.</li><li id="cnote" hidden>We count visits and the country they come from, and how many times each chapter is started and finished. We save totals only, never who played: no names, no cookies and no internet addresses. Our counter runs on Cloudflare, which briefly receives the device's internet address, as every website does. We use the totals only to see how the site is used, never to contact or follow anyone.</li></ul>
 <div class="support"><h2>Your child's progress</h2><p>See which chapters each player finished on this device, and rename or remove players.</p><button id="seep">See progress</button></div>
 <div class="support" id="support"><h2 id="suph" tabindex="-1">Support or contact us</h2>
 <form id="gate"><label for="sum" id="ask">Grown-ups only:</label><input id="sum" inputmode="numeric" autocomplete="off"><button>Check</button></form><p id="gmsg" role="status"></p>
@@ -275,11 +275,12 @@ const mem={},store={get(k){if(!preview)try{return JSON.parse(localStorage.getIte
 const P={list:[],on:0,asked:false,...store.get('pip-players')},slot=id=>id?'pip-lab-'+id:'pip-lab',player=()=>P.list.find(p=>p.id===P.on);
 const keep=()=>store.set('pip-players',P),save=()=>store.set(slot(P.on),S),today=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
 S=store.get(slot(P.on))||{};
-/* visitor counter: the owner's GoatCounter code. Empty means off. It sends only the names below, so the owner sees totals: no nicknames, no cookies. Off in preview, on a local copy, and when the browser asks not to be tracked */
+/* visitor counter: the address of the owner's own counter (tools/counter/worker.js). Empty means off. It sends one word at a time, such as visit or gravity/started, and the counter adds 1 to that total: no nicknames, no cookies. Off in preview, on a local copy, for robots, and when the browser asks not to be tracked */
 const COUNTER='';
-const count=(p,title,visit)=>{if(!COUNTER||preview||/^(localhost|127\.)/.test(location.hostname)||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
- const q=new URLSearchParams({p,t:title,rnd:R().toString(36).slice(2,7)});if(visit){try{q.set('r',new URL(document.referrer).origin)}catch(e){}}else q.set('e','true');if(navigator.webdriver)q.set('b','153');
- try{navigator.sendBeacon(`https://${COUNTER}.goatcounter.com/count?${q}`)}catch(e){}};
+const count=name=>{if(!COUNTER||preview||/^(localhost|127\.)/.test(location.hostname)||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||navigator.webdriver)return;try{navigator.sendBeacon(COUNTER,name)}catch(e){}};
+/* a visit counts once per tab, after 5 seconds on screen or when a chapter starts */
+let stay=0;const visit=()=>{if(stay>=5)return;stay=5;try{if(sessionStorage.getItem('pop-visit'))return;sessionStorage.setItem('pop-visit','1')}catch(e){}count('visit')};
+if(COUNTER){const t=setInterval(()=>{if(stay>=5)clearInterval(t);else if(!document.hidden){if(stay===4)visit();else stay++}},1000)}
 const got=m=>S[m.id]||[0,0,0],sum=m=>got(m).reduce((a,b)=>a+b,0),fin=m=>sum(m)===3;
 const read=t=>{if($('read').textContent!==t)$('read').textContent=t},V=i=>+$(i).value;
 
@@ -2794,9 +2795,9 @@ const ask=()=>{const m=M[cur];return phase==='task'?[m.say[step]]:phase==='quiz'
 const endLine=()=>{const s=subj(M[cur].id);return COURSE.every(s=>s.ids.every(i=>i==='meet'||fin(by(i))))?'You finished the whole course. You are a real scientist!':M[cur].id==='meet'?'Now we know each other! Press the red button to go on.':s.ids.every(i=>fin(by(i)))?`You finished every ${s.name} chapter! Pick another subject next.`:levelUp()?`You finished Level 1 of ${s.name}! Level 2 is open now. You can try it, or pick another subject.`:'Chapter complete! When you are ready, press next chapter.'};
 function begin(first=[]){between=told=acted=false;prefix='';held=[0,0,0];lastR=null;nudged=0;idle=0;phase=step<2?'task':'quiz';if(step<2)M[cur].step?.(step);ui();speak([...first,...(step===2?["Now let's see what you remember."]:[]),...ask()])}
 let miss=0;
-function start(again){const m=M[cur];count(m.id+'/1-started',m.title+': started');S.day=today();miss=0;const fresh=COURSE.every(s=>s.ids.every(i=>!sum(by(i))));step=again?0:Math.max(0,got(m).indexOf(0));begin([fresh?"Hi! I'm Pop, and I'm your science teacher.":!again&&step?"Welcome back! Let's carry on from where we stopped.":'',step===0?m.intro:''])}
+function start(again){const m=M[cur];visit();count(m.id+'/started');S.day=today();miss=0;const fresh=COURSE.every(s=>s.ids.every(i=>!sum(by(i))));step=again?0:Math.max(0,got(m).indexOf(0));begin([fresh?"Hi! I'm Pop, and I'm your science teacher.":!again&&step?"Welcome back! Let's carry on from where we stopped.":'',step===0?m.intro:''])}
 function advance(){between=told=false;prefix='';step++;if(step<3)return begin();phase='done';ui();speak(endLine())}
-function win(i){if(between||i!==step||(phase!=='task'&&phase!=='quiz'))return;const m=M[cur],g=[...got(m)],id=cur;between=true;told=false;prefix='';clearTimeout(rT);rP=null;g[i]=1;S[m.id]=g;S.day=today();if(i===2){S.tries={...S.tries,[m.id]:miss+1};miss=0}save();count(m.id+['/2-challenge-1','/3-challenge-2','/4-finished'][i],m.title+[': challenge 1 done',': challenge 2 done',': finished'][i]);ui();
+function win(i){if(between||i!==step||(phase!=='task'&&phase!=='quiz'))return;const m=M[cur],g=[...got(m)],id=cur;between=true;told=false;prefix='';clearTimeout(rT);rP=null;g[i]=1;S[m.id]=g;S.day=today();if(i===2){S.tries={...S.tries,[m.id]:miss+1};miss=0}save();if(i===2)count(m.id+'/finished');ui();
  [523,659,784].forEach((q,j)=>tone(q,.18,.06,'triangle',j*.11));if(!calm)for(let j=0;j<60;j++)conf.push({x:400,y:230,vx:(R()-.5)*700,vy:-R()*520-80,c:['#ffe14d','#ff5a3d','#57d6ff','#fff'][j%4],l:1.8});
  setTimeout(()=>{if(!between||cur!==id||told)return;told=true;speak([prefix,...(i<2?[['You did it!','Brilliant!','Great work!'][cheer++%3],m.done[i]]:['Correct!',m.why,m.recap]),advance],'keep',now&&now.kind==='react')},450)}
 function load(id,go){stop();cur=ix(id);const m=M[cur];S.last=id;save();between=told=acted=false;conf=[];held=[0,0,0];lastR=null;idle=0;phase=fin(m)?'done':'ready';step=0;preload(m.id);
@@ -2810,7 +2811,7 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(!isOpen(id)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tone(180,.15,.05);if(!between)speak(lev(id)&&!all1(subj(id))?'Level 2 opens when you finish every Level 1 chapter.':'This chapter is locked. Finish the one before it first.','react');return}
  tone(440,.08,.05);drawer(false);load(id,true)};
 $('acts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=M[cur],a=b.dataset.a;
- if(b.dataset.o){if(phase!=='quiz'||between)return;if(+b.dataset.o===m.a)win(2);else{if(!b.classList.contains('no'))miss++;count(m.id+'/quiz-missed',m.title+': wrong quiz answer');b.className='opt no';tone(200,.15,.05);speak(m.wrong,'react')}}
+ if(b.dataset.o){if(phase!=='quiz'||between)return;if(+b.dataset.o===m.a)win(2);else{if(!b.classList.contains('no'))miss++;b.className='opt no';tone(200,.15,.05);speak(m.wrong,'react')}}
  else if(a==='start')start();else if(a==='redo'){$('ctl').innerHTML=m.ctl();dress(m);m.init();start(true)}
  else if(a==='hint')speak(m.hint[step]);else if(a==='home')speak(['Try it for real.',m.home]);
  else if(a==='next'||a==='up'){load(a==='up'?levelUp():nextUp(),true);$('card').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
@@ -3050,7 +3051,7 @@ $('reps').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const ca
 $('reps').onsubmit=e=>{e.preventDefault();const f=e.target,i=f.querySelector('input'),name=i.value.trim(),id=+f.closest('.rep').dataset.id;if(!name||P.list.some(p=>p.id!==id&&p.name.toLowerCase()===name.toLowerCase())){i.focus();i.select();return}
  const p=P.list.find(x=>x.id===id);if(p)p.name=name;else P.list.push({id:0,name,hue:0});keep();chip();report();$('ptitle').focus()};
 $('pclose').onclick=()=>$('parent').close();$('parent').addEventListener('close',()=>{$('reps').innerHTML='';if($('hello').open)hello()});$('seep').onclick=()=>parent();
-if(COUNTER)$('cnote').hidden=false;count('/','Pop Goes Science',true);
+if(COUNTER)$('cnote').hidden=false;
 resume();const greet=()=>{if(!preview&&!chosen&&(P.list.length>1||(!P.list.length&&!P.asked)))hello()};if(!linked())greet();
 let last=performance.now();
 function tick(n){const dt=Math.min(.05,(n-last)/1000);last=n;time+=dt;drawing=true;M[cur].draw(dt);drawing=false;grips();dialsDraw();
