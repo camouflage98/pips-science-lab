@@ -346,7 +346,7 @@ with sync_playwright() as p:
         def add(name, hue): click('[data-w=add]'); g.fill('#nick', name); click(f'[data-h="{hue}"]'); click('#nform .go2')
         # a new visitor may play without a name, and is not asked again
         assert g.is_visible('#hello'), 'a new visitor does not see the welcome page'
-        assert "Pop Goes Science" in g.inner_text('#hibox') and 'Welcome!' in g.inner_text('#hibox'), 'the welcome page does not say whose site it is'
+        assert "Pop Goes Science" in g.inner_text('#hibox') and 'Free science lessons' in g.inner_text('#hibox'), 'the welcome page does not say whose site it is'
         size = g.viewport_size; g.set_viewport_size({'width': 360, 'height': 640})
         assert g.evaluate("(e=>e.scrollHeight<=e.clientHeight&&e.scrollWidth<=e.clientWidth)(document.getElementById('hello'))"), 'the welcome page does not fit a small phone'
         g.set_viewport_size(size)
@@ -636,8 +636,16 @@ with sync_playwright() as p:
     g.fill('#sum', '1'); g.click('#gate button'); assert not g.is_visible('#pay'), 'a wrong sum opened the donation link'
     a, b = re.findall(r'\d+', g.inner_text('#ask')); g.fill('#sum', str(int(a) * int(b))); g.click('#gate button')
     assert g.is_visible('#pay'), 'the right sum did not open the donation link'
+    # Our mission: opens from its button and its own address, fits, and sends questions through the adult question
+    g.goto(URL + '#mission', wait_until='domcontentloaded'); assert g.is_visible('#mission'), 'the address of Our mission does not open it'
+    assert f'{len(PUBLIC)} chapters in {len(SUBJECTS) - 1} subjects' in g.inner_text('#mission') and 'only in the preview' not in g.inner_text('#mission'), 'Our mission shows the wrong words'
+    click('#mgo'); assert not g.is_visible('#mission')
+    for w in (360, 1280):
+        g.set_viewport_size({'width': w, 'height': 800}); click('#us'); assert g.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('mission'))"), f'Our mission is too wide at {w}'
+        click('#mback')
+    g.reload(wait_until='domcontentloaded'); click('#mgo'); click('#us'); click('#mcall'); assert not g.is_visible('#mission') and g.is_visible('#gate') and not g.is_visible('#pay'), 'Contact us skipped the adult question'
     missing = [f for f in clips if not (ROOT / 'voice' / f'{f}.mp3').exists()]
     assert not missing, missing
     assert not outside, outside
     assert not errors, errors
-    print('Menu, saved progress, preview and Support Pop pass.')
+    print('Menu, saved progress, preview, Our mission and Support Pop pass.')
